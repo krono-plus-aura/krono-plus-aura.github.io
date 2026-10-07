@@ -395,7 +395,7 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
         </div>
 
         <section class="panel" id="form" aria-label="Calcul du surclassement">
-          <div class="route shell" data-rv>
+          <div class="route shell">
             <div class="core route-core">
               <button class="stn" id="from" type="button"><span class="pin dep" aria-hidden="true"></span><span class="txt"><span class="role">Départ</span><span class="name" id="from-name">Lyon Part-Dieu</span></span></button>
               <div class="route-sep"></div>
@@ -403,11 +403,11 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
             </div>
             <button class="swap" id="swap" type="button" aria-label="Inverser le trajet"><svg class="i"><use href="assets/icons.svg#arrows-down-up"/></svg></button>
           </div>
-          <div class="section-head" data-rv><h2>Voyageurs</h2></div>
+          <div class="section-head"><h2>Voyageurs</h2></div>
           <ul class="travelers" id="travelers"></ul>
-          <button class="add" id="add" type="button" data-rv><span class="dot"><svg class="i"><use href="assets/icons.svg#plus"/></svg></span><span id="add-label">Ajouter un voyageur</span></button>
+          <button class="add" id="add" type="button"><span class="dot"><svg class="i"><use href="assets/icons.svg#plus"/></svg></span><span id="add-label">Ajouter un voyageur</span></button>
           <div class="spacer"></div>
-          <div class="bar" id="form-bar"><p class="tariff-date" id="tariff-date"></p><button class="cta" id="go" type="button" aria-label="Calculer le surclassement" data-rv><span class="label">Calculer</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-right"/></svg></span></button></div>
+          <div class="bar" id="form-bar"><p class="tariff-date" id="tariff-date"></p><button class="cta" id="go" type="button" aria-label="Calculer le surclassement"><span class="label">Calculer</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-right"/></svg></span></button></div>
         </section>
 
         <section class="result" id="result" aria-labelledby="amount-title">
@@ -691,7 +691,7 @@ const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.c
 function launch(){const s=$("splash");s.classList.remove("out");if(still){s.classList.add("out");if(!g3)sceneEl.classList.add("attente");sync3d();return}app.inert=true;
  s.querySelectorAll("path").forEach(t=>{t.style.animation="none";t.getBoundingClientRect();t.style.animation=""});
  // Le K+ reste affiché jusqu'au film prêt (20 s au plus : au-delà, le calcul s'ouvre et le film arrive ensuite).
- setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}await updateSettled();s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}app.querySelectorAll("[data-rv]").forEach((el,i)=>play(el,[{opacity:0,transform:"translate3d(0,16px,0)"},{opacity:1,transform:"none"}],{duration:520,delay:300+i*70,easing:E.out,fill:"backwards"}));},1000)}
+ setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}await updateSettled();s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}[...$("form").children].forEach(el=>play(el,[{opacity:0,transform:"translate3d(0,12px,0)"},{opacity:1,transform:"none"}],{duration:480,delay:120,easing:E.out,fill:"backwards"}));},1000)}
 
 /* ---------- Écrans directs (captures et tests : ?screen=…) ---------- */
 function go(where){closeSheet();
