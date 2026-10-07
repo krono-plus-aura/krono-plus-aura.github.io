@@ -1,7 +1,7 @@
 // Service hors ligne de KRONO+.
 // FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.
 // Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
-const CACHE = "krono-v4-2026-09-02-r7-4f3f4564ed12";
+const CACHE = "krono-v4-2026-09-02-r7-177f3d4c4049";
 const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.webp","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","tarifs-base-2026-09-02-r7.json"];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = ["assets/recalage16/film-valide.mp4","assets/recalage16/film-720.mp4"];
