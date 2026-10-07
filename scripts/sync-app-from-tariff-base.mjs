@@ -138,21 +138,25 @@ const fallbackCss = [
 // (et son fichier versionné) reste lui aussi consultable sans réseau.
 const offlineFiles = [...OFFLINE_FILES, tariffDocument.slice(1)];
 // Le fichier versionné n'existe pas encore lors d'une nouvelle campagne : son contenu (la base) est compté plus bas.
-const assets = await Promise.all([...OFFLINE_FILES, ...FILMS].map((path) => readFile(at(path))));
+// Fichiers texte comptés avec des fins de ligne Linux : la même empreinte sur Windows et sur GitHub.
+const lf = (text) => text.replace(/\r\n/g, "\n");
+const textFile = /\.(html|js|json|css|svg|webmanifest)$/;
+const assets = await Promise.all([...OFFLINE_FILES, ...FILMS].map(async (path) =>
+  textFile.test(path) ? lf(await readFile(at(path), "utf8")) : readFile(at(path))));
 
 // Empreinte déterministe du code et des ressources mises en cache. Le nom du
 // cache change automatiquement si l'application, le service hors ligne, une page,
 // une image, la police ou un film évolue, même si les tarifs gardent la même révision.
 const shellHash = createHash("sha256")
-  .update(workerTemplate)
+  .update(lf(workerTemplate))
   .update("\0")
-  .update(appHtml)
+  .update(lf(appHtml))
   .update("\0")
-  .update(homeHtml)
+  .update(lf(homeHtml))
   .update("\0")
-  .update(tableHtml)
+  .update(lf(tableHtml))
   .update("\0")
-  .update(baseText);
+  .update(lf(baseText));
 for (const asset of assets) shellHash.update("\0").update(asset);
 const cacheName = `krono-v4-${buildId}-${shellHash.digest("hex").slice(0, 12)}`;
 
