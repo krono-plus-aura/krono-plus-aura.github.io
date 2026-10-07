@@ -1,111 +1,784 @@
 <!DOCTYPE html>
-<html lang="fr" class="splash-active">
+<html lang="fr" translate="no" data-bandeau="film">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta id="theme-color" name="theme-color" content="#7F2171"/>
-<script>(function(){try{var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(ios)document.getElementById("theme-color").setAttribute("content","#E41D25")}catch(_){}})();</script>
-<meta name="color-scheme" content="light"/>
+<meta name="theme-color" content="#08112F"/>
+<meta name="robots" content="noindex"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="KRONO+"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="Surclassement KRONO +"/>
-<meta name="application-name" content="Surclassement KRONO +"/>
-<meta name="description" content="Application interne de calcul du surclassement TER Lyon Part-Dieu ↔ Genève."/>
-<meta property="og:type" content="website"/>
-<meta property="og:locale" content="fr_FR"/>
-<meta property="og:title" content="Surclassement KRONO +"/>
-<meta property="og:description" content="Application interne TER Lyon Part-Dieu ↔ Genève."/>
-<meta property="og:url" content="https://krono-plus-aura.github.io/"/>
-<meta property="og:image" content="https://krono-plus-aura.github.io/og.png"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Surclassement KRONO +"/>
-<meta name="twitter:description" content="Application interne TER Lyon Part-Dieu ↔ Genève."/>
-<meta name="twitter:image" content="https://krono-plus-aura.github.io/og.png"/>
-<link rel="canonical" href="https://krono-plus-aura.github.io/"/>
-<link rel="manifest" href="/manifest.webmanifest"/>
-<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"/>
+<meta name="format-detection" content="telephone=no"/>
+<title>KRONO+</title>
+<link rel="icon" href="/icon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<link rel="stylesheet" href="/tarifs-secours.css"/>
-<title>Surclassement KRONO +</title>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin/>
 <style>
-:root{--plum:#9C187A;--plum-dark:#7F2171;--fuchsia:#B21571;--red:#E41D25;--sncf-crimson:#C21859;--sncf-red-mid:#D21A40;--blue:#009FE3;--blue-dark:#0079B8;--ink:#192733;--muted:#687A88;--line:#DCE5EB;--soft:#F3F7F9;--surface:#FFF;--success:#0C7D60;--danger:#B42345;--shadow:0 20px 44px rgba(84,17,67,.14);--shadow-soft:0 8px 22px rgba(84,17,67,.11);--radius:24px;--page-gradient:linear-gradient(180deg,var(--plum-dark) 0%,var(--plum) 20%,var(--fuchsia) 40%,var(--sncf-crimson) 60%,var(--sncf-red-mid) 80%,var(--red) 100%)}
-*{box-sizing:border-box}html{margin:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden;overflow-x:clip;background-color:var(--red);background-image:var(--page-gradient);background-repeat:no-repeat;overscroll-behavior-x:none;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{position:relative;margin:0;width:100%;max-width:100%;min-height:100vh;min-height:100svh;min-height:100dvh;padding:0;overflow-x:hidden;overflow-x:clip;background:transparent;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}html:not(.splash-active) .splash-screen{display:none}button,select{font:inherit}button{-webkit-appearance:none;appearance:none;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(156,24,122,.20)!important}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}[hidden]{display:none!important}
-.splash-screen{position:fixed;inset:-2px;bottom:calc(-2px - env(safe-area-inset-bottom));z-index:2147483647;display:grid;place-items:center;width:auto;height:auto;min-height:calc(100dvh + env(safe-area-inset-bottom) + 4px);overflow:hidden;background-color:var(--plum-dark);background-image:var(--page-gradient);animation:splash-dismiss .36s cubic-bezier(.4,0,.2,1) .55s forwards}.splash-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));animation:splash-rise .72s cubic-bezier(.2,.8,.2,1) both}.splash-logo{display:block;width:clamp(190px,54vw,270px);height:auto;filter:drop-shadow(0 24px 34px rgba(40,8,49,.30))}.splash-title{margin-top:22px;color:#fff;font-size:clamp(21px,6vw,30px);font-weight:950;letter-spacing:-.035em;line-height:1.05}.splash-title span{display:block;margin-top:4px}.splash-route{margin-top:11px;color:rgba(255,255,255,.82);font-size:clamp(12px,3.7vw,15px);font-weight:800}@keyframes splash-rise{from{opacity:0;transform:translateY(14px) scale(.9)}65%{opacity:1;transform:translateY(0) scale(1.025)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes splash-dismiss{to{opacity:0;visibility:hidden;pointer-events:none}}
-.header{position:relative;background:transparent;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 26px max(16px,env(safe-area-inset-left));color:#fff}.brand{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto}.brand-logo-wrap{flex:0 0 auto;padding:12px;border:1px solid rgba(255,255,255,.75);border-radius:18px;background:#fff;box-shadow:0 12px 28px rgba(0,0,0,.16)}.brand-logo{display:block;width:170px;max-width:42vw;height:auto}.brand-copy{min-width:0}.brand-kicker{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.82}.brand h1{margin:6px 0 0;font-size:clamp(24px,6vw,34px);line-height:1.02;font-weight:950;letter-spacing:-.05em}.brand h1 span{display:block}.brand-route{display:inline-flex;margin-top:11px;padding:7px 10px;border:1px solid rgba(255,255,255,.23);border-radius:11px;background:rgba(255,255,255,.14);font-size:12px;font-weight:850}
-.app{max-width:760px;margin:0 auto;padding:18px 12px 0}.panel,.result-card{border:1px solid rgba(220,229,235,.78);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}.panel{padding:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-title{margin:0;color:var(--muted);font-size:13px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}.journey-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;margin:0 0 7px;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}.field select{width:100%;min-height:54px;padding:0 42px 0 14px;border:1.5px solid var(--line);border-radius:15px;-webkit-appearance:none;appearance:none;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23192733' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6 8 2l4 4M4 10l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;color:var(--ink);font-size:16px;font-weight:780;outline:0}.field select:hover{border-color:#CFA3C0}.divider{height:1px;margin:18px 0;background:var(--line)}
-.traveler-count{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 9px;border-radius:999px;background:#F7EAF2;color:var(--plum-dark);font-size:12px;font-weight:950}.traveler-list{display:grid;gap:10px}.traveler-card{position:relative;padding:14px;border:1px solid var(--line);border-radius:18px;background:#FFF}.traveler-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.traveler-name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:950}.traveler-index{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--fuchsia);color:#fff;font-size:12px}.remove-traveler{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;border-radius:12px;background:#FCECF0;color:var(--danger);font-size:20px;line-height:1;cursor:pointer}.traveler-fields{display:grid;grid-template-columns:140px 1fr;gap:10px}.add-traveler{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:11px;border:1.5px dashed #D7A8C6;border-radius:15px;background:#FFF9FC;color:var(--plum-dark);font-size:14px;font-weight:900;cursor:pointer}.add-traveler:disabled{opacity:.45;cursor:not-allowed}.validate-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:58px;margin-top:16px;border:0;border-radius:17px;background:var(--fuchsia);color:#fff;box-shadow:0 12px 24px rgba(127,33,113,.28);font-size:16px;font-weight:950;cursor:pointer}.validate-button:active{transform:translateY(1px)}.validate-button:disabled{opacity:.55;cursor:wait}.form-message{margin:10px 2px 0;padding:9px 11px;border-radius:12px;background:#FCECF0;color:var(--danger);font-size:12.5px;font-weight:800;line-height:1.4;text-align:center}
-.result-card{margin-top:16px;padding:18px;animation:result-in .36s cubic-bezier(.2,.8,.2,1)}@keyframes result-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.journey{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}.station{min-width:0;font-size:14px;font-weight:950;line-height:1.25}.station.to{text-align:right}.journey-center{display:flex;align-items:center;justify-content:center;width:196px;height:49px;overflow:hidden}.train-lane{--lane-width:196px;--train-width:174px;position:relative;display:block;width:var(--lane-width);height:49px;overflow:hidden}.train-lane::before{content:"";position:absolute;left:0;top:0;width:var(--train-width);height:49px;background:url("/agc-aura-final.png") center/contain no-repeat;filter:drop-shadow(0 5px 8px rgba(7,73,112,.22));will-change:transform;animation:train-between-stations 2.5s linear infinite}@keyframes train-between-stations{from{transform:translate3d(calc(var(--train-width) * -1),0,0)}to{transform:translate3d(var(--lane-width),0,0)}}
-.total-card{margin-top:14px;padding:18px;border-radius:20px;background:var(--fuchsia);color:#fff;box-shadow:var(--shadow-soft)}.total-label{margin:0;font-size:13px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;opacity:.86}.total-value{margin-top:7px;color:#fff;font-size:38px;font-weight:950;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums slashed-zero lining-nums;transition:color .16s ease,text-shadow .16s ease}.total-value.is-increasing{color:#6DF3B7;text-shadow:0 0 18px rgba(109,243,183,.24)}.total-value.is-decreasing{color:#FF9BA9;text-shadow:0 0 18px rgba(255,155,169,.28)}.total-caption{margin-top:9px;font-size:12.5px;font-weight:750;opacity:.82}.totals-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.fare-total{padding:14px;border:1px solid var(--line);border-radius:17px;background:#FBFDFE}.fare-total.first{background:#FDF8FB;border-color:#E8D9E4}.fare-total-head{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:850}.class-pill{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:26px;padding:0 9px;border-radius:999px;background:#E6F5FD;color:var(--blue-dark);font-size:12px;font-weight:950}.fare-total.first .class-pill{background:#F3E4ED;color:var(--plum)}.fare-total-value{margin-top:8px;font-size:25px;font-weight:950;letter-spacing:-.035em;font-variant-numeric:tabular-nums slashed-zero lining-nums}
-.details{margin-top:16px}.details h2{margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:950;letter-spacing:.09em;text-transform:uppercase}.detail-list{display:grid;gap:9px}.detail-card{padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#FFF}.detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.detail-title{font-size:13px;font-weight:950}.detail-profile{margin-top:3px;color:var(--muted);font-size:12px;font-weight:700;line-height:1.35}.detail-surcharge{white-space:nowrap;color:var(--fuchsia);font-size:15px;font-weight:950;font-variant-numeric:tabular-nums slashed-zero lining-nums}.detail-fares{display:flex;gap:14px;margin-top:9px;padding-top:9px;border-top:1px solid #EAF0F3;color:var(--muted);font-size:12px;font-weight:750}.detail-fares strong{color:var(--ink);font-variant-numeric:tabular-nums slashed-zero lining-nums}.app-footer{max-width:760px;margin:0 auto;padding:18px 12px calc(24px + env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 2px rgba(40,8,49,.35);font-size:12px;font-weight:850}
-@media (max-width:520px){.header{padding-bottom:22px}.brand{gap:10px}.brand-logo-wrap{padding:8px;border-radius:14px}.brand-logo{width:clamp(118px,34vw,150px);max-width:none}.brand-kicker{font-size:10px}.brand h1{font-size:clamp(19px,5.9vw,25px)}.brand-route{font-size:11px}.app{padding-left:9px;padding-right:9px}.panel,.result-card{padding:14px}.journey-fields{grid-template-columns:1fr}.traveler-fields{grid-template-columns:112px minmax(0,1fr)}.journey-center{width:158px;height:44px}.train-lane{--lane-width:158px;--train-width:146px;height:42px}.train-lane::before{height:42px}.station{font-size:12.5px}.total-value{font-size:34px}.fare-total-value{font-size:23px}}
-@media (max-width:370px){.brand-logo{width:106px}.brand h1{font-size:18px}.brand-route{font-size:10px;padding:6px 8px}.traveler-fields{grid-template-columns:1fr}.journey-center{width:118px;height:40px}.train-lane{--lane-width:118px;--train-width:110px;height:38px}.train-lane::before{height:38px}.totals-grid{grid-template-columns:1fr}.detail-fares{flex-direction:column;gap:4px}}
-@media (min-width:900px){.header{padding-top:26px;padding-bottom:30px}.brand{max-width:1120px}.app{max-width:1120px;display:grid;grid-template-columns:minmax(380px,.85fr) minmax(0,1.15fr);gap:22px;align-items:start;padding:26px 22px 0}.panel{grid-column:1;position:sticky;top:22px}.result-card{grid-column:2;grid-row:1;margin-top:0}.app-footer{max-width:1120px}}
-@media (prefers-reduced-motion:reduce){.splash-screen{animation-duration:.01ms;animation-delay:.65s}.splash-content,.result-card,.train-lane::before{animation:none!important}.train-lane::before{left:50%;transform:translateX(-50%)}}
+@font-face{font-family:"Geist";src:url("assets/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+/* Jetons : clair par défaut, sombre suivant le réglage du téléphone */
+:root{
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --night:#08112F;
+  --panel:#FFFFFF;--core:#F4F5F9;--shell:rgba(21,32,75,.05);--hair:rgba(21,32,75,.10);--inner-light:rgba(255,255,255,.9);
+  --ink:#15204B;--muted:#5A6285;--accent:#E41D25;--accent-text:#C4161E;--danger:#B42345;
+  --badge:linear-gradient(160deg,#F2464D 0%,#D3141C 100%);
+  --cta:linear-gradient(100deg,#7F2171 0%,#B21571 52%,#E41D25 100%);
+  --amount:linear-gradient(100deg,#7F2171 0%,#B21571 52%,#E41D25 100%);
+  --engrave-light:rgba(255,255,255,.85);--glow:rgba(127,33,113,.32);
+  --shadow-panel:0 -14px 40px rgba(8,17,47,.30);
+  --shadow-card:0 1px 2px rgba(21,32,75,.05),0 10px 24px -12px rgba(21,32,75,.18);
+  --scrim:rgba(8,17,47,.42);
+  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--sheet:cubic-bezier(.32,.72,0,1);
+  --font:"Geist";
+}
+@media (prefers-color-scheme:dark){:root{
+  --panel:#0D1638;--core:#131E47;--shell:rgba(255,255,255,.05);--hair:rgba(255,255,255,.09);--inner-light:rgba(255,255,255,.06);
+  --ink:#EEF1FA;--muted:#A6ADCB;--accent:#FF4A51;--accent-text:#FF6B71;--danger:#FF7A88;
+  --amount:linear-gradient(100deg,#D65CB1 0%,#F0407A 50%,#FF5A5F 100%);
+  --engrave-light:rgba(255,255,255,.35);--glow:rgba(255,74,81,.28);
+  --shadow-panel:0 -14px 40px rgba(0,0,0,.45);
+  --shadow-card:0 1px 2px rgba(0,0,0,.2),0 12px 28px -14px rgba(0,0,0,.6);
+  --scrim:rgba(3,6,20,.6);
+}}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior-y:none}
+html,body{margin:0;min-height:100%;background:#0A1233;color:var(--ink);font-family:var(--font),-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;margin:0;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.i{width:22px;height:22px;flex:0 0 auto}
+[hidden]{display:none!important}
+
+/* Plein écran sur téléphone ; colonne centrée sur tablette et ordinateur. */
+.stage{min-height:100dvh;background:var(--night)}
+.device{position:relative;width:min(100vw,480px);height:100dvh;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+/* Appli installée sur iPhone : avec la barre d'état transparente, Safari compte 100dvh sans la zone de l'encoche (≈ 60 px),
+   d'où une bande vide en bas de l'écran. 100lvh donne la vraie hauteur. Sans barre de navigateur, identique ailleurs (Android). */
+@media (display-mode:standalone){.stage{min-height:100lvh}.device{height:100lvh}}
+.screen{position:relative;width:100%;height:100%;overflow:hidden;overflow:clip;background:var(--night);container-type:size;isolation:isolate}
+/* Téléphone à l'horizontale : l'appli est pensée en portrait. */
+.rotate{display:none}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .rotate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 70% 10%,#1E2F7A 0%,#0E1A4D 55%,#08112F 100%);font-size:17px;font-weight:600}
+  .rotate svg{width:44px;height:44px;opacity:.9}
+}
+
+/* Application */
+/* Colonne : le bandeau garde sa hauteur, le panneau blanc (formulaire ou résultat) prend toute la place restante. */
+.app{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column}
+.app::-webkit-scrollbar{display:none}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:60;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Bandeau : gare (avec halos), traînées de vitesse, train, phares */
+.hero{position:relative;flex:none;height:40cqh;min-height:250px;color:#fff}
+.is-result .hero{height:27cqh;min-height:190px}
+.is-result.single .hero{height:35cqh;min-height:240px}
+.is-result.single .hero-scene{transform:translateY(-4%)}
+/* La scène garde sa taille : seule une translation la compacte au résultat (aucun recalcul de mise en page). */
+.hero-scene{position:absolute;top:0;left:0;right:0;height:max(calc(40cqh + 40px),290px);overflow:hidden;background:#050A1F;transform:translateZ(0);transition:transform .6s var(--ease)}
+.is-result .hero-scene{transform:translateY(-11%)}
+.scene-feedback{position:absolute;inset:calc(var(--sat) + 76px) 20px 28px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;font-size:15px;line-height:1.5}
+.scene-feedback button{min-height:44px;padding:10px 20px;border:1px solid rgba(255,255,255,.6);border-radius:999px;color:#fff;background:#263357;font-weight:600}
+.scene-feedback button:focus-visible{outline-color:#fff}
+.scene-feedback.has-error{background:rgba(8,17,47,.92);border-radius:16px;z-index:2}
+.hero-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,36,.8) 0%,rgba(6,12,36,.15) 32%,rgba(6,12,36,0) 60%,rgba(6,12,36,.35) 100%);pointer-events:none}
+.brand{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 18px) 20px 0}
+.logo{display:block;width:118px;height:40px;object-fit:cover;border-radius:12px;background:#fff;padding:2px 6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.wordmark{margin:0;font-size:25px;font-weight:800;letter-spacing:-.025em;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.wordmark b{color:#FF3B45;font-weight:800}
+
+/* Film validé : cadrage entier conservé, y compris les panneaux sur mobile. */
+html[data-bandeau="film"] .hero,html[data-bandeau="film"] .is-result .hero{height:calc(56.6667cqw + 82px + var(--sat));min-height:0}
+html[data-bandeau="film"] .hero-scene,html[data-bandeau="film"] .is-result .hero-scene{height:calc(56.6667cqw + 82px + var(--sat));transform:none;background:#08112f}
+.film-stage{position:absolute;left:0;right:0;top:calc(var(--sat) + 68px);aspect-ratio:30/17;overflow:hidden}
+.film-stage video{display:block;width:100%;height:100%;object-fit:contain}
+.hero-scene:not(.is3d) .film-stage{visibility:hidden}
+/* Film en retard (ouverture lente) ou illisible : image fixe du quai, cadrée exactement comme le film zoomé. */
+.film-still{position:absolute;left:0;right:0;top:calc(var(--sat) + 68px);aspect-ratio:30/17;display:none;background:url("assets/recalage16/quai.webp") 46.3% 31%/135% 135% no-repeat}
+.hero-scene.attente:not(.is3d) .film-still{display:block}
+html[data-bandeau="film"] .hero-scene::after{background:linear-gradient(180deg,rgba(8,17,47,.08),transparent 70%,rgba(8,17,47,.2))}
+/* Panneau blanc jusqu'en bas de l'écran (pas de bande sombre sous les boutons), et rien à faire défiler quand tout tient. */
+html[data-bandeau="film"] .panel,html[data-bandeau="film"] .result{margin-top:-16px;flex:1 0 auto;min-height:0}
+/* Panneaux */
+.panel,.result{position:relative;z-index:2;margin-top:-30px;min-height:calc(60cqh + 30px);padding:26px 20px 0;border-radius:32px 32px 0 0;background:var(--panel);box-shadow:var(--shadow-panel);display:flex;flex-direction:column}
+.result{display:none;min-height:calc(73cqh + 30px);padding-top:22px}
+.single .result{min-height:calc(65cqh + 30px)}
+.single .result .headline{margin-top:30px}
+.single .result .amount{font-size:clamp(72px,25.5cqw,102px)}
+.single .result .grow-space{flex:1}
+.fares-card{margin-top:4px}
+.fares-card .core{padding:14px 18px}
+.single .result .rule{margin:24px 0 22px}
+.is-result .panel{display:none}
+.is-result .result{display:flex}
+
+/* Double coque */
+.shell{padding:4px;border-radius:24px;background:var(--shell);box-shadow:inset 0 0 0 1px var(--hair)}
+.core{border-radius:20px;background:var(--core);box-shadow:inset 0 1px 0 var(--inner-light),var(--shadow-card)}
+
+/* Trajet vertical */
+.route{position:relative}
+.route-core{position:relative;padding:6px 76px 6px 8px}
+.route-core::before{content:"";position:absolute;left:25px;top:46px;bottom:46px;border-left:2px dotted color-mix(in srgb,var(--muted) 60%,transparent)}
+.stn{width:100%;display:flex;align-items:center;gap:16px;min-height:78px;padding:10px 10px 10px 12px;border-radius:16px;text-align:left}
+.pin{position:relative;z-index:1;flex:0 0 auto;width:14px;height:14px;border-radius:50%}
+.pin.dep{background:var(--core);box-shadow:inset 0 0 0 3px var(--accent)}
+.pin.arr{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.stn .txt{min-width:0}
+.stn .role{display:block;font-size:13.5px;font-weight:500;color:var(--muted)}
+.stn .name{display:block;margin-top:1px;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+.route-sep{height:1px;margin:0 0 0 42px;background:var(--hair)}
+.swap{position:absolute;right:18px;top:50%;translate:0 -50%;z-index:2;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--hair),var(--shadow-card);transition:rotate .5s var(--ease)}
+.swap.turn{rotate:180deg}
+
+/* Voyageurs */
+.section-head{margin:28px 2px 12px}
+.section-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.travelers{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.trow{position:relative;border-radius:24px}
+.trow .act{position:absolute;inset:4px 4px 4px auto;width:100px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#F2464D,#C8131B);color:#fff;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s var(--ease)}
+.trow.open .act,.trow.dragging .act{opacity:1}
+.trow .shell{position:relative;z-index:1;background:var(--panel);transition:transform .3s var(--ease);touch-action:pan-y}
+.trow.dragging .shell{transition:none}
+.traveler{width:100%;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 14px;text-align:left}
+.badge{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--badge);color:#fff;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(228,29,37,.6)}
+.t-copy{flex:1;min-width:0}
+.t-name{display:block;font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.t-profile{display:block;margin-top:2px;font-size:14px;color:var(--muted);font-weight:500;line-height:1.35}
+.traveler>.i{color:var(--muted)}
+.add{margin-top:10px;width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 14px;border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--hair);font-size:16px;font-weight:600;color:var(--ink)}
+.add .dot{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.add:disabled{color:var(--muted)}
+
+/* Barres d'action */
+.bar{position:sticky;bottom:0;z-index:3;margin-top:auto;padding:16px 0 calc(var(--sab) + 18px);background:linear-gradient(180deg,transparent,var(--panel) 18%)}
+.spacer{height:12px}
+.cta{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 24px;border-radius:999px;background:var(--cta);color:#fff;font-size:17.5px;font-weight:700;letter-spacing:-.005em;box-shadow:0 14px 30px -12px rgba(178,21,113,.65),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .14s var(--ease)}
+.cta .label{flex:1;text-align:left;white-space:nowrap}
+/* Date des tarifs : discrète, au-dessus du bouton Calculer. */
+.tariff-date{margin:0 0 6px;text-align:center;font-size:12px;font-style:italic;font-weight:400;color:var(--muted)}
+.tariff-date:empty{display:none}
+/* « Calculer » : centré sur toute la largeur du bouton (la pastille flèche est compensée) et plus présent. */
+#go .label{text-align:center;padding-left:44px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.cta .nub{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .3s var(--ease)}
+.cta:active{transform:scale(.98)}
+.cta:active .nub{transform:translateX(4px)}
+.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--hair);font-size:16.5px;font-weight:700;color:var(--ink)}
+.ghost .i{color:var(--accent)}
+.actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.actions .ghost{padding:0 16px;font-size:16px}
+.actions .cta{padding-left:18px;gap:10px;font-size:16px}
+.actions .cta .nub{width:44px;height:44px}
+
+/* Résultat */
+.routebar{padding:12px 16px}
+/* Noms de gare jamais coupés : si départ et arrivée ne tiennent pas sur une ligne, l'arrivée passe entière dessous. */
+.rb-names{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 10px;font-size:15.5px;font-weight:600;line-height:1.3}
+.rb-a,.rb-b{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;min-width:0}
+.rb-names .i{color:var(--accent);width:20px;height:20px}
+.rb-names .arrow{color:var(--muted)}
+.headline{margin:24px 0 0;text-align:center;outline:0}
+.headline small{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.amount-wrap{display:flex;justify-content:center;margin-top:8px}
+.amount{position:relative;display:inline-flex;align-items:flex-start;font-size:clamp(64px,21.5cqw,90px);font-weight:800;letter-spacing:-.04em;line-height:1.08;height:1.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amount .g{display:inline-block;height:1.08em;line-height:1.08em;background-image:var(--fill);background-size:var(--w) 100%;background-position:calc(var(--x) * -1) 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.amount .col{display:inline-block;height:1.08em;overflow:hidden}
+.amount::before,.amount::after{content:"";position:absolute;left:-6px;right:-6px;height:30%;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.45,0,.55,1)}
+.amount::before{top:0;background:linear-gradient(180deg,var(--panel),transparent)}
+.amount::after{bottom:0;background:linear-gradient(0deg,var(--panel),transparent)}
+/* Voiles du haut et du bas : présents pendant le défilement, ils s’effacent en fondu une fois les chiffres arrêtés. */
+.amount.rolling::before,.amount.rolling::after{opacity:1;transition:none}
+.amount .reel{will-change:transform}
+.amount{isolation:isolate}
+/* Relief (ombre, halo) sur une copie du montant placée derrière : coupé pendant le défilement, il revient en fondu
+   à l’arrêt des chiffres. Seule l’opacité change : aucun recalcul de l’ombre à chaque image. */
+.amount .relief{position:absolute;inset:0;z-index:-1;pointer-events:none;line-height:1.08em;background-image:var(--fill);background-size:var(--w) 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:1;transition:opacity .5s cubic-bezier(.45,0,.55,1);will-change:opacity}
+/* Le relief ne revient qu’une fois les chiffres arrêtés : jamais de montant en double pendant le défilement. */
+.amount.rolling .relief{opacity:0;transition:none}
+.amount{transition:none}
+.amount .reel{display:flex;flex-direction:column}
+.amount .shine{position:absolute;inset:0;pointer-events:none;line-height:1.08em;background-image:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 62%);background-size:260% 100%;background-position:160% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+html{--fill:var(--amount)}
+.amount .relief{filter:drop-shadow(0 -1px 0 var(--engrave-light)) drop-shadow(0 2px 1px rgba(60,8,30,.35)) drop-shadow(0 16px 24px var(--glow))}
+.meta{margin:8px 0 0;text-align:center;font-size:14.5px;color:var(--muted);font-weight:500}
+.rule{height:2px;margin:22px 0 20px;border-radius:2px;background:var(--accent);transform-origin:center}
+.fares{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 20px}
+.fares hr{margin:0;border:0;background:var(--hair)}
+.fares span{display:block;font-size:15px;color:var(--muted);font-weight:600}
+.fares strong{display:block;margin-top:2px;font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.details{margin-top:22px}
+.toggle .count{color:var(--muted);font-weight:500}
+.toggle{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 16px;text-align:left;font-size:16px;font-weight:600}
+.toggle .i{color:var(--accent)}
+.toggle .grow{flex:1}
+.toggle .state{font-size:14px;font-weight:500;color:var(--muted)}
+.toggle .caret{color:var(--muted);transition:rotate .26s var(--ease)}
+.dlist{display:grid;gap:10px;padding-top:12px}
+.dcard{padding:14px 16px}
+.dhead{display:flex;align-items:center;gap:12px}
+.dhead .badge{width:34px;height:34px;border-radius:12px;font-size:14.5px}
+.dname{font-size:16px;font-weight:700}
+.dprof{font-size:13.5px;color:var(--muted);font-weight:500}
+.drows{margin:12px 0 0}
+.drows div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--hair);font-size:15px}
+.drows dt{font-weight:500;color:var(--muted)}
+.drows dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.drows .up dt,.drows .up dd{color:var(--accent-text,var(--accent));font-weight:700}
+.dtotal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:16px 20px;border-radius:22px;background:var(--cta);color:#fff;font-weight:600;font-size:15px}
+.dtotal strong{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Feuilles */
+.sheet{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;overflow:clip;visibility:hidden;transition:visibility 0s linear .24s}
+.sheet.open{visibility:visible;transition:none}
+.sheet .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .22s var(--ease-in)}
+.sheet .body{position:absolute;left:0;right:0;bottom:0;will-change:transform;max-height:86%;display:flex;flex-direction:column;border-radius:32px 32px 0 0;background:var(--panel);box-shadow:0 -20px 50px rgba(0,0,0,.35);transform:translateY(100%);transition:transform .22s var(--ease-in)}
+.sheet.open{pointer-events:auto}
+.sheet.open .scrim{opacity:1;transition:opacity .32s var(--ease)}
+.sheet.open .body{transform:none;transition:transform .32s var(--sheet)}
+.grab{width:40px;height:5px;margin:10px auto 2px;border-radius:3px;background:var(--hair)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 14px}
+.sheet-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.close{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--core);color:var(--ink)}
+.sheet-scroll{overflow:auto;padding:0 20px calc(var(--sab) + 20px)}
+.sheet-scroll:focus-visible{outline-offset:-2px;border-radius:12px}
+.dir{display:flex;align-items:center;gap:8px;margin:-6px 0 12px;font-size:14px;color:var(--muted);font-weight:500}
+.dir .i{width:18px;height:18px;color:var(--accent)}
+.stops{position:relative;list-style:none;margin:0;padding:0}
+.stops::before{content:"";position:absolute;left:21px;top:26px;bottom:26px;width:2px;border-radius:1px;background:var(--hair)}
+.stops li{position:relative}
+.stops li::before{content:"";position:absolute;left:21px;width:2px;background:var(--accent);z-index:0}
+.stops li.seg-mid::before{top:0;bottom:0}
+.stops li.seg-start::before{top:50%;bottom:0}
+.stops li.seg-end::before{top:0;bottom:50%}
+.stop{position:relative;width:100%;display:flex;align-items:center;gap:14px;min-height:54px;padding:0 12px 0 10px;border-radius:16px;text-align:left;font-size:17px;font-weight:500}
+.ring{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 2px var(--muted)}
+li.seg-mid .ring{box-shadow:inset 0 0 0 2px var(--accent)}
+.ring.dep{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 7px var(--panel),inset 0 0 0 12px var(--accent)}
+.ring.arr{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.stop .nm{flex:1}
+.stop .i{color:var(--accent);opacity:0}
+.stop.sel{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.stop.sel .i{opacity:1}
+.stop:disabled{cursor:not-allowed}
+.stop:disabled .nm{color:var(--muted)}
+.stop:disabled .ring{opacity:.6}
+.tag{font-size:12.5px;font-weight:600;color:var(--muted);padding:3px 9px;border-radius:8px;background:var(--core)}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin-bottom:14px;border-radius:16px;background:var(--core)}
+.tabs button{position:relative;z-index:1;min-height:44px;border-radius:12px;font-size:15px;font-weight:600;color:var(--muted)}
+.tabs button[aria-pressed="true"]{color:var(--ink)}
+.tabs .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--panel);box-shadow:var(--shadow-card);transition:transform .3s var(--ease)}
+.tabs[data-i="1"] .thumb{transform:translateX(100%)}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt{width:100%;display:flex;align-items:center;gap:14px;min-height:58px;padding:12px 16px;border-radius:18px;text-align:left;font-size:16px;font-weight:500;line-height:1.3;box-shadow:inset 0 0 0 1px var(--hair)}
+.opt .radio{flex:0 0 auto;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted)}
+.opt .lbl{flex:1}
+.opt .i{color:var(--accent);opacity:0}
+.opt.sel{box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.opt.sel .radio{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 6px var(--panel),inset 0 0 0 11px var(--accent)}
+.opt.sel .i{opacity:1}
+.remove{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:18px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger) 40%,transparent);color:var(--danger);font-weight:600;font-size:16px}
+
+/* Ouverture : le K+ se dessine puis s'ouvre sur la gare */
+.splash{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(120% 80% at 70% 10%,#1E2F7A 0%,#0E1A4D 55%,#08112F 100%);transition:opacity .45s var(--ease),transform .7s var(--ease)}
+.splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
+.splash svg{width:160px;height:auto;overflow:visible}
+.splash .k{fill:transparent;stroke:#fff;stroke-width:2;stroke-dasharray:420;stroke-dashoffset:420;animation:draw .7s var(--ease) forwards,fillw .3s .55s forwards}
+.splash .p{fill:transparent;stroke:#FF3B45;stroke-width:2;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .5s .25s var(--ease) forwards,fillr .3s .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillw{to{fill:#fff;stroke-width:0}}
+@keyframes fillr{to{fill:#FF3B45;stroke-width:0}}
+.no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
+.no-anim .splash .k{fill:#fff;stroke-width:0}
+.no-anim .splash .p{fill:#FF3B45;stroke-width:0}
+
+@media (max-width:360px){.cta{font-size:15.5px;letter-spacing:-.015em;padding-left:18px;gap:8px}.cta .nub{width:44px;height:44px}.stn .name{font-size:17.5px}.actions .ghost{width:64px;padding:0}.actions .ghost .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* Ajustement à l'écran réel : l'appli mesure l'espace disponible (encoche, barre d'accueil, barres du navigateur)
+   et active ces niveaux un par un jusqu'à ce que rien ne se chevauche. */
+/* Place libre sous le résultat (--r, mesurée) : aère le titre, le trait, les tarifs et le détail.
+   Bordures transparentes et rembourrages ajoutés : ils s’additionnent aux niveaux sans les remplacer. */
+.headline{padding-top:calc(var(--r,0px) * .12)}
+.rule{border-block:calc(var(--r,0px) * .08) solid transparent;background-clip:content-box;box-sizing:content-box}
+.fares-card .core,.toggle{border-block:calc(var(--r,0px) * .08) solid transparent}
+.details{padding-top:calc(var(--r,0px) * .1)}
+/* Niveau 1 */
+.fit1 .bar{padding-bottom:calc(max(var(--sab) - 8px,10px) + 8px)}
+.rfit1 .headline{margin-top:16px}
+.rfit1 .rule{margin:14px 0 12px}
+.rfit1 .details{margin-top:12px}
+.rfit1 .toggle{min-height:54px;padding-top:6px;padding-bottom:6px}
+.fit1 .spacer{height:4px}
+/* Niveau 2 */
+html[data-bandeau="film"] .fit2 .hero,html[data-bandeau="film"] .fit2 .hero-scene,html[data-bandeau="film"] .fit2 .is-result .hero,html[data-bandeau="film"] .fit2 .is-result .hero-scene{height:calc(50.6667cqw + 82px + var(--sat))}
+.fit2 .panel{padding-top:18px}
+.fit2 .stn{min-height:62px;padding-top:6px;padding-bottom:6px}
+.fit2 .route-core::before{top:38px;bottom:38px}
+.fit2 .section-head{margin:18px 2px 8px}
+.fit2 .traveler{min-height:60px;padding-top:8px;padding-bottom:8px}
+.fit2 .add{margin-top:8px;min-height:52px;padding-top:6px;padding-bottom:6px}
+.fit2 .bar{padding-top:10px}
+.rfit2 .routebar{padding:9px 14px}
+.rfit2 .headline{margin-top:14px}
+.rfit2 .amount{font-size:clamp(52px,17cqw,70px)}
+.rfit2 .meta{margin-top:4px}
+.rfit2 .rule{margin:12px 0}
+.rfit2 .fares-card .core{padding:11px 16px}
+.rfit2 .fares strong{font-size:23px}
+.rfit2 .details{margin-top:10px}
+.rfit2 .toggle{min-height:48px;padding-top:4px;padding-bottom:4px}
+.fit2 .spacer{height:0}
+.rfit2 .headline small{font-size:17px}
+.rfit2 .amount{font-size:clamp(56px,18cqw,74px)}
+.rfit2 .rule{margin:8px 0}
+.rfit2 .fares-card .core{padding:9px 16px}
+.rfit2 .fares strong{font-size:21px}
+.rfit2 .details{margin-top:8px}
+.rfit2 .actions .ghost,.rfit2 .actions .cta{min-height:52px}
+.rfit2 .actions .cta .nub{width:38px;height:38px}
+/* Niveau 3 */
+.fit3 .route-core{padding-top:2px;padding-bottom:2px}
+.fit3 .stn{min-height:52px}
+.fit3 .section-head{margin-top:14px}
+.fit3 .section-head h2{font-size:20px}
+.fit3 .panel{padding-top:14px}
+.fit3 .traveler{min-height:54px}
+.fit3 .add{min-height:48px}
+.fit3 .bar{padding-top:6px}
+html[data-bandeau="film"] .fit3 .is-result .hero,html[data-bandeau="film"] .fit3 .is-result .hero-scene{height:calc(46.6667cqw + 82px + var(--sat))}
+.rfit3 .amount{font-size:clamp(48px,14cqw,60px)}
+/* Voyageur seul (montant plus grand) : réduit seulement aux deux derniers niveaux (petit écran, texte agrandi). */
+.rfit3.single .result .headline{margin-top:14px}
+.rfit3.single .result .amount{font-size:clamp(60px,21cqw,84px)}
+.rfit3.single .result .rule{margin:14px 0 12px}
+.rfit3 .headline{margin-top:10px}
+.rfit3 .routebar{padding:7px 12px}
+.rfit3 .details{margin-top:6px}
+.rfit3 .toggle{min-height:44px;padding-top:2px;padding-bottom:2px}
+/* Niveau 4 : très petits écrans ou grande encoche */
+.fit4 .brand{padding-top:calc(var(--sat) + 10px)}
+.fit4 .film-stage,.fit4 .film-still{top:calc(var(--sat) + 60px)}
+html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scene,html[data-bandeau="film"] .fit4 .is-result .hero,html[data-bandeau="film"] .fit4 .is-result .hero-scene{height:calc(44.6667cqw + 74px + var(--sat))}
+.fit4 .bar{padding-bottom:calc(max(var(--sab) - 12px,8px) + 6px)}
+.rfit4 .amount{font-size:clamp(44px,12.5cqw,54px)}
+.rfit4.single .result .headline{margin-top:8px}
+.rfit4.single .result .amount{font-size:clamp(50px,17cqw,68px)}
+.rfit4.single .result .rule{margin:8px 0}
+.fit4 .stn{min-height:48px}
+.fit4 .traveler{min-height:50px}
+.fit4 .add{min-height:46px}
+
+/* Ouverture K+ prolongée pendant la préparation du film : fine ligne de progression. */
+.splash-progress{position:absolute;left:50%;bottom:calc(var(--sab) + 18%);width:96px;height:2px;margin-left:-48px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;transition:opacity .4s var(--ease)}
+.splash.waiting .splash-progress{opacity:1}
+.splash-progress span{display:block;height:100%;width:100%;background:#fff;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s linear}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.12s!important}}
 </style>
 </head>
 <body>
-<div class="splash-screen" aria-hidden="true"><div class="splash-content"><img class="splash-logo" src="/icon-512.png" alt=""/><div class="splash-title">Surclassement <span>KRONO +</span></div><div class="splash-route">Lyon Part‑Dieu ↔ Genève</div></div></div>
-<header class="header"><div class="brand"><div class="brand-logo-wrap"><img class="brand-logo" src="/sncf-ter-aura.webp" alt="SNCF Voyageurs – TER Auvergne-Rhône-Alpes"/></div><div class="brand-copy"><div class="brand-kicker">Application interne</div><h1><span>Surclassement</span><span>KRONO +</span></h1><div class="brand-route">Lyon Part‑Dieu ↔ Genève</div></div></div></header>
-<main class="app" id="app">
-  <section class="panel" aria-labelledby="selection-title">
-    <div class="section-head"><h2 class="section-title" id="selection-title">Sélection du trajet</h2></div>
-    <div class="journey-fields">
-      <div class="field"><label for="from">Départ</label><select id="from" name="from" aria-label="Gare de départ"></select></div>
-      <div class="field"><label for="to">Arrivée</label><select id="to" name="to" aria-label="Gare d’arrivée"></select></div>
-    </div>
-    <div class="divider"></div>
-    <div class="section-head"><h2 class="section-title">Voyageurs</h2><span class="traveler-count" id="traveler-count">1</span></div>
-    <div class="traveler-list" id="traveler-list"></div>
-    <button class="add-traveler" id="add-traveler" type="button"><span aria-hidden="true">＋</span> Ajouter un voyageur</button>
-    <button class="validate-button" id="validate-button" type="button" disabled><span aria-hidden="true">✓</span> Valider et calculer</button>
-    <p class="form-message" id="form-message" role="alert" aria-live="assertive" hidden></p>
-  </section>
-  <section class="result-card" id="result-card" aria-labelledby="result-title" hidden>
-    <div class="journey"><div class="station from" id="journey-from"></div><div class="journey-center" aria-hidden="true"><span class="train-lane" title="Train TER se déplaçant entre les deux gares"></span></div><div class="station to" id="journey-to"></div></div>
-    <div class="total-card"><h2 class="total-label" id="result-title">Surclassement du groupe</h2><div class="total-value" id="total-surcharge">+ 0,00 €</div><div class="total-caption" id="total-caption"></div></div>
-    <div class="totals-grid"><article class="fare-total"><div class="fare-total-head"><span class="class-pill">2de</span> Total du groupe</div><div class="fare-total-value" id="total-second">0,00 €</div></article><article class="fare-total first"><div class="fare-total-head"><span class="class-pill">1re</span> Total du groupe</div><div class="fare-total-value" id="total-first">0,00 €</div></article></div>
-    <section class="details" aria-labelledby="details-title"><h2 id="details-title">Détail par voyageur</h2><div class="detail-list" id="detail-list"></div></section>
-  </section>
-</main>
-<footer class="app-footer">Tarifs TER 2026</footer>
-<script id="tariff-fallback-data" type="application/json">{"meta":{"year":2026,"label":"Tarifs TER 2026 — 19 profils relevés directement","version":"2026-09-02","currency":"EUR","unit":"centimes","directionMode":"symmetric","directionLabel":"Les mêmes montants s’appliquent dans les deux sens.","sources":[{"label":"SNCF Connect — relevé direct de 648 combinaisons tarifaires","url":"https://www.sncf-connect.com/home/search","checkedAt":"2026-09-02"},{"label":"TER Auvergne-Rhône-Alpes — relevé direct Carte Militaire (36 relations)","url":"https://www.ter.sncf.com/auvergne-rhone-alpes","checkedAt":"2026-09-02"}],"profileCount":19,"travelerTypes":["adult","child"],"childDefinition":"Enfant de 4 à 11 ans inclus","audit":{"relations":36,"profiles":19,"tariffLines":684,"amounts":1368,"directionMode":"symmetric","directChecks":["648 combinaisons relevées directement dans SNCF Connect","36 combinaisons Carte Militaire relevées directement sur TER Auvergne-Rhône-Alpes","Trois lignes de calibrage relues et conformes"],"controls":["684 combinaisons uniques : 36 relations × 19 profils","Deux montants entiers en centimes par combinaison","Aucun montant inférieur à 1,20 €","Tarif 1re supérieur ou égal au tarif 2de","Aucun tarif calculé, arrondi, déduit ou complété","Résultats identiques dans les deux sens de circulation"]},"revision":7},"stations":[{"id":"lyon-part-dieu","name":"Lyon Part-Dieu"},{"id":"meximieux-perouges","name":"Meximieux – Pérouges"},{"id":"amberieu-en-bugey","name":"Ambérieu-en-Bugey"},{"id":"tenay-hauteville","name":"Tenay-Hauteville"},{"id":"virieu-le-grand-belley","name":"Virieu-le-Grand – Belley"},{"id":"culoz","name":"Culoz"},{"id":"seyssel-corbonod","name":"Seyssel – Corbonod"},{"id":"bellegarde-sur-valserine","name":"Bellegarde-sur-Valserine"},{"id":"geneve","name":"Genève"}],"pairs":{"lyon-part-dieu|amberieu-en-bugey":{"km":47,"fares":{"adult-none":[1240,1880],"adult-illico-liberte-weekday":[930,1410],"adult-illico-liberte-weekend":[620,940],"adult-illico-liberte-weekend-companion":[620,940],"adult-illico-jeunes":[620,940],"adult-liberte-nationale":[930,1410],"adult-famille-nombreuse-30":[710,1210],"adult-famille-nombreuse-40":[610,1110],"adult-famille-nombreuse-50":[510,1010],"adult-famille-nombreuse-75":[260,760],"adult-military":[310,470],"adult-family-military":[750,1130],"child-none":[620,940],"child-illico-liberte-weekend-companion":[310,470],"child-family-military":[380,570],"child-famille-nombreuse-30":[360,610],"child-famille-nombreuse-40":[310,560],"child-famille-nombreuse-50":[260,510],"child-famille-nombreuse-75":[130,380]}},"lyon-part-dieu|tenay-hauteville":{"km":65,"fares":{"adult-none":[1630,2480],"adult-illico-liberte-weekday":[1230,1860],"adult-illico-liberte-weekend":[820,1240],"adult-illico-liberte-weekend-companion":[820,1240],"adult-illico-jeunes":[820,1240],"adult-liberte-nationale":[1230,1860],"adult-famille-nombreuse-30":[930,1590],"adult-famille-nombreuse-40":[800,1460],"adult-famille-nombreuse-50":[660,1320],"adult-famille-nombreuse-75":[330,990],"adult-military":[410,620],"adult-family-military":[980,1490],"child-none":[820,1240],"child-illico-liberte-weekend-companion":[410,620],"child-family-military":[490,750],"child-famille-nombreuse-30":[470,800],"child-famille-nombreuse-40":[400,730],"child-famille-nombreuse-50":[330,660],"child-famille-nombreuse-75":[170,500]}},"lyon-part-dieu|virieu-le-grand-belley":{"km":86,"fares":{"adult-none":[2020,3070],"adult-illico-liberte-weekday":[1520,2310],"adult-illico-liberte-weekend":[1010,1540],"adult-illico-liberte-weekend-companion":[1010,1540],"adult-illico-jeunes":[1010,1540],"adult-liberte-nationale":[1520,2310],"adult-famille-nombreuse-30":[1150,1970],"adult-famille-nombreuse-40":[980,1800],"adult-famille-nombreuse-50":[820,1640],"adult-famille-nombreuse-75":[410,1230],"adult-military":[510,770],"adult-family-military":[1220,1850],"child-none":[1010,1540],"child-illico-liberte-weekend-companion":[510,770],"child-family-military":[610,930],"child-famille-nombreuse-30":[580,990],"child-famille-nombreuse-40":[490,900],"child-famille-nombreuse-50":[410,820],"child-famille-nombreuse-75":[210,620]}},"lyon-part-dieu|culoz":{"km":97,"fares":{"adult-none":[2240,3410],"adult-illico-liberte-weekday":[1680,2560],"adult-illico-liberte-weekend":[1120,1710],"adult-illico-liberte-weekend-companion":[1120,1710],"adult-illico-jeunes":[1120,1710],"adult-liberte-nationale":[1680,2560],"adult-famille-nombreuse-30":[1270,2180],"adult-famille-nombreuse-40":[1090,2000],"adult-famille-nombreuse-50":[910,1820],"adult-famille-nombreuse-75":[460,1370],"adult-military":[560,860],"adult-family-military":[1350,2050],"child-none":[1120,1710],"child-illico-liberte-weekend-companion":[560,860],"child-family-military":[680,1030],"child-famille-nombreuse-30":[640,1090],"child-famille-nombreuse-40":[550,1000],"child-famille-nombreuse-50":[460,910],"child-famille-nombreuse-75":[230,690]}},"lyon-part-dieu|seyssel-corbonod":{"km":112,"fares":{"adult-none":[2580,3910],"adult-illico-liberte-weekday":[1940,2940],"adult-illico-liberte-weekend":[1290,1960],"adult-illico-liberte-weekend-companion":[1290,1960],"adult-illico-jeunes":[1290,1960],"adult-liberte-nationale":[1940,2940],"adult-famille-nombreuse-30":[1460,2500],"adult-famille-nombreuse-40":[1250,2290],"adult-famille-nombreuse-50":[1040,2080],"adult-famille-nombreuse-75":[520,1560],"adult-military":[650,980],"adult-family-military":[1550,2350],"child-none":[1290,1960],"child-illico-liberte-weekend-companion":[650,980],"child-family-military":[780,1180],"child-famille-nombreuse-30":[730,1250],"child-famille-nombreuse-40":[630,1150],"child-famille-nombreuse-50":[520,1040],"child-famille-nombreuse-75":[260,780]}},"lyon-part-dieu|bellegarde-sur-valserine":{"km":131,"fares":{"adult-none":[2890,4400],"adult-illico-liberte-weekday":[2170,3300],"adult-illico-liberte-weekend":[1450,2200],"adult-illico-liberte-weekend-companion":[1450,2200],"adult-illico-jeunes":[1450,2200],"adult-liberte-nationale":[2170,3300],"adult-famille-nombreuse-30":[1640,2800],"adult-famille-nombreuse-40":[1410,2570],"adult-famille-nombreuse-50":[1170,2330],"adult-famille-nombreuse-75":[590,1750],"adult-military":[730,1100],"adult-family-military":[1740,2640],"child-none":[1450,2200],"child-illico-liberte-weekend-companion":[730,1100],"child-family-military":[870,1320],"child-famille-nombreuse-30":[820,1400],"child-famille-nombreuse-40":[710,1290],"child-famille-nombreuse-50":[590,1170],"child-famille-nombreuse-75":[300,880]}},"lyon-part-dieu|geneve":{"km":173,"fares":{"adult-none":[3510,5330],"adult-illico-liberte-weekday":[2640,4000],"adult-illico-liberte-weekend":[1760,2670],"adult-illico-liberte-weekend-companion":[1760,2670],"adult-illico-jeunes":[1760,2670],"adult-liberte-nationale":[2640,4000],"adult-famille-nombreuse-30":[1980,3380],"adult-famille-nombreuse-40":[1700,3100],"adult-famille-nombreuse-50":[1410,2810],"adult-famille-nombreuse-75":[710,2110],"adult-military":[880,1340],"adult-family-military":[2110,3200],"child-none":[1760,2670],"child-illico-liberte-weekend-companion":[880,1340],"child-family-military":[1060,1600],"child-famille-nombreuse-30":[990,1690],"child-famille-nombreuse-40":[850,1550],"child-famille-nombreuse-50":[710,1410],"child-famille-nombreuse-75":[360,1060]}},"amberieu-en-bugey|tenay-hauteville":{"km":18,"fares":{"adult-none":[540,820],"adult-illico-liberte-weekday":[410,620],"adult-illico-liberte-weekend":[270,410],"adult-illico-liberte-weekend-companion":[270,410],"adult-illico-jeunes":[270,410],"adult-liberte-nationale":[410,620],"adult-famille-nombreuse-30":[310,530],"adult-famille-nombreuse-40":[270,490],"adult-famille-nombreuse-50":[220,440],"adult-famille-nombreuse-75":[120,330],"adult-military":[140,210],"adult-family-military":[330,500],"child-none":[270,410],"child-illico-liberte-weekend-companion":[140,210],"child-family-military":[170,250],"child-famille-nombreuse-30":[160,270],"child-famille-nombreuse-40":[140,250],"child-famille-nombreuse-50":[120,220],"child-famille-nombreuse-75":[120,180]}},"amberieu-en-bugey|virieu-le-grand-belley":{"km":39,"fares":{"adult-none":[1040,1580],"adult-illico-liberte-weekday":[780,1190],"adult-illico-liberte-weekend":[520,790],"adult-illico-liberte-weekend-companion":[520,790],"adult-illico-jeunes":[520,790],"adult-liberte-nationale":[780,1190],"adult-famille-nombreuse-30":[600,1020],"adult-famille-nombreuse-40":[510,930],"adult-famille-nombreuse-50":[430,850],"adult-famille-nombreuse-75":[220,640],"adult-military":[260,400],"adult-family-military":[630,950],"child-none":[520,790],"child-illico-liberte-weekend-companion":[260,400],"child-family-military":[320,480],"child-famille-nombreuse-30":[300,510],"child-famille-nombreuse-40":[260,470],"child-famille-nombreuse-50":[220,430],"child-famille-nombreuse-75":[120,320]}},"amberieu-en-bugey|culoz":{"km":50,"fares":{"adult-none":[1280,1940],"adult-illico-liberte-weekday":[960,1460],"adult-illico-liberte-weekend":[640,970],"adult-illico-liberte-weekend-companion":[640,970],"adult-illico-jeunes":[640,970],"adult-liberte-nationale":[960,1460],"adult-famille-nombreuse-30":[730,1250],"adult-famille-nombreuse-40":[630,1150],"adult-famille-nombreuse-50":[520,1040],"adult-famille-nombreuse-75":[260,780],"adult-military":[320,490],"adult-family-military":[770,1170],"child-none":[640,970],"child-illico-liberte-weekend-companion":[320,490],"child-family-military":[390,590],"child-famille-nombreuse-30":[370,630],"child-famille-nombreuse-40":[320,580],"child-famille-nombreuse-50":[260,520],"child-famille-nombreuse-75":[130,390]}},"amberieu-en-bugey|seyssel-corbonod":{"km":65,"fares":{"adult-none":[1600,2420],"adult-illico-liberte-weekday":[1200,1820],"adult-illico-liberte-weekend":[800,1210],"adult-illico-liberte-weekend-companion":[800,1210],"adult-illico-jeunes":[800,1210],"adult-liberte-nationale":[1200,1820],"adult-famille-nombreuse-30":[910,1550],"adult-famille-nombreuse-40":[780,1420],"adult-famille-nombreuse-50":[650,1290],"adult-famille-nombreuse-75":[330,970],"adult-military":[400,610],"adult-family-military":[960,1460],"child-none":[800,1210],"child-illico-liberte-weekend-companion":[400,610],"child-family-military":[480,730],"child-famille-nombreuse-30":[460,780],"child-famille-nombreuse-40":[390,710],"child-famille-nombreuse-50":[330,650],"child-famille-nombreuse-75":[170,490]}},"amberieu-en-bugey|bellegarde-sur-valserine":{"km":84,"fares":{"adult-none":[1930,2930],"adult-illico-liberte-weekday":[1450,2200],"adult-illico-liberte-weekend":[970,1470],"adult-illico-liberte-weekend-companion":[970,1470],"adult-illico-jeunes":[970,1470],"adult-liberte-nationale":[1450,2200],"adult-famille-nombreuse-30":[1100,1880],"adult-famille-nombreuse-40":[940,1720],"adult-famille-nombreuse-50":[780,1560],"adult-famille-nombreuse-75":[390,1170],"adult-military":[490,740],"adult-family-military":[1160,1760],"child-none":[970,1470],"child-illico-liberte-weekend-companion":[490,740],"child-family-military":[580,880],"child-famille-nombreuse-30":[550,940],"child-famille-nombreuse-40":[470,860],"child-famille-nombreuse-50":[390,780],"child-famille-nombreuse-75":[200,590]}},"amberieu-en-bugey|geneve":{"km":126,"fares":{"adult-none":[2590,3940],"adult-illico-liberte-weekday":[1950,2960],"adult-illico-liberte-weekend":[1300,1970],"adult-illico-liberte-weekend-companion":[1300,1970],"adult-illico-jeunes":[1300,1970],"adult-liberte-nationale":[1950,2960],"adult-famille-nombreuse-30":[1470,2520],"adult-famille-nombreuse-40":[1260,2310],"adult-famille-nombreuse-50":[1050,2100],"adult-famille-nombreuse-75":[530,1580],"adult-military":[650,990],"adult-family-military":[1560,2370],"child-none":[1300,1970],"child-illico-liberte-weekend-companion":[650,990],"child-family-military":[780,1190],"child-famille-nombreuse-30":[740,1260],"child-famille-nombreuse-40":[630,1160],"child-famille-nombreuse-50":[530,1050],"child-famille-nombreuse-75":[270,790]}},"tenay-hauteville|virieu-le-grand-belley":{"km":21,"fares":{"adult-none":[590,900],"adult-illico-liberte-weekday":[450,680],"adult-illico-liberte-weekend":[300,450],"adult-illico-liberte-weekend-companion":[300,450],"adult-illico-jeunes":[300,450],"adult-liberte-nationale":[450,680],"adult-famille-nombreuse-30":[340,580],"adult-famille-nombreuse-40":[290,530],"adult-famille-nombreuse-50":[240,480],"adult-famille-nombreuse-75":[120,360],"adult-military":[150,230],"adult-family-military":[360,540],"child-none":[300,450],"child-illico-liberte-weekend-companion":[150,230],"child-family-military":[180,270],"child-famille-nombreuse-30":[170,290],"child-famille-nombreuse-40":[150,270],"child-famille-nombreuse-50":[120,240],"child-famille-nombreuse-75":[120,180]}},"tenay-hauteville|culoz":{"km":32,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"tenay-hauteville|seyssel-corbonod":{"km":47,"fares":{"adult-none":[1200,1820],"adult-illico-liberte-weekday":[900,1370],"adult-illico-liberte-weekend":[600,910],"adult-illico-liberte-weekend-companion":[600,910],"adult-illico-jeunes":[600,910],"adult-liberte-nationale":[900,1370],"adult-famille-nombreuse-30":[690,1170],"adult-famille-nombreuse-40":[590,1070],"adult-famille-nombreuse-50":[490,970],"adult-famille-nombreuse-75":[250,730],"adult-military":[300,460],"adult-family-military":[720,1100],"child-none":[600,910],"child-illico-liberte-weekend-companion":[300,460],"child-family-military":[360,550],"child-famille-nombreuse-30":[350,590],"child-famille-nombreuse-40":[300,540],"child-famille-nombreuse-50":[250,490],"child-famille-nombreuse-75":[130,370]}},"tenay-hauteville|bellegarde-sur-valserine":{"km":66,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"tenay-hauteville|geneve":{"km":108,"fares":{"adult-none":[2190,3320],"adult-illico-liberte-weekday":[1650,2490],"adult-illico-liberte-weekend":[1100,1660],"adult-illico-liberte-weekend-companion":[1100,1660],"adult-illico-jeunes":[1100,1660],"adult-liberte-nationale":[1650,2490],"adult-famille-nombreuse-30":[1240,2120],"adult-famille-nombreuse-40":[1070,1950],"adult-famille-nombreuse-50":[890,1770],"adult-famille-nombreuse-75":[450,1330],"adult-military":[550,830],"adult-family-military":[1320,2000],"child-none":[1100,1660],"child-illico-liberte-weekend-companion":[550,830],"child-family-military":[660,1000],"child-famille-nombreuse-30":[620,1060],"child-famille-nombreuse-40":[540,980],"child-famille-nombreuse-50":[450,890],"child-famille-nombreuse-75":[230,670]}},"virieu-le-grand-belley|culoz":{"km":11,"fares":{"adult-none":[380,580],"adult-illico-liberte-weekday":[290,440],"adult-illico-liberte-weekend":[190,290],"adult-illico-liberte-weekend-companion":[190,290],"adult-illico-jeunes":[190,290],"adult-liberte-nationale":[290,440],"adult-famille-nombreuse-30":[230,380],"adult-famille-nombreuse-40":[200,350],"adult-famille-nombreuse-50":[160,310],"adult-famille-nombreuse-75":[120,230],"adult-military":[120,180],"adult-family-military":[230,350],"child-none":[190,290],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[120,180],"child-famille-nombreuse-30":[120,190],"child-famille-nombreuse-40":[120,180],"child-famille-nombreuse-50":[120,180],"child-famille-nombreuse-75":[120,180]}},"virieu-le-grand-belley|seyssel-corbonod":{"km":26,"fares":{"adult-none":[750,1140],"adult-illico-liberte-weekday":[570,860],"adult-illico-liberte-weekend":[380,570],"adult-illico-liberte-weekend-companion":[380,570],"adult-illico-jeunes":[380,570],"adult-liberte-nationale":[570,860],"adult-famille-nombreuse-30":[430,740],"adult-famille-nombreuse-40":[370,680],"adult-famille-nombreuse-50":[310,620],"adult-famille-nombreuse-75":[160,470],"adult-military":[190,290],"adult-family-military":[450,690],"child-none":[380,570],"child-illico-liberte-weekend-companion":[190,290],"child-family-military":[230,350],"child-famille-nombreuse-30":[220,370],"child-famille-nombreuse-40":[190,340],"child-famille-nombreuse-50":[160,310],"child-famille-nombreuse-75":[120,240]}},"virieu-le-grand-belley|bellegarde-sur-valserine":{"km":45,"fares":{"adult-none":[1140,1730],"adult-illico-liberte-weekday":[860,1300],"adult-illico-liberte-weekend":[570,870],"adult-illico-liberte-weekend-companion":[570,870],"adult-illico-jeunes":[570,870],"adult-liberte-nationale":[860,1300],"adult-famille-nombreuse-30":[660,1120],"adult-famille-nombreuse-40":[560,1020],"adult-famille-nombreuse-50":[470,930],"adult-famille-nombreuse-75":[240,700],"adult-military":[290,440],"adult-family-military":[690,1040],"child-none":[570,870],"child-illico-liberte-weekend-companion":[290,440],"child-family-military":[350,520],"child-famille-nombreuse-30":[330,560],"child-famille-nombreuse-40":[280,510],"child-famille-nombreuse-50":[240,470],"child-famille-nombreuse-75":[120,350]}},"virieu-le-grand-belley|geneve":{"km":87,"fares":{"adult-none":[1800,2730],"adult-illico-liberte-weekday":[1350,2050],"adult-illico-liberte-weekend":[900,1370],"adult-illico-liberte-weekend-companion":[900,1370],"adult-illico-jeunes":[900,1370],"adult-liberte-nationale":[1350,2050],"adult-famille-nombreuse-30":[1020,1750],"adult-famille-nombreuse-40":[870,1600],"adult-famille-nombreuse-50":[730,1460],"adult-famille-nombreuse-75":[370,1100],"adult-military":[450,690],"adult-family-military":[1080,1640],"child-none":[900,1370],"child-illico-liberte-weekend-companion":[450,690],"child-family-military":[540,820],"child-famille-nombreuse-30":[510,880],"child-famille-nombreuse-40":[440,800],"child-famille-nombreuse-50":[370,730],"child-famille-nombreuse-75":[190,550]}},"culoz|seyssel-corbonod":{"km":15,"fares":{"adult-none":[460,690],"adult-illico-liberte-weekday":[350,520],"adult-illico-liberte-weekend":[230,350],"adult-illico-liberte-weekend-companion":[230,350],"adult-illico-jeunes":[230,350],"adult-liberte-nationale":[350,520],"adult-famille-nombreuse-30":[260,450],"adult-famille-nombreuse-40":[230,420],"adult-famille-nombreuse-50":[190,380],"adult-famille-nombreuse-75":[120,290],"adult-military":[120,180],"adult-family-military":[280,420],"child-none":[230,350],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[140,210],"child-famille-nombreuse-30":[130,230],"child-famille-nombreuse-40":[120,210],"child-famille-nombreuse-50":[120,190],"child-famille-nombreuse-75":[120,180]}},"culoz|bellegarde-sur-valserine":{"km":34,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"culoz|geneve":{"km":76,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"seyssel-corbonod|bellegarde-sur-valserine":{"km":19,"fares":{"adult-none":[510,780],"adult-illico-liberte-weekday":[390,590],"adult-illico-liberte-weekend":[260,390],"adult-illico-liberte-weekend-companion":[260,390],"adult-illico-jeunes":[260,390],"adult-liberte-nationale":[390,590],"adult-famille-nombreuse-30":[300,510],"adult-famille-nombreuse-40":[260,470],"adult-famille-nombreuse-50":[210,420],"adult-famille-nombreuse-75":[120,320],"adult-military":[130,200],"adult-family-military":[310,470],"child-none":[260,390],"child-illico-liberte-weekend-companion":[130,200],"child-family-military":[160,240],"child-famille-nombreuse-30":[150,260],"child-famille-nombreuse-40":[130,240],"child-famille-nombreuse-50":[120,210],"child-famille-nombreuse-75":[120,180]}},"seyssel-corbonod|geneve":{"km":61,"fares":{"adult-none":[1260,1910],"adult-illico-liberte-weekday":[950,1440],"adult-illico-liberte-weekend":[630,960],"adult-illico-liberte-weekend-companion":[630,960],"adult-illico-jeunes":[630,960],"adult-liberte-nationale":[950,1440],"adult-famille-nombreuse-30":[730,1240],"adult-famille-nombreuse-40":[620,1130],"adult-famille-nombreuse-50":[520,1030],"adult-famille-nombreuse-75":[260,770],"adult-military":[320,480],"adult-family-military":[760,1150],"child-none":[630,960],"child-illico-liberte-weekend-companion":[320,480],"child-family-military":[380,580],"child-famille-nombreuse-30":[370,620],"child-famille-nombreuse-40":[310,570],"child-famille-nombreuse-50":[260,520],"child-famille-nombreuse-75":[130,390]}},"bellegarde-sur-valserine|geneve":{"km":42,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"lyon-part-dieu|meximieux-perouges":{"km":33,"fares":{"adult-none":[960,1460],"adult-illico-liberte-weekday":[720,1100],"adult-illico-liberte-weekend":[480,730],"adult-illico-liberte-weekend-companion":[480,730],"adult-illico-jeunes":[480,730],"adult-liberte-nationale":[720,1100],"adult-famille-nombreuse-30":[560,950],"adult-famille-nombreuse-40":[480,870],"adult-famille-nombreuse-50":[400,790],"adult-famille-nombreuse-75":[200,590],"adult-military":[240,370],"adult-family-military":[580,880],"child-none":[480,730],"child-illico-liberte-weekend-companion":[240,370],"child-family-military":[290,440],"child-famille-nombreuse-30":[280,480],"child-famille-nombreuse-40":[240,440],"child-famille-nombreuse-50":[200,400],"child-famille-nombreuse-75":[120,300]}},"meximieux-perouges|amberieu-en-bugey":{"km":14,"fares":{"adult-none":[430,660],"adult-illico-liberte-weekday":[330,500],"adult-illico-liberte-weekend":[220,330],"adult-illico-liberte-weekend-companion":[220,330],"adult-illico-jeunes":[220,330],"adult-liberte-nationale":[330,500],"adult-famille-nombreuse-30":[250,430],"adult-famille-nombreuse-40":[210,390],"adult-famille-nombreuse-50":[180,360],"adult-famille-nombreuse-75":[120,270],"adult-military":[120,180],"adult-family-military":[260,400],"child-none":[220,330],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[130,200],"child-famille-nombreuse-30":[130,220],"child-famille-nombreuse-40":[120,200],"child-famille-nombreuse-50":[120,180],"child-famille-nombreuse-75":[120,180]}},"meximieux-perouges|tenay-hauteville":{"km":32,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"meximieux-perouges|virieu-le-grand-belley":{"km":53,"fares":{"adult-none":[1320,2000],"adult-illico-liberte-weekday":[990,1500],"adult-illico-liberte-weekend":[660,1000],"adult-illico-liberte-weekend-companion":[660,1000],"adult-illico-jeunes":[660,1000],"adult-liberte-nationale":[990,1500],"adult-famille-nombreuse-30":[750,1290],"adult-famille-nombreuse-40":[650,1190],"adult-famille-nombreuse-50":[540,1080],"adult-famille-nombreuse-75":[270,810],"adult-military":[330,500],"adult-family-military":[800,1200],"child-none":[660,1000],"child-illico-liberte-weekend-companion":[330,500],"child-family-military":[400,600],"child-famille-nombreuse-30":[380,650],"child-famille-nombreuse-40":[330,600],"child-famille-nombreuse-50":[270,540],"child-famille-nombreuse-75":[140,410]}},"meximieux-perouges|culoz":{"km":64,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"meximieux-perouges|seyssel-corbonod":{"km":79,"fares":{"adult-none":[1850,2820],"adult-illico-liberte-weekday":[1390,2120],"adult-illico-liberte-weekend":[930,1410],"adult-illico-liberte-weekend-companion":[930,1410],"adult-illico-jeunes":[930,1410],"adult-liberte-nationale":[1390,2120],"adult-famille-nombreuse-30":[1050,1800],"adult-famille-nombreuse-40":[900,1650],"adult-famille-nombreuse-50":[750,1500],"adult-famille-nombreuse-75":[380,1130],"adult-military":[470,710],"adult-family-military":[1110,1700],"child-none":[930,1410],"child-illico-liberte-weekend-companion":[470,710],"child-family-military":[560,850],"child-famille-nombreuse-30":[530,900],"child-famille-nombreuse-40":[450,830],"child-famille-nombreuse-50":[380,750],"child-famille-nombreuse-75":[190,570]}},"meximieux-perouges|bellegarde-sur-valserine":{"km":98,"fares":{"adult-none":[2190,3320],"adult-illico-liberte-weekday":[1650,2490],"adult-illico-liberte-weekend":[1100,1660],"adult-illico-liberte-weekend-companion":[1100,1660],"adult-illico-jeunes":[1100,1660],"adult-liberte-nationale":[1650,2490],"adult-famille-nombreuse-30":[1240,2120],"adult-famille-nombreuse-40":[1070,1950],"adult-famille-nombreuse-50":[890,1770],"adult-famille-nombreuse-75":[450,1330],"adult-military":[550,830],"adult-family-military":[1320,2000],"child-none":[1100,1660],"child-illico-liberte-weekend-companion":[550,830],"child-family-military":[660,1000],"child-famille-nombreuse-30":[620,1060],"child-famille-nombreuse-40":[540,980],"child-famille-nombreuse-50":[450,890],"child-famille-nombreuse-75":[230,670]}},"meximieux-perouges|geneve":{"km":140,"fares":{"adult-none":[2840,4320],"adult-illico-liberte-weekday":[2130,3240],"adult-illico-liberte-weekend":[1420,2160],"adult-illico-liberte-weekend-companion":[1420,2160],"adult-illico-jeunes":[1420,2160],"adult-liberte-nationale":[2130,3240],"adult-famille-nombreuse-30":[1610,2760],"adult-famille-nombreuse-40":[1380,2530],"adult-famille-nombreuse-50":[1150,2300],"adult-famille-nombreuse-75":[580,1730],"adult-military":[710,1080],"adult-family-military":[1710,2600],"child-none":[1420,2160],"child-illico-liberte-weekend-companion":[710,1080],"child-family-military":[860,1300],"child-famille-nombreuse-30":[810,1380],"child-famille-nombreuse-40":[690,1270],"child-famille-nombreuse-50":[580,1150],"child-famille-nombreuse-75":[290,870]}}},"profiles":[{"id":"adult-none","travelerType":"adult","label":"Aucune — Plein tarif","status":"Plein tarif adulte appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekday","travelerType":"adult","label":"illico LIBERTÉ — Semaine (-25 %)","status":"Réduction illico LIBERTÉ Semaine appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekend","travelerType":"adult","label":"illico LIBERTÉ — Week-end / Jour férié (-50 %)","status":"Tarif illico LIBERTÉ Week-end / Jour férié appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekend-companion","travelerType":"adult","label":"illico LIBERTÉ — Accompagnant, Week-end / Jour férié (-50 %)","status":"Tarif accompagnant illico LIBERTÉ Week-end / Jour férié appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-jeunes","travelerType":"adult","label":"illico LIBERTÉ JEUNES (-50 %)","status":"Réduction illico LIBERTÉ JEUNES appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-liberte-nationale","travelerType":"adult","label":"Carte Liberté SNCF (-25 %)","status":"Réduction Carte Liberté SNCF appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-30","travelerType":"adult","label":"Carte Familles Nombreuses (-30 %)","status":"Réduction Familles Nombreuses 30 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-40","travelerType":"adult","label":"Carte Familles Nombreuses (-40 %)","status":"Réduction Familles Nombreuses 40 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-50","travelerType":"adult","label":"Carte Familles Nombreuses (-50 %)","status":"Réduction Familles Nombreuses 50 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-75","travelerType":"adult","label":"Carte Familles Nombreuses (-75 %)","status":"Réduction Familles Nombreuses 75 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-military","travelerType":"adult","label":"Carte Militaire (-75 %)","status":"Tarif Carte Militaire appliqué.","sourceRule":"Relevé direct TER Auvergne-Rhône-Alpes du 2 septembre 2026"},{"id":"adult-family-military","travelerType":"adult","label":"Carte Famille Militaire (-40 %)","status":"Tarif Carte Famille Militaire appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-none","travelerType":"child","label":"Aucune — Tarif Enfant 4–11 ans","status":"Tarif Enfant 4–11 ans appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-illico-liberte-weekend-companion","travelerType":"child","label":"illico LIBERTÉ — Accompagnant, Week-end / Jour férié","status":"Tarif enfant accompagnant illico LIBERTÉ appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-family-military","travelerType":"child","label":"Carte Famille Militaire","status":"Tarif enfant avec Carte Famille Militaire appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-30","travelerType":"child","label":"Carte Familles Nombreuses (-30 %)","status":"Tarif enfant Familles Nombreuses 30 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-40","travelerType":"child","label":"Carte Familles Nombreuses (-40 %)","status":"Tarif enfant Familles Nombreuses 40 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-50","travelerType":"child","label":"Carte Familles Nombreuses (-50 %)","status":"Tarif enfant Familles Nombreuses 50 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-75","travelerType":"child","label":"Carte Familles Nombreuses (-75 %)","status":"Tarif enfant Familles Nombreuses 75 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"}]}</script>
+<noscript><p style="margin:0;padding:24px;color:#fff;font:16px system-ui,sans-serif">KRONO+ a besoin de JavaScript. Activez-le dans les réglages du navigateur, puis rouvrez l’application.</p></noscript>
+<div class="rotate" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Tournez votre téléphone<br>pour utiliser KRONO+</span></div>
+<div class="stage">
+    <div class="device"><div class="screen" id="screen">
+      <div class="app" id="app" role="main"><h1 class="sr-only">KRONO+ — calcul du surclassement</h1>
+        <div class="hero">
+          <div class="hero-scene" id="scene">
+            <div class="film-still" aria-hidden="true"></div>
+            <div class="scene-feedback" id="scene-feedback"><span id="scene-state" role="status">Chargement du film…</span><button type="button" id="film-retry" hidden>Réessayer</button></div>
+          </div>
+          <div class="brand"><img class="logo" src="assets/sncf-ter-aura.webp" alt="SNCF Voyageurs, TER Auvergne-Rhône-Alpes"/><p class="wordmark">KRONO<b>+</b></p></div>
+        </div>
+
+        <section class="panel" id="form" aria-label="Calcul du surclassement">
+          <div class="route shell" data-rv>
+            <div class="core route-core">
+              <button class="stn" id="from" type="button"><span class="pin dep" aria-hidden="true"></span><span class="txt"><span class="role">Départ</span><span class="name" id="from-name">Lyon Part-Dieu</span></span></button>
+              <div class="route-sep"></div>
+              <button class="stn" id="to" type="button"><span class="pin arr" aria-hidden="true"></span><span class="txt"><span class="role">Arrivée</span><span class="name" id="to-name">Genève</span></span></button>
+            </div>
+            <button class="swap" id="swap" type="button" aria-label="Inverser le trajet"><svg class="i"><use href="assets/icons.svg#arrows-down-up"/></svg></button>
+          </div>
+          <div class="section-head" data-rv><h2>Voyageurs</h2></div>
+          <ul class="travelers" id="travelers"></ul>
+          <button class="add" id="add" type="button" data-rv><span class="dot"><svg class="i"><use href="assets/icons.svg#plus"/></svg></span><span id="add-label">Ajouter un voyageur</span></button>
+          <div class="spacer"></div>
+          <div class="bar" id="form-bar"><p class="tariff-date" id="tariff-date"></p><button class="cta" id="go" type="button" aria-label="Calculer le surclassement" data-rv><span class="label">Calculer</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-right"/></svg></span></button></div>
+        </section>
+
+        <section class="result" id="result" aria-labelledby="amount-title">
+          <div class="shell rbshell"><div class="core routebar"><div class="rb-names"><span class="rb-a"><svg class="i"><use href="assets/icons.svg#train-regional"/></svg><span id="r-from"></span></span><span class="rb-b"><svg class="i arrow"><use href="assets/icons.svg#arrow-right"/></svg><span id="r-to"></span></span></div></div></div>
+          <h2 class="headline" id="amount-title" tabindex="-1"><small>Montant du surclassement</small><span class="amount-wrap"><span class="amount" id="amount" role="img"></span></span></h2>
+          <p id="calculation-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="meta" id="meta"></p>
+          <div class="rule" id="rule"></div>
+          <div class="shell fares-card"><div class="core"><div class="fares" id="fares"><div><span id="l2">Tarif 2de</span><strong id="v2"></strong></div><hr/><div><span id="l1">Tarif 1re</span><strong id="v1"></strong></div></div></div></div>
+          <div class="details" id="details">
+            <div class="shell"><button class="core toggle" id="toggle" type="button" aria-haspopup="dialog" aria-controls="sheet-detail"><svg class="i"><use href="assets/icons.svg#user"/></svg><span class="grow">Détail par voyageur <span class="count" id="dcount"></span></span><span class="state">Voir</span><svg class="i caret"><use href="assets/icons.svg#caret-right"/></svg></button></div>
+          </div>
+          <div class="grow-space"></div>
+          <div class="spacer"></div>
+          <div class="bar" id="result-bar"><div class="actions" id="actions"><button class="ghost" id="edit" type="button"><svg class="i"><use href="assets/icons.svg#pencil-simple"/></svg><span class="txt">Modifier</span></button><button class="cta" id="again" type="button"><span class="label">Nouveau calcul</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-counter-clockwise"/></svg></span></button></div></div>
+        </section>
+      </div>
+
+      <div class="sheet" id="sheet-station" aria-hidden="true"><div class="scrim" data-close></div><div class="body" role="dialog" aria-modal="true" aria-labelledby="ss-title"><div class="grab"></div><div class="sheet-head"><h2 id="ss-title">Gare de départ</h2><button class="close" type="button" data-close aria-label="Fermer"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div><div class="sheet-scroll"><p class="dir" id="dir"></p><ol class="stops" id="stops"></ol></div></div></div>
+      <div class="sheet" id="sheet-profile" aria-hidden="true"><div class="scrim" data-close></div><div class="body" role="dialog" aria-modal="true" aria-labelledby="sp-title"><div class="grab"></div><div class="sheet-head"><h2 id="sp-title">Profil du voyageur 1</h2><button class="close" type="button" data-close aria-label="Fermer"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div><div class="sheet-scroll"><div class="tabs" id="tabs" data-i="0"><span class="thumb"></span><button type="button" data-t="adult" aria-pressed="true">Adulte</button><button type="button" data-t="child" aria-pressed="false">Enfant 4–11 ans</button></div><ul class="opts" id="opts"></ul><button class="remove" id="remove" type="button"><svg class="i"><use href="assets/icons.svg#trash"/></svg>Retirer ce voyageur</button></div></div></div>
+      <div class="sheet detail-sheet" id="sheet-detail" aria-hidden="true"><div class="scrim" data-close></div><div class="body" role="dialog" aria-modal="true" aria-labelledby="sd-title"><div class="grab"></div><div class="sheet-head"><h2 id="sd-title">Détail par voyageur</h2><button class="close" type="button" data-close aria-label="Fermer"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div><div class="sheet-scroll" tabindex="0"><div class="dlist" id="dlist"></div><div class="dtotal"><span>Montant total du surclassement</span><strong id="dtotal"></strong></div></div></div></div>
+
+      <div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 172 130"><path class="k" transform="translate(0 112)" d="M8.16 0V-85.2H29.04V-49.75L57.53 -85.2H81.46L50.88 -47.38L83.26 0H59.9L37.2 -33.65L29.04 -23.93V0Z"/><path class="p" transform="translate(86 112)" d="M26.3 -4.42V-63.7H42.58V-4.42ZM4.8 -25.92V-42.19H64.08V-25.92Z"/></svg><div class="splash-progress"><span id="splash-bar"></span></div></div>
+      <div class="grain"></div>
+    </div></div>
+</div>
+<!-- TARIFF_DATA_START -->
+<script id="tariff-data" type="application/json">{"meta":{"year":2026,"label":"Tarifs TER 2026 — 19 profils relevés directement","version":"2026-09-02","currency":"EUR","unit":"centimes","directionMode":"symmetric","directionLabel":"Les mêmes montants s’appliquent dans les deux sens.","sources":[{"label":"SNCF Connect — relevé direct de 648 combinaisons tarifaires","url":"https://www.sncf-connect.com/home/search","checkedAt":"2026-09-02"},{"label":"TER Auvergne-Rhône-Alpes — relevé direct Carte Militaire (36 relations)","url":"https://www.ter.sncf.com/auvergne-rhone-alpes","checkedAt":"2026-09-02"}],"profileCount":19,"travelerTypes":["adult","child"],"childDefinition":"Enfant de 4 à 11 ans inclus","audit":{"relations":36,"profiles":19,"tariffLines":684,"amounts":1368,"directionMode":"symmetric","directChecks":["648 combinaisons relevées directement dans SNCF Connect","36 combinaisons Carte Militaire relevées directement sur TER Auvergne-Rhône-Alpes","Trois lignes de calibrage relues et conformes"],"controls":["684 combinaisons uniques : 36 relations × 19 profils","Deux montants entiers en centimes par combinaison","Aucun montant inférieur à 1,20 €","Tarif 1re supérieur ou égal au tarif 2de","Aucun tarif calculé, arrondi, déduit ou complété","Résultats identiques dans les deux sens de circulation"]},"revision":7},"stations":[{"id":"lyon-part-dieu","name":"Lyon Part-Dieu"},{"id":"meximieux-perouges","name":"Meximieux – Pérouges"},{"id":"amberieu-en-bugey","name":"Ambérieu-en-Bugey"},{"id":"tenay-hauteville","name":"Tenay-Hauteville"},{"id":"virieu-le-grand-belley","name":"Virieu-le-Grand – Belley"},{"id":"culoz","name":"Culoz"},{"id":"seyssel-corbonod","name":"Seyssel – Corbonod"},{"id":"bellegarde-sur-valserine","name":"Bellegarde-sur-Valserine"},{"id":"geneve","name":"Genève"}],"pairs":{"lyon-part-dieu|amberieu-en-bugey":{"km":47,"fares":{"adult-none":[1240,1880],"adult-illico-liberte-weekday":[930,1410],"adult-illico-liberte-weekend":[620,940],"adult-illico-liberte-weekend-companion":[620,940],"adult-illico-jeunes":[620,940],"adult-liberte-nationale":[930,1410],"adult-famille-nombreuse-30":[710,1210],"adult-famille-nombreuse-40":[610,1110],"adult-famille-nombreuse-50":[510,1010],"adult-famille-nombreuse-75":[260,760],"adult-military":[310,470],"adult-family-military":[750,1130],"child-none":[620,940],"child-illico-liberte-weekend-companion":[310,470],"child-family-military":[380,570],"child-famille-nombreuse-30":[360,610],"child-famille-nombreuse-40":[310,560],"child-famille-nombreuse-50":[260,510],"child-famille-nombreuse-75":[130,380]}},"lyon-part-dieu|tenay-hauteville":{"km":65,"fares":{"adult-none":[1630,2480],"adult-illico-liberte-weekday":[1230,1860],"adult-illico-liberte-weekend":[820,1240],"adult-illico-liberte-weekend-companion":[820,1240],"adult-illico-jeunes":[820,1240],"adult-liberte-nationale":[1230,1860],"adult-famille-nombreuse-30":[930,1590],"adult-famille-nombreuse-40":[800,1460],"adult-famille-nombreuse-50":[660,1320],"adult-famille-nombreuse-75":[330,990],"adult-military":[410,620],"adult-family-military":[980,1490],"child-none":[820,1240],"child-illico-liberte-weekend-companion":[410,620],"child-family-military":[490,750],"child-famille-nombreuse-30":[470,800],"child-famille-nombreuse-40":[400,730],"child-famille-nombreuse-50":[330,660],"child-famille-nombreuse-75":[170,500]}},"lyon-part-dieu|virieu-le-grand-belley":{"km":86,"fares":{"adult-none":[2020,3070],"adult-illico-liberte-weekday":[1520,2310],"adult-illico-liberte-weekend":[1010,1540],"adult-illico-liberte-weekend-companion":[1010,1540],"adult-illico-jeunes":[1010,1540],"adult-liberte-nationale":[1520,2310],"adult-famille-nombreuse-30":[1150,1970],"adult-famille-nombreuse-40":[980,1800],"adult-famille-nombreuse-50":[820,1640],"adult-famille-nombreuse-75":[410,1230],"adult-military":[510,770],"adult-family-military":[1220,1850],"child-none":[1010,1540],"child-illico-liberte-weekend-companion":[510,770],"child-family-military":[610,930],"child-famille-nombreuse-30":[580,990],"child-famille-nombreuse-40":[490,900],"child-famille-nombreuse-50":[410,820],"child-famille-nombreuse-75":[210,620]}},"lyon-part-dieu|culoz":{"km":97,"fares":{"adult-none":[2240,3410],"adult-illico-liberte-weekday":[1680,2560],"adult-illico-liberte-weekend":[1120,1710],"adult-illico-liberte-weekend-companion":[1120,1710],"adult-illico-jeunes":[1120,1710],"adult-liberte-nationale":[1680,2560],"adult-famille-nombreuse-30":[1270,2180],"adult-famille-nombreuse-40":[1090,2000],"adult-famille-nombreuse-50":[910,1820],"adult-famille-nombreuse-75":[460,1370],"adult-military":[560,860],"adult-family-military":[1350,2050],"child-none":[1120,1710],"child-illico-liberte-weekend-companion":[560,860],"child-family-military":[680,1030],"child-famille-nombreuse-30":[640,1090],"child-famille-nombreuse-40":[550,1000],"child-famille-nombreuse-50":[460,910],"child-famille-nombreuse-75":[230,690]}},"lyon-part-dieu|seyssel-corbonod":{"km":112,"fares":{"adult-none":[2580,3910],"adult-illico-liberte-weekday":[1940,2940],"adult-illico-liberte-weekend":[1290,1960],"adult-illico-liberte-weekend-companion":[1290,1960],"adult-illico-jeunes":[1290,1960],"adult-liberte-nationale":[1940,2940],"adult-famille-nombreuse-30":[1460,2500],"adult-famille-nombreuse-40":[1250,2290],"adult-famille-nombreuse-50":[1040,2080],"adult-famille-nombreuse-75":[520,1560],"adult-military":[650,980],"adult-family-military":[1550,2350],"child-none":[1290,1960],"child-illico-liberte-weekend-companion":[650,980],"child-family-military":[780,1180],"child-famille-nombreuse-30":[730,1250],"child-famille-nombreuse-40":[630,1150],"child-famille-nombreuse-50":[520,1040],"child-famille-nombreuse-75":[260,780]}},"lyon-part-dieu|bellegarde-sur-valserine":{"km":131,"fares":{"adult-none":[2890,4400],"adult-illico-liberte-weekday":[2170,3300],"adult-illico-liberte-weekend":[1450,2200],"adult-illico-liberte-weekend-companion":[1450,2200],"adult-illico-jeunes":[1450,2200],"adult-liberte-nationale":[2170,3300],"adult-famille-nombreuse-30":[1640,2800],"adult-famille-nombreuse-40":[1410,2570],"adult-famille-nombreuse-50":[1170,2330],"adult-famille-nombreuse-75":[590,1750],"adult-military":[730,1100],"adult-family-military":[1740,2640],"child-none":[1450,2200],"child-illico-liberte-weekend-companion":[730,1100],"child-family-military":[870,1320],"child-famille-nombreuse-30":[820,1400],"child-famille-nombreuse-40":[710,1290],"child-famille-nombreuse-50":[590,1170],"child-famille-nombreuse-75":[300,880]}},"lyon-part-dieu|geneve":{"km":173,"fares":{"adult-none":[3510,5330],"adult-illico-liberte-weekday":[2640,4000],"adult-illico-liberte-weekend":[1760,2670],"adult-illico-liberte-weekend-companion":[1760,2670],"adult-illico-jeunes":[1760,2670],"adult-liberte-nationale":[2640,4000],"adult-famille-nombreuse-30":[1980,3380],"adult-famille-nombreuse-40":[1700,3100],"adult-famille-nombreuse-50":[1410,2810],"adult-famille-nombreuse-75":[710,2110],"adult-military":[880,1340],"adult-family-military":[2110,3200],"child-none":[1760,2670],"child-illico-liberte-weekend-companion":[880,1340],"child-family-military":[1060,1600],"child-famille-nombreuse-30":[990,1690],"child-famille-nombreuse-40":[850,1550],"child-famille-nombreuse-50":[710,1410],"child-famille-nombreuse-75":[360,1060]}},"amberieu-en-bugey|tenay-hauteville":{"km":18,"fares":{"adult-none":[540,820],"adult-illico-liberte-weekday":[410,620],"adult-illico-liberte-weekend":[270,410],"adult-illico-liberte-weekend-companion":[270,410],"adult-illico-jeunes":[270,410],"adult-liberte-nationale":[410,620],"adult-famille-nombreuse-30":[310,530],"adult-famille-nombreuse-40":[270,490],"adult-famille-nombreuse-50":[220,440],"adult-famille-nombreuse-75":[120,330],"adult-military":[140,210],"adult-family-military":[330,500],"child-none":[270,410],"child-illico-liberte-weekend-companion":[140,210],"child-family-military":[170,250],"child-famille-nombreuse-30":[160,270],"child-famille-nombreuse-40":[140,250],"child-famille-nombreuse-50":[120,220],"child-famille-nombreuse-75":[120,180]}},"amberieu-en-bugey|virieu-le-grand-belley":{"km":39,"fares":{"adult-none":[1040,1580],"adult-illico-liberte-weekday":[780,1190],"adult-illico-liberte-weekend":[520,790],"adult-illico-liberte-weekend-companion":[520,790],"adult-illico-jeunes":[520,790],"adult-liberte-nationale":[780,1190],"adult-famille-nombreuse-30":[600,1020],"adult-famille-nombreuse-40":[510,930],"adult-famille-nombreuse-50":[430,850],"adult-famille-nombreuse-75":[220,640],"adult-military":[260,400],"adult-family-military":[630,950],"child-none":[520,790],"child-illico-liberte-weekend-companion":[260,400],"child-family-military":[320,480],"child-famille-nombreuse-30":[300,510],"child-famille-nombreuse-40":[260,470],"child-famille-nombreuse-50":[220,430],"child-famille-nombreuse-75":[120,320]}},"amberieu-en-bugey|culoz":{"km":50,"fares":{"adult-none":[1280,1940],"adult-illico-liberte-weekday":[960,1460],"adult-illico-liberte-weekend":[640,970],"adult-illico-liberte-weekend-companion":[640,970],"adult-illico-jeunes":[640,970],"adult-liberte-nationale":[960,1460],"adult-famille-nombreuse-30":[730,1250],"adult-famille-nombreuse-40":[630,1150],"adult-famille-nombreuse-50":[520,1040],"adult-famille-nombreuse-75":[260,780],"adult-military":[320,490],"adult-family-military":[770,1170],"child-none":[640,970],"child-illico-liberte-weekend-companion":[320,490],"child-family-military":[390,590],"child-famille-nombreuse-30":[370,630],"child-famille-nombreuse-40":[320,580],"child-famille-nombreuse-50":[260,520],"child-famille-nombreuse-75":[130,390]}},"amberieu-en-bugey|seyssel-corbonod":{"km":65,"fares":{"adult-none":[1600,2420],"adult-illico-liberte-weekday":[1200,1820],"adult-illico-liberte-weekend":[800,1210],"adult-illico-liberte-weekend-companion":[800,1210],"adult-illico-jeunes":[800,1210],"adult-liberte-nationale":[1200,1820],"adult-famille-nombreuse-30":[910,1550],"adult-famille-nombreuse-40":[780,1420],"adult-famille-nombreuse-50":[650,1290],"adult-famille-nombreuse-75":[330,970],"adult-military":[400,610],"adult-family-military":[960,1460],"child-none":[800,1210],"child-illico-liberte-weekend-companion":[400,610],"child-family-military":[480,730],"child-famille-nombreuse-30":[460,780],"child-famille-nombreuse-40":[390,710],"child-famille-nombreuse-50":[330,650],"child-famille-nombreuse-75":[170,490]}},"amberieu-en-bugey|bellegarde-sur-valserine":{"km":84,"fares":{"adult-none":[1930,2930],"adult-illico-liberte-weekday":[1450,2200],"adult-illico-liberte-weekend":[970,1470],"adult-illico-liberte-weekend-companion":[970,1470],"adult-illico-jeunes":[970,1470],"adult-liberte-nationale":[1450,2200],"adult-famille-nombreuse-30":[1100,1880],"adult-famille-nombreuse-40":[940,1720],"adult-famille-nombreuse-50":[780,1560],"adult-famille-nombreuse-75":[390,1170],"adult-military":[490,740],"adult-family-military":[1160,1760],"child-none":[970,1470],"child-illico-liberte-weekend-companion":[490,740],"child-family-military":[580,880],"child-famille-nombreuse-30":[550,940],"child-famille-nombreuse-40":[470,860],"child-famille-nombreuse-50":[390,780],"child-famille-nombreuse-75":[200,590]}},"amberieu-en-bugey|geneve":{"km":126,"fares":{"adult-none":[2590,3940],"adult-illico-liberte-weekday":[1950,2960],"adult-illico-liberte-weekend":[1300,1970],"adult-illico-liberte-weekend-companion":[1300,1970],"adult-illico-jeunes":[1300,1970],"adult-liberte-nationale":[1950,2960],"adult-famille-nombreuse-30":[1470,2520],"adult-famille-nombreuse-40":[1260,2310],"adult-famille-nombreuse-50":[1050,2100],"adult-famille-nombreuse-75":[530,1580],"adult-military":[650,990],"adult-family-military":[1560,2370],"child-none":[1300,1970],"child-illico-liberte-weekend-companion":[650,990],"child-family-military":[780,1190],"child-famille-nombreuse-30":[740,1260],"child-famille-nombreuse-40":[630,1160],"child-famille-nombreuse-50":[530,1050],"child-famille-nombreuse-75":[270,790]}},"tenay-hauteville|virieu-le-grand-belley":{"km":21,"fares":{"adult-none":[590,900],"adult-illico-liberte-weekday":[450,680],"adult-illico-liberte-weekend":[300,450],"adult-illico-liberte-weekend-companion":[300,450],"adult-illico-jeunes":[300,450],"adult-liberte-nationale":[450,680],"adult-famille-nombreuse-30":[340,580],"adult-famille-nombreuse-40":[290,530],"adult-famille-nombreuse-50":[240,480],"adult-famille-nombreuse-75":[120,360],"adult-military":[150,230],"adult-family-military":[360,540],"child-none":[300,450],"child-illico-liberte-weekend-companion":[150,230],"child-family-military":[180,270],"child-famille-nombreuse-30":[170,290],"child-famille-nombreuse-40":[150,270],"child-famille-nombreuse-50":[120,240],"child-famille-nombreuse-75":[120,180]}},"tenay-hauteville|culoz":{"km":32,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"tenay-hauteville|seyssel-corbonod":{"km":47,"fares":{"adult-none":[1200,1820],"adult-illico-liberte-weekday":[900,1370],"adult-illico-liberte-weekend":[600,910],"adult-illico-liberte-weekend-companion":[600,910],"adult-illico-jeunes":[600,910],"adult-liberte-nationale":[900,1370],"adult-famille-nombreuse-30":[690,1170],"adult-famille-nombreuse-40":[590,1070],"adult-famille-nombreuse-50":[490,970],"adult-famille-nombreuse-75":[250,730],"adult-military":[300,460],"adult-family-military":[720,1100],"child-none":[600,910],"child-illico-liberte-weekend-companion":[300,460],"child-family-military":[360,550],"child-famille-nombreuse-30":[350,590],"child-famille-nombreuse-40":[300,540],"child-famille-nombreuse-50":[250,490],"child-famille-nombreuse-75":[130,370]}},"tenay-hauteville|bellegarde-sur-valserine":{"km":66,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"tenay-hauteville|geneve":{"km":108,"fares":{"adult-none":[2190,3320],"adult-illico-liberte-weekday":[1650,2490],"adult-illico-liberte-weekend":[1100,1660],"adult-illico-liberte-weekend-companion":[1100,1660],"adult-illico-jeunes":[1100,1660],"adult-liberte-nationale":[1650,2490],"adult-famille-nombreuse-30":[1240,2120],"adult-famille-nombreuse-40":[1070,1950],"adult-famille-nombreuse-50":[890,1770],"adult-famille-nombreuse-75":[450,1330],"adult-military":[550,830],"adult-family-military":[1320,2000],"child-none":[1100,1660],"child-illico-liberte-weekend-companion":[550,830],"child-family-military":[660,1000],"child-famille-nombreuse-30":[620,1060],"child-famille-nombreuse-40":[540,980],"child-famille-nombreuse-50":[450,890],"child-famille-nombreuse-75":[230,670]}},"virieu-le-grand-belley|culoz":{"km":11,"fares":{"adult-none":[380,580],"adult-illico-liberte-weekday":[290,440],"adult-illico-liberte-weekend":[190,290],"adult-illico-liberte-weekend-companion":[190,290],"adult-illico-jeunes":[190,290],"adult-liberte-nationale":[290,440],"adult-famille-nombreuse-30":[230,380],"adult-famille-nombreuse-40":[200,350],"adult-famille-nombreuse-50":[160,310],"adult-famille-nombreuse-75":[120,230],"adult-military":[120,180],"adult-family-military":[230,350],"child-none":[190,290],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[120,180],"child-famille-nombreuse-30":[120,190],"child-famille-nombreuse-40":[120,180],"child-famille-nombreuse-50":[120,180],"child-famille-nombreuse-75":[120,180]}},"virieu-le-grand-belley|seyssel-corbonod":{"km":26,"fares":{"adult-none":[750,1140],"adult-illico-liberte-weekday":[570,860],"adult-illico-liberte-weekend":[380,570],"adult-illico-liberte-weekend-companion":[380,570],"adult-illico-jeunes":[380,570],"adult-liberte-nationale":[570,860],"adult-famille-nombreuse-30":[430,740],"adult-famille-nombreuse-40":[370,680],"adult-famille-nombreuse-50":[310,620],"adult-famille-nombreuse-75":[160,470],"adult-military":[190,290],"adult-family-military":[450,690],"child-none":[380,570],"child-illico-liberte-weekend-companion":[190,290],"child-family-military":[230,350],"child-famille-nombreuse-30":[220,370],"child-famille-nombreuse-40":[190,340],"child-famille-nombreuse-50":[160,310],"child-famille-nombreuse-75":[120,240]}},"virieu-le-grand-belley|bellegarde-sur-valserine":{"km":45,"fares":{"adult-none":[1140,1730],"adult-illico-liberte-weekday":[860,1300],"adult-illico-liberte-weekend":[570,870],"adult-illico-liberte-weekend-companion":[570,870],"adult-illico-jeunes":[570,870],"adult-liberte-nationale":[860,1300],"adult-famille-nombreuse-30":[660,1120],"adult-famille-nombreuse-40":[560,1020],"adult-famille-nombreuse-50":[470,930],"adult-famille-nombreuse-75":[240,700],"adult-military":[290,440],"adult-family-military":[690,1040],"child-none":[570,870],"child-illico-liberte-weekend-companion":[290,440],"child-family-military":[350,520],"child-famille-nombreuse-30":[330,560],"child-famille-nombreuse-40":[280,510],"child-famille-nombreuse-50":[240,470],"child-famille-nombreuse-75":[120,350]}},"virieu-le-grand-belley|geneve":{"km":87,"fares":{"adult-none":[1800,2730],"adult-illico-liberte-weekday":[1350,2050],"adult-illico-liberte-weekend":[900,1370],"adult-illico-liberte-weekend-companion":[900,1370],"adult-illico-jeunes":[900,1370],"adult-liberte-nationale":[1350,2050],"adult-famille-nombreuse-30":[1020,1750],"adult-famille-nombreuse-40":[870,1600],"adult-famille-nombreuse-50":[730,1460],"adult-famille-nombreuse-75":[370,1100],"adult-military":[450,690],"adult-family-military":[1080,1640],"child-none":[900,1370],"child-illico-liberte-weekend-companion":[450,690],"child-family-military":[540,820],"child-famille-nombreuse-30":[510,880],"child-famille-nombreuse-40":[440,800],"child-famille-nombreuse-50":[370,730],"child-famille-nombreuse-75":[190,550]}},"culoz|seyssel-corbonod":{"km":15,"fares":{"adult-none":[460,690],"adult-illico-liberte-weekday":[350,520],"adult-illico-liberte-weekend":[230,350],"adult-illico-liberte-weekend-companion":[230,350],"adult-illico-jeunes":[230,350],"adult-liberte-nationale":[350,520],"adult-famille-nombreuse-30":[260,450],"adult-famille-nombreuse-40":[230,420],"adult-famille-nombreuse-50":[190,380],"adult-famille-nombreuse-75":[120,290],"adult-military":[120,180],"adult-family-military":[280,420],"child-none":[230,350],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[140,210],"child-famille-nombreuse-30":[130,230],"child-famille-nombreuse-40":[120,210],"child-famille-nombreuse-50":[120,190],"child-famille-nombreuse-75":[120,180]}},"culoz|bellegarde-sur-valserine":{"km":34,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"culoz|geneve":{"km":76,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"seyssel-corbonod|bellegarde-sur-valserine":{"km":19,"fares":{"adult-none":[510,780],"adult-illico-liberte-weekday":[390,590],"adult-illico-liberte-weekend":[260,390],"adult-illico-liberte-weekend-companion":[260,390],"adult-illico-jeunes":[260,390],"adult-liberte-nationale":[390,590],"adult-famille-nombreuse-30":[300,510],"adult-famille-nombreuse-40":[260,470],"adult-famille-nombreuse-50":[210,420],"adult-famille-nombreuse-75":[120,320],"adult-military":[130,200],"adult-family-military":[310,470],"child-none":[260,390],"child-illico-liberte-weekend-companion":[130,200],"child-family-military":[160,240],"child-famille-nombreuse-30":[150,260],"child-famille-nombreuse-40":[130,240],"child-famille-nombreuse-50":[120,210],"child-famille-nombreuse-75":[120,180]}},"seyssel-corbonod|geneve":{"km":61,"fares":{"adult-none":[1260,1910],"adult-illico-liberte-weekday":[950,1440],"adult-illico-liberte-weekend":[630,960],"adult-illico-liberte-weekend-companion":[630,960],"adult-illico-jeunes":[630,960],"adult-liberte-nationale":[950,1440],"adult-famille-nombreuse-30":[730,1240],"adult-famille-nombreuse-40":[620,1130],"adult-famille-nombreuse-50":[520,1030],"adult-famille-nombreuse-75":[260,770],"adult-military":[320,480],"adult-family-military":[760,1150],"child-none":[630,960],"child-illico-liberte-weekend-companion":[320,480],"child-family-military":[380,580],"child-famille-nombreuse-30":[370,620],"child-famille-nombreuse-40":[310,570],"child-famille-nombreuse-50":[260,520],"child-famille-nombreuse-75":[130,390]}},"bellegarde-sur-valserine|geneve":{"km":42,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"lyon-part-dieu|meximieux-perouges":{"km":33,"fares":{"adult-none":[960,1460],"adult-illico-liberte-weekday":[720,1100],"adult-illico-liberte-weekend":[480,730],"adult-illico-liberte-weekend-companion":[480,730],"adult-illico-jeunes":[480,730],"adult-liberte-nationale":[720,1100],"adult-famille-nombreuse-30":[560,950],"adult-famille-nombreuse-40":[480,870],"adult-famille-nombreuse-50":[400,790],"adult-famille-nombreuse-75":[200,590],"adult-military":[240,370],"adult-family-military":[580,880],"child-none":[480,730],"child-illico-liberte-weekend-companion":[240,370],"child-family-military":[290,440],"child-famille-nombreuse-30":[280,480],"child-famille-nombreuse-40":[240,440],"child-famille-nombreuse-50":[200,400],"child-famille-nombreuse-75":[120,300]}},"meximieux-perouges|amberieu-en-bugey":{"km":14,"fares":{"adult-none":[430,660],"adult-illico-liberte-weekday":[330,500],"adult-illico-liberte-weekend":[220,330],"adult-illico-liberte-weekend-companion":[220,330],"adult-illico-jeunes":[220,330],"adult-liberte-nationale":[330,500],"adult-famille-nombreuse-30":[250,430],"adult-famille-nombreuse-40":[210,390],"adult-famille-nombreuse-50":[180,360],"adult-famille-nombreuse-75":[120,270],"adult-military":[120,180],"adult-family-military":[260,400],"child-none":[220,330],"child-illico-liberte-weekend-companion":[120,180],"child-family-military":[130,200],"child-famille-nombreuse-30":[130,220],"child-famille-nombreuse-40":[120,200],"child-famille-nombreuse-50":[120,180],"child-famille-nombreuse-75":[120,180]}},"meximieux-perouges|tenay-hauteville":{"km":32,"fares":{"adult-none":[900,1370],"adult-illico-liberte-weekday":[680,1030],"adult-illico-liberte-weekend":[450,690],"adult-illico-liberte-weekend-companion":[450,690],"adult-illico-jeunes":[450,690],"adult-liberte-nationale":[680,1030],"adult-famille-nombreuse-30":[520,890],"adult-famille-nombreuse-40":[450,820],"adult-famille-nombreuse-50":[370,740],"adult-famille-nombreuse-75":[190,560],"adult-military":[230,350],"adult-family-military":[540,830],"child-none":[450,690],"child-illico-liberte-weekend-companion":[230,350],"child-family-military":[270,420],"child-famille-nombreuse-30":[260,450],"child-famille-nombreuse-40":[230,410],"child-famille-nombreuse-50":[190,370],"child-famille-nombreuse-75":[120,280]}},"meximieux-perouges|virieu-le-grand-belley":{"km":53,"fares":{"adult-none":[1320,2000],"adult-illico-liberte-weekday":[990,1500],"adult-illico-liberte-weekend":[660,1000],"adult-illico-liberte-weekend-companion":[660,1000],"adult-illico-jeunes":[660,1000],"adult-liberte-nationale":[990,1500],"adult-famille-nombreuse-30":[750,1290],"adult-famille-nombreuse-40":[650,1190],"adult-famille-nombreuse-50":[540,1080],"adult-famille-nombreuse-75":[270,810],"adult-military":[330,500],"adult-family-military":[800,1200],"child-none":[660,1000],"child-illico-liberte-weekend-companion":[330,500],"child-family-military":[400,600],"child-famille-nombreuse-30":[380,650],"child-famille-nombreuse-40":[330,600],"child-famille-nombreuse-50":[270,540],"child-famille-nombreuse-75":[140,410]}},"meximieux-perouges|culoz":{"km":64,"fares":{"adult-none":[1580,2400],"adult-illico-liberte-weekday":[1190,1800],"adult-illico-liberte-weekend":[790,1200],"adult-illico-liberte-weekend-companion":[790,1200],"adult-illico-jeunes":[790,1200],"adult-liberte-nationale":[1190,1800],"adult-famille-nombreuse-30":[900,1530],"adult-famille-nombreuse-40":[770,1400],"adult-famille-nombreuse-50":[640,1270],"adult-famille-nombreuse-75":[320,950],"adult-military":[400,600],"adult-family-military":[950,1440],"child-none":[790,1200],"child-illico-liberte-weekend-companion":[400,600],"child-family-military":[480,720],"child-famille-nombreuse-30":[450,770],"child-famille-nombreuse-40":[390,700],"child-famille-nombreuse-50":[320,640],"child-famille-nombreuse-75":[160,480]}},"meximieux-perouges|seyssel-corbonod":{"km":79,"fares":{"adult-none":[1850,2820],"adult-illico-liberte-weekday":[1390,2120],"adult-illico-liberte-weekend":[930,1410],"adult-illico-liberte-weekend-companion":[930,1410],"adult-illico-jeunes":[930,1410],"adult-liberte-nationale":[1390,2120],"adult-famille-nombreuse-30":[1050,1800],"adult-famille-nombreuse-40":[900,1650],"adult-famille-nombreuse-50":[750,1500],"adult-famille-nombreuse-75":[380,1130],"adult-military":[470,710],"adult-family-military":[1110,1700],"child-none":[930,1410],"child-illico-liberte-weekend-companion":[470,710],"child-family-military":[560,850],"child-famille-nombreuse-30":[530,900],"child-famille-nombreuse-40":[450,830],"child-famille-nombreuse-50":[380,750],"child-famille-nombreuse-75":[190,570]}},"meximieux-perouges|bellegarde-sur-valserine":{"km":98,"fares":{"adult-none":[2190,3320],"adult-illico-liberte-weekday":[1650,2490],"adult-illico-liberte-weekend":[1100,1660],"adult-illico-liberte-weekend-companion":[1100,1660],"adult-illico-jeunes":[1100,1660],"adult-liberte-nationale":[1650,2490],"adult-famille-nombreuse-30":[1240,2120],"adult-famille-nombreuse-40":[1070,1950],"adult-famille-nombreuse-50":[890,1770],"adult-famille-nombreuse-75":[450,1330],"adult-military":[550,830],"adult-family-military":[1320,2000],"child-none":[1100,1660],"child-illico-liberte-weekend-companion":[550,830],"child-family-military":[660,1000],"child-famille-nombreuse-30":[620,1060],"child-famille-nombreuse-40":[540,980],"child-famille-nombreuse-50":[450,890],"child-famille-nombreuse-75":[230,670]}},"meximieux-perouges|geneve":{"km":140,"fares":{"adult-none":[2840,4320],"adult-illico-liberte-weekday":[2130,3240],"adult-illico-liberte-weekend":[1420,2160],"adult-illico-liberte-weekend-companion":[1420,2160],"adult-illico-jeunes":[1420,2160],"adult-liberte-nationale":[2130,3240],"adult-famille-nombreuse-30":[1610,2760],"adult-famille-nombreuse-40":[1380,2530],"adult-famille-nombreuse-50":[1150,2300],"adult-famille-nombreuse-75":[580,1730],"adult-military":[710,1080],"adult-family-military":[1710,2600],"child-none":[1420,2160],"child-illico-liberte-weekend-companion":[710,1080],"child-family-military":[860,1300],"child-famille-nombreuse-30":[810,1380],"child-famille-nombreuse-40":[690,1270],"child-famille-nombreuse-50":[580,1150],"child-famille-nombreuse-75":[290,870]}}},"profiles":[{"id":"adult-none","travelerType":"adult","label":"Aucune — Plein tarif","status":"Plein tarif adulte appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekday","travelerType":"adult","label":"illico LIBERTÉ — Semaine (-25 %)","status":"Réduction illico LIBERTÉ Semaine appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekend","travelerType":"adult","label":"illico LIBERTÉ — Week-end / Jour férié (-50 %)","status":"Tarif illico LIBERTÉ Week-end / Jour férié appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-liberte-weekend-companion","travelerType":"adult","label":"illico LIBERTÉ — Accompagnant, Week-end / Jour férié (-50 %)","status":"Tarif accompagnant illico LIBERTÉ Week-end / Jour férié appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-illico-jeunes","travelerType":"adult","label":"illico LIBERTÉ JEUNES (-50 %)","status":"Réduction illico LIBERTÉ JEUNES appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-liberte-nationale","travelerType":"adult","label":"Carte Liberté SNCF (-25 %)","status":"Réduction Carte Liberté SNCF appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-30","travelerType":"adult","label":"Carte Familles Nombreuses (-30 %)","status":"Réduction Familles Nombreuses 30 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-40","travelerType":"adult","label":"Carte Familles Nombreuses (-40 %)","status":"Réduction Familles Nombreuses 40 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-50","travelerType":"adult","label":"Carte Familles Nombreuses (-50 %)","status":"Réduction Familles Nombreuses 50 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-famille-nombreuse-75","travelerType":"adult","label":"Carte Familles Nombreuses (-75 %)","status":"Réduction Familles Nombreuses 75 % appliquée.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"adult-military","travelerType":"adult","label":"Carte Militaire (-75 %)","status":"Tarif Carte Militaire appliqué.","sourceRule":"Relevé direct TER Auvergne-Rhône-Alpes du 2 septembre 2026"},{"id":"adult-family-military","travelerType":"adult","label":"Carte Famille Militaire (-40 %)","status":"Tarif Carte Famille Militaire appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-none","travelerType":"child","label":"Aucune — Tarif Enfant 4–11 ans","status":"Tarif Enfant 4–11 ans appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-illico-liberte-weekend-companion","travelerType":"child","label":"illico LIBERTÉ — Accompagnant, Week-end / Jour férié","status":"Tarif enfant accompagnant illico LIBERTÉ appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-family-military","travelerType":"child","label":"Carte Famille Militaire","status":"Tarif enfant avec Carte Famille Militaire appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-30","travelerType":"child","label":"Carte Familles Nombreuses (-30 %)","status":"Tarif enfant Familles Nombreuses 30 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-40","travelerType":"child","label":"Carte Familles Nombreuses (-40 %)","status":"Tarif enfant Familles Nombreuses 40 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-50","travelerType":"child","label":"Carte Familles Nombreuses (-50 %)","status":"Tarif enfant Familles Nombreuses 50 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"},{"id":"child-famille-nombreuse-75","travelerType":"child","label":"Carte Familles Nombreuses (-75 %)","status":"Tarif enfant Familles Nombreuses 75 % appliqué.","sourceRule":"Relevé direct SNCF Connect du 2 septembre 2026"}]}</script>
+<!-- TARIFF_DATA_END -->
 <script>
-(function(){try{var android=/Android/i.test(navigator.userAgent);var installed=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches||document.referrer.indexOf("android-app://")===0;if(android&&installed)document.documentElement.classList.remove("splash-active")}catch(_){}})();
-(async function(){"use strict";
-const $=id=>document.getElementById(id),fromSelect=$("from"),toSelect=$("to"),travelerList=$("traveler-list"),travelerCount=$("traveler-count"),addTraveler=$("add-traveler"),validateButton=$("validate-button"),formMessage=$("form-message"),resultCard=$("result-card"),detailList=$("detail-list");
-const TARIFF_DOCUMENT="/tarifs-base-2026-09-02-r7.json";
-const money=cents=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(cents/100);
-let DATA,profilesByType={adult:[],child:[]},profileById=new Map(),stationById=new Map(),stationIndex=new Map(),travelers=[],nextTravelerId=1;
-const amountAnimations=new WeakMap(),reducedMotion=window.matchMedia("(prefers-reduced-motion:reduce)");
-const splash=document.querySelector(".splash-screen");
-if(splash)splash.addEventListener("animationend",event=>{if(event.animationName==="splash-dismiss")document.documentElement.classList.remove("splash-active")},{once:true});
-async function registerOfflineWorker(){try{const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"});registration.update().catch(error=>console.warn("Vérification de mise à jour différée",error));await navigator.serviceWorker.ready}catch(error){console.error("Mode hors ligne indisponible",error)}}
-if("serviceWorker" in navigator)registerOfflineWorker();
-function option(value,label,selected){const node=document.createElement("option");node.value=value;node.textContent=label;node.selected=!!selected;return node}
-function pairKey(a,b){return stationIndex.get(a)<stationIndex.get(b)?a+"|"+b:b+"|"+a}
-function setMessage(text=""){formMessage.textContent=text;formMessage.hidden=!text}
-function markDirty(){resultCard.hidden=true;setMessage()}
-function travelerLabel(type){return type==="child"?"Enfant 4–11 ans":"Adulte"}
-function defaultProfile(type){return profilesByType[type][0]?.id||""}
-function renderTravelers(){travelerList.replaceChildren();travelerCount.textContent=String(travelers.length);addTraveler.disabled=travelers.length>=9;
-  travelers.forEach((traveler,index)=>{const card=document.createElement("article");card.className="traveler-card";card.dataset.travelerId=String(traveler.id);
-    const top=document.createElement("div");top.className="traveler-top";const name=document.createElement("div");name.className="traveler-name";name.innerHTML='<span class="traveler-index">'+(index+1)+'</span><span>Voyageur '+(index+1)+'</span>';top.appendChild(name);
-    if(travelers.length>1){const remove=document.createElement("button");remove.type="button";remove.className="remove-traveler";remove.dataset.action="remove";remove.setAttribute("aria-label","Retirer le voyageur "+(index+1));remove.textContent="×";top.appendChild(remove)}
-    const fields=document.createElement("div");fields.className="traveler-fields";
-    const typeField=document.createElement("div");typeField.className="field";const typeLabel=document.createElement("label");typeLabel.htmlFor="traveler-type-"+traveler.id;typeLabel.textContent="Profil";const typeSelect=document.createElement("select");typeSelect.id=typeLabel.htmlFor;typeSelect.dataset.action="type";typeSelect.append(option("adult","Adulte",traveler.type==="adult"),option("child","Enfant 4–11 ans",traveler.type==="child"));typeField.append(typeLabel,typeSelect);
-    const cardField=document.createElement("div");cardField.className="field";const cardLabel=document.createElement("label");cardLabel.htmlFor="traveler-card-"+traveler.id;cardLabel.textContent="Carte / tarif";const cardSelect=document.createElement("select");cardSelect.id=cardLabel.htmlFor;cardSelect.dataset.action="profile";profilesByType[traveler.type].forEach(profile=>cardSelect.appendChild(option(profile.id,profile.label,profile.id===traveler.profileId)));cardField.append(cardLabel,cardSelect);
-    fields.append(typeField,cardField);card.append(top,fields);travelerList.appendChild(card)});
+(async function(){
+"use strict";
+const $=id=>document.getElementById(id),app=$("app"),screen=$("screen");
+// Adresse avec ?shot ou ?screen=… : captures d'écran et tests uniquement (aucun effet pour les agents).
+const params=new URLSearchParams(location.search),shot=params.has("shot");
+if(shot)screen.classList.add("no-anim");
+const motionPref=matchMedia("(prefers-reduced-motion: reduce)");let reduced=motionPref.matches,still=shot||reduced;
+const E={out:"cubic-bezier(.22,1,.36,1)",roll:"cubic-bezier(.16,1,.3,1)",inout:"cubic-bezier(.65,0,.35,1)",accel:"cubic-bezier(.55,0,.45,1)"};
+const play=(el,kf,o)=>el&&!still?el.animate(kf,{fill:"both",...o}):null;
+
+
+const DATA=JSON.parse(document.getElementById('tariff-data').textContent);
+const idx=new Map(DATA.stations.map((s,i)=>[s.id,i])),byId=new Map(DATA.stations.map(s=>[s.id,s])),prof=new Map(DATA.profiles.map(p=>[p.id,p]));
+const types={adult:DATA.profiles.filter(p=>p.travelerType==="adult"),child:DATA.profiles.filter(p=>p.travelerType==="child")};
+// Formateur créé une seule fois : le recréer à chaque montant coûtait plusieurs dizaines de ms au clic.
+const euros=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}),money=c=>euros.format(c/100);
+// Textes issus de la base tarifaire : protégés avant insertion (un < ou & saisi dans l'Excel ne casse pas l'affichage).
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+// Affichage seulement : pas de tiret cadratin, réductions insécables. La base n'est pas modifiée.
+const label=p=>p.label.replace(/^Aucune — /,"").replace(/ — /g,", ").replace(/ \(/g," (").replace(/ %/g," %");
+const typeLabel=t=>t==="child"?"Enfant 4–11 ans":"Adulte";
+const describe=t=>{const l=label(prof.get(t.profileId));return l.includes("Enfant")?l:typeLabel(t.type)+" · "+l};
+const pairKey=(a,b)=>idx.get(a)<idx.get(b)?a+"|"+b:b+"|"+a;
+let nextId=1;
+const newTraveler=(type="adult",profileId=types[type][0].id)=>({id:nextId++,type,profileId});
+const state={from:DATA.stations[0].id,to:DATA.stations.at(-1).id,travelers:[newTraveler()]};
+// Si le téléphone ferme l'appli en arrière-plan, les choix des 30 dernières minutes sont retrouvés. « Nouveau calcul » remet à zéro.
+const SAVE_KEY="krono-choix",SAVE_MS=30*60*1000;
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({t:Date.now(),from:state.from,to:state.to,travelers:state.travelers.map(({type,profileId})=>({type,profileId}))}))}catch(_){}}
+(function restoreState(){if(new URLSearchParams(location.search).has("screen"))return;try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  if(!v||Date.now()-v.t>SAVE_MS||!byId.has(v.from)||!byId.has(v.to)||v.from===v.to||!Array.isArray(v.travelers)||!v.travelers.length||v.travelers.length>9)return;
+  if(!v.travelers.every(t=>prof.get(t.profileId)?.travelerType===t.type))return;
+  state.from=v.from;state.to=v.to;state.travelers=v.travelers.map(t=>newTraveler(t.type,t.profileId));}catch(_){}})();
+
+/* ---------- Film : seul rendu du parcours ---------- */
+const sceneEl=$("scene");let g3=null,arrived3d=false,filmLoading=false,g3ready=null,waitingForFilm=false,journeyProgress=0;
+const use3d=()=>!!g3;
+const nameOf=id=>byId.get(id).name;
+function sync3d(){if(!g3)return;const res=screen.classList.contains("is-result");g3.setNames(nameOf(state.from),nameOf(state.to));g3.settle({arrival:res});arrived3d=true;sceneEl.classList.add("is3d")}
+function filmError(message){waitingForFilm=false;sceneEl.classList.add('attente');$('scene-feedback').hidden=false;$('scene-feedback').classList.add('has-error');$('scene-state').textContent=message;$('film-retry').hidden=false;if(screen.classList.contains('is-result'))setAmount(quote().total,false);else if(busy){rollSync?.(1);rollSync=null}}
+// Le compteur termine à 85 % du trajet, environ 0,7 s avant l'arrêt du train ; la barre suit le train.
+const COMPTEUR_FIN=.85,counterOf=p=>Math.min(1,p/COMPTEUR_FIN);
+function followFilm(progress){journeyProgress=progress;if(!screen.classList.contains('is-result'))return;rollSync?.(counterOf(progress));}
+// Le film déjà téléchargé est confié au service hors ligne : disponible sans réseau dès la première ouverture.
+function keepFilmOffline(g){if(!('serviceWorker' in navigator)||!g.blob)return;navigator.serviceWorker.ready.then(r=>r.active?.postMessage({type:'film',path:g.source,blob:g.blob})).catch(()=>{});}
+// Premier chargement : aucun texte, l'ouverture K+ attend le film. Après une erreur, la nouvelle tentative s'affiche.
+function loadFilm(retry=false){
+ if(filmLoading)return g3ready;
+ filmLoading=true;$('scene-feedback').hidden=!retry;$('scene-feedback').classList.remove('has-error');$('film-retry').hidden=true;$('scene-state').textContent=retry?'Nouvelle tentative…':'';
+ g3ready=import("./assets/film-scene17.js").then(m=>m.createFilmScene(sceneEl,{station:nameOf(state.from),onLoading(message){const p=/(\d+) %/.exec(message);if(p)$('splash-bar').style.setProperty('--p',p[1]/100);if(retry)$('scene-state').textContent=message;},onJourneyProgress:followFilm,onError(){filmError('La lecture du film a été interrompue. Le calcul reste disponible.');}})).then(g=>{g3=g;$('scene-feedback').hidden=true;window.kronoPreview={scene:g,state,quote};keepFilmOffline(g);if(!$('splash').classList.contains('out')&&!shot)return g;if(waitingForFilm&&screen.classList.contains('is-result')){waitingForFilm=false;sceneEl.classList.add('is3d');journeyProgress=0;setAmount(quote().total,!still);travelOn();}else sync3d();return g;}).catch(e=>{filmError('Le film n’a pas pu être chargé. Le calcul reste disponible.');console.warn('Film indisponible',e);return null;}).finally(()=>{filmLoading=false;});
+ return g3ready;
 }
-function addNewTraveler(type="adult"){travelers.push({id:nextTravelerId++,type,profileId:defaultProfile(type)});renderTravelers();markDirty()}
-function animateAmount(element,target,prefix="",directional=false){const previous=Number(element.dataset.amount||0),delta=target-previous,activeFrame=amountAnimations.get(element);if(activeFrame)cancelAnimationFrame(activeFrame);element.dataset.amount=String(target);element.classList.remove("is-increasing","is-decreasing");if(directional&&delta!==0)element.classList.add(delta>0?"is-increasing":"is-decreasing");if(reducedMotion.matches||delta===0){element.textContent=prefix+money(target);element.classList.remove("is-increasing","is-decreasing");return}const start=performance.now(),duration=540;const step=now=>{const progress=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-progress,3),value=Math.round(previous+delta*eased);element.textContent=prefix+money(value);if(progress<1)amountAnimations.set(element,requestAnimationFrame(step));else{element.textContent=prefix+money(target);element.classList.remove("is-increasing","is-decreasing");amountAnimations.delete(element)}};amountAnimations.set(element,requestAnimationFrame(step))}
-function buildDetail(index,traveler,second,first){const profile=profileById.get(traveler.profileId),card=document.createElement("article");card.className="detail-card";const head=document.createElement("div");head.className="detail-head";const copy=document.createElement("div"),title=document.createElement("div"),profileText=document.createElement("div"),surcharge=document.createElement("div");title.className="detail-title";title.textContent="Voyageur "+(index+1)+" · "+travelerLabel(traveler.type);profileText.className="detail-profile";profileText.textContent=profile.label;surcharge.className="detail-surcharge";surcharge.textContent="+ "+money(first-second);copy.append(title,profileText);head.append(copy,surcharge);const fares=document.createElement("div");fares.className="detail-fares";fares.innerHTML="<span>2de : <strong>"+money(second)+"</strong></span><span>1re : <strong>"+money(first)+"</strong></span>";card.append(head,fares);return card}
-function validateAndRender(){const from=fromSelect.value,to=toSelect.value;if(from===to){setMessage("Choisis deux gares différentes.");resultCard.hidden=true;return}const route=DATA.pairs[pairKey(from,to)];if(!route){setMessage("Aucun tarif n’est enregistré pour cette relation.");resultCard.hidden=true;return}let totalSecond=0,totalFirst=0;detailList.replaceChildren();for(const [index,traveler] of travelers.entries()){const fares=route.fares[traveler.profileId];if(!fares){setMessage("Profil tarifaire incomplet pour le voyageur "+(index+1)+".");resultCard.hidden=true;return}const [second,first]=fares;totalSecond+=second;totalFirst+=first;detailList.appendChild(buildDetail(index,traveler,second,first))}const total=totalFirst-totalSecond,caption=$("total-caption");$("journey-from").textContent=stationById.get(from).name;$("journey-to").textContent=stationById.get(to).name;caption.textContent=travelers.length>1?travelers.length+" voyageurs":"";caption.hidden=travelers.length===1;animateAmount($("total-surcharge"),total,"+ ",true);animateAmount($("total-second"),totalSecond);animateAmount($("total-first"),totalFirst);resultCard.hidden=false;setMessage();if(window.matchMedia("(max-width:899px)").matches)resultCard.scrollIntoView({behavior:reducedMotion.matches?"auto":"smooth",block:"start"})}
-travelerList.addEventListener("change",event=>{const card=event.target.closest(".traveler-card");if(!card)return;const traveler=travelers.find(item=>item.id===Number(card.dataset.travelerId));if(event.target.dataset.action==="type"){traveler.type=event.target.value;traveler.profileId=defaultProfile(traveler.type);renderTravelers();markDirty()}else if(event.target.dataset.action==="profile"){traveler.profileId=event.target.value;markDirty()}});
-travelerList.addEventListener("click",event=>{const button=event.target.closest('[data-action="remove"]');if(!button)return;const card=button.closest(".traveler-card");travelers=travelers.filter(item=>item.id!==Number(card.dataset.travelerId));renderTravelers();markDirty()});
-addTraveler.addEventListener("click",()=>{if(travelers.length<9)addNewTraveler("adult")});validateButton.addEventListener("click",validateAndRender);fromSelect.addEventListener("change",()=>markDirty());toSelect.addEventListener("change",()=>markDirty());
-try{DATA=JSON.parse($("tariff-fallback-data").textContent);DATA.stations.forEach((station,index)=>{stationById.set(station.id,station);stationIndex.set(station.id,index);fromSelect.appendChild(option(station.id,station.name,index===0));toSelect.appendChild(option(station.id,station.name,index===DATA.stations.length-1))});DATA.profiles.forEach(profile=>{if(!profilesByType[profile.travelerType])profilesByType[profile.travelerType]=[];profilesByType[profile.travelerType].push(profile);profileById.set(profile.id,profile)});travelers=[{id:nextTravelerId++,type:"adult",profileId:defaultProfile("adult")}];renderTravelers();validateButton.disabled=false;document.documentElement.classList.add("js-ready");setMessage()}
-catch(error){setMessage("La base tarifaire n’a pas pu être chargée.");console.error(error)}
+$('film-retry').addEventListener('click',()=>{const res=screen.classList.contains('is-result');if(g3){$('scene-feedback').hidden=true;if(res){journeyProgress=0;setAmount(quote().total,!still);travelOn();}else g3.arrive({still});}else{waitingForFilm=res;loadFilm(true);}});
+loadFilm();new ResizeObserver(()=>g3?.resize()).observe(sceneEl);
+
+/* ---------- Trajet ---------- */
+// Un message « Trajet indisponible » laissé sur le bouton disparaît dès que l'agent change sa saisie.
+const resetGo=()=>{const l=$("go").querySelector(".label");if(l.textContent!=="Calculer")l.textContent="Calculer"};
+function renderRoute(){saveState();resetGo();$("from-name").textContent=byId.get(state.from).name;$("to-name").textContent=byId.get(state.to).name;if(use3d()&&!screen.classList.contains("is-result"))g3.setStation(nameOf(state.from))}
+$("swap").addEventListener("click",()=>{const d=$("to").getBoundingClientRect().top-$("from").getBoundingClientRect().top;[state.from,state.to]=[state.to,state.from];$("swap").classList.toggle("turn");renderRoute();
+  play($("from-name"),[{transform:`translateY(${d}px)`,opacity:.5},{transform:"none",opacity:1}],{duration:420,easing:E.inout,fill:"none"});
+  play($("to-name"),[{transform:`translateY(${-d}px)`,opacity:.5},{transform:"none",opacity:1}],{duration:420,easing:E.inout,fill:"none"})});
+
+/* ---------- Voyageurs : ajout sans saut d'écran, glisser pour retirer ---------- */
+function rowHtml(t,i){return `<li class="trow" data-id="${t.id}"><button class="act" type="button" data-remove tabindex="-1"><svg class="i" style="width:18px;height:18px"><use href="assets/icons.svg#trash"/></svg>Retirer</button><div class="shell"><button class="core traveler" type="button"><span class="badge">${i+1}</span><span class="t-copy"><span class="t-name">Voyageur ${i+1}</span><span class="t-profile">${esc(describe(t))}</span></span><svg class="i"><use href="assets/icons.svg#caret-right"/></svg></button></div></li>`}
+function renderTravelers(){saveState();resetGo();$("travelers").innerHTML=state.travelers.map(rowHtml).join("");const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
+function keepVisible(el,barEl){const view=app.getBoundingClientRect(),limit=view.bottom-barEl.offsetHeight+4,r=el.getBoundingClientRect();if(r.bottom>limit)app.scrollBy({top:r.bottom-limit,behavior:still?"auto":"smooth"})}
+$("add").addEventListener("click",()=>{if(state.travelers.length>=9)return;const t=newTraveler();state.travelers.push(t);saveState();
+  $("travelers").insertAdjacentHTML("beforeend",rowHtml(t,state.travelers.length-1));const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur";
+  const li=$("travelers").lastElementChild;play(li,[{opacity:0,transform:"translateY(10px) scale(.98)"},{opacity:1,transform:"none"}],{duration:380,easing:E.out,fill:"none"});
+  requestAnimationFrame(()=>keepVisible($("add"),$("form-bar")))});
+// Retrait en un seul mouvement : la ligne sort du flux et s'efface pendant que tout le reste (bandeau, trajet,
+// lignes du dessus et du dessous) glisse ensemble à sa nouvelle place, y compris quand le défilement se recale.
+// Uniquement des déplacements et de l'opacité : aucun recalcul de page à chaque image.
+function renumber(skip){const rows=[...$("travelers").children].filter(r=>r!==skip&&!r.classList.contains("leaving"));rows.forEach((r,i)=>{r.querySelector(".badge").textContent=i+1;r.querySelector(".t-name").textContent="Voyageur "+(i+1)});
+  const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
+function removeTraveler(id){if(state.travelers.length<2)return;const list=$("travelers"),li=list.querySelector(`[data-id="${id}"]`);state.travelers=state.travelers.filter(x=>x.id!==id);saveState();
+  if(!li||still){renderTravelers();return}
+  const movers=[document.querySelector(".hero"),...[...$("form").children].filter(el=>el!==list&&el.id!=="form-bar"),...[...list.children].filter(r=>r!==li&&!r.classList.contains("leaving"))];
+  const before=new Map(movers.map(el=>[el,el.getBoundingClientRect().top]));
+  const top=li.offsetTop,w=li.offsetWidth,open=li.classList.contains("open");li.classList.add("leaving");
+  Object.assign(li.style,{position:"absolute",top:top+"px",left:"0",width:w+"px",pointerEvents:"none",zIndex:"0"});
+  renumber(li);
+  movers.forEach(el=>{const d=before.get(el)-el.getBoundingClientRect().top;if(Math.abs(d)>.5)el.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:340,easing:E.out})});
+  li.animate([{opacity:1,transform:"none"},{opacity:0,transform:open?"translateX(-28px)":"translateX(-16px) scale(.98)"}],{duration:220,easing:E.out,fill:"forwards"}).onfinish=()=>li.remove();
+}
+
+let drag=null;
+const closeRows=except=>document.querySelectorAll(".trow.open").forEach(r=>{if(r!==except){r.classList.remove("open");r.querySelector(".shell").style.transform=""}});
+$("travelers").addEventListener("pointerdown",e=>{const row=e.target.closest(".trow");if(!row||e.target.closest("[data-remove]"))return;closeRows(row);drag={row,x:e.clientX,y:e.clientY,dx:0,on:false,base:row.classList.contains("open")?-104:0}});
+$("travelers").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)&&state.travelers.length>1){drag.on=true;drag.row.classList.add("dragging");try{drag.row.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){drag=null;return}else return}
+  let x=drag.base+dx;if(x>0)x*=.2;if(x<-104)x=-104+(x+104)*.25;drag.dx=x;drag.row.querySelector(".shell").style.transform=`translateX(${x}px)`});
+const endDrag=()=>{if(!drag)return;const{row,on,dx}=drag;drag=null;if(!on)return;row.classList.remove("dragging");row.dataset.dragged="1";setTimeout(()=>delete row.dataset.dragged,80);
+  const open=dx<-52;row.classList.toggle("open",open);row.querySelector(".shell").style.transform=open?"translateX(-104px)":""};
+$("travelers").addEventListener("pointerup",endDrag);$("travelers").addEventListener("pointercancel",endDrag);
+// Glissement horizontal reconnu : la page ne défile plus. Sinon Android lance un défilement par inertie
+// et avale le toucher suivant (il fallait appuyer deux fois sur « Retirer »).
+$("travelers").addEventListener("touchmove",e=>{if(drag&&drag.on&&e.cancelable)e.preventDefault()},{passive:false});
+// « Retirer » agit dès que le doigt se lève sur le bouton ; le clic qui suit éventuellement est ignoré.
+let tapRemove=null,removedAt=0;
+$("travelers").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-remove]");tapRemove=b?{b,x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
+$("travelers").addEventListener("pointerup",e=>{const t=tapRemove;tapRemove=null;if(!t||e.target.closest("[data-remove]")!==t.b||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||performance.now()-t.t>800)return;
+  const row=t.b.closest(".trow");if(!row||row.classList.contains("leaving"))return;removedAt=performance.now();removeTraveler(Number(row.dataset.id))});
+$("travelers").addEventListener("click",e=>{const row=e.target.closest(".trow");if(!row)return;
+  if(e.target.closest("[data-remove]")){if(performance.now()-removedAt>600&&!row.classList.contains("leaving"))removeTraveler(Number(row.dataset.id));return}
+  if(row.dataset.dragged)return;if(row.classList.contains("open")){closeRows(null);return}
+  openProfile(Number(row.dataset.id))});
+
+/* ---------- Feuilles ---------- */
+let openSheet=null,returnFocus=null;
+// Bouton Retour d'Android et geste retour : ferme d'abord le panneau ouvert, puis revient au formulaire.
+let skipPop=false;
+const navPush=k=>{try{history.pushState({krono:k},"")}catch(_){}};
+const navPop=k=>{if(history.state&&history.state.krono===k){skipPop=true;history.back()}};
+addEventListener("popstate",()=>{if(skipPop){skipPop=false;return}if(openSheet){closeSheet(true);return}if(screen.classList.contains("is-result")||busy)showForm(false,true)});
+function sheet(el,focus){if(!openSheet)navPush("sheet");openSheet=el;returnFocus=document.activeElement;el.setAttribute("aria-hidden","false");el.style.visibility="visible";
+  el.inert=false;
+  // Positionnement et blocage du fond faits après la mise en page normale : la fenêtre commence à glisser sans attendre.
+  const sc=el.querySelector(".sheet-scroll");
+  const done=()=>{if(sc&&focus)sc.scrollTop=Math.max(0,focus.offsetTop-sc.clientHeight/2);el.style.visibility="";el.classList.add("open");(focus||el.querySelector(".close")).focus({preventScroll:true});
+    setTimeout(()=>{if(openSheet===el)app.inert=true},still?0:340)};
+  if(still)done();else requestAnimationFrame(()=>requestAnimationFrame(done))}
+function closeSheet(fromPop){if(!openSheet)return;if(!fromPop)navPop("sheet");const el=openSheet;el.classList.remove("open");el.setAttribute("aria-hidden","true");openSheet=null;
+  el.inert=true;app.inert=false;
+  if(returnFocus?.isConnected&&!returnFocus.closest(".sheet"))returnFocus.focus({preventScroll:true});else $("add").focus({preventScroll:true})}
+// Garde-fou : si un navigateur fait malgré tout défiler l'écran, on le remet en place.
+screen.addEventListener("scroll",()=>{if(screen.scrollTop||screen.scrollLeft){screen.scrollTop=0;screen.scrollLeft=0}});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet()));
+// Glisser vers le bas pour fermer un panneau : depuis la poignée, le titre, ou la liste déjà tout en haut.
+// Le panneau suit le doigt ; au-delà de 110 px (ou par un geste rapide) il se ferme, sinon il revient en place.
+document.querySelectorAll(".sheet .body").forEach(body=>{
+  const scrim=body.parentElement.querySelector(".scrim");let st=null;
+  body.addEventListener("touchstart",e=>{st=null;if(!openSheet||e.touches.length!==1)return;const sc=body.querySelector(".sheet-scroll"),inScroll=!!sc&&sc.contains(e.target);
+    if(inScroll&&sc.scrollTop>0)return;st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),dy:0,on:false,inScroll,sc,h:body.offsetHeight||400}},{passive:true});
+  body.addEventListener("touchmove",e=>{if(!st)return;const dy=e.touches[0].clientY-st.y,dx=e.touches[0].clientX-st.x;
+    if(!st.on){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;if(dy<=0||Math.abs(dx)>Math.abs(dy)||(st.inScroll&&st.sc.scrollTop>0)){st=null;return}st.on=true;st.pts=[[st.t,0]];body.style.transition="none";scrim.style.transition="none"}
+    if(e.cancelable)e.preventDefault();st.dy=Math.max(0,dy);const now=performance.now();(st.pts||(st.pts=[])).push([now,st.dy]);while(st.pts.length>2&&now-st.pts[0][0]>100)st.pts.shift();body.style.transform=`translateY(${st.dy}px)`;scrim.style.opacity=String(Math.max(0,1-st.dy/st.h))},{passive:false});
+  // Vitesse mesurée sur les 100 dernières millisecondes du geste (un petit coup sec suffit à fermer).
+  const end=()=>{const s=st;st=null;if(!s||!s.on)return;const pts=s.pts||[[s.t,0]],a=pts[0],b=pts[pts.length-1],v=(b[1]-a[1])/Math.max(16,b[0]-a[0]);
+    body.style.transition="";scrim.style.transition="";scrim.style.opacity="";body.style.transform="";if(s.dy>110||(v>.4&&s.dy>30))closeSheet()};
+  body.addEventListener("touchend",end);body.addEventListener("touchcancel",end);
+});
+document.querySelectorAll('.sheet').forEach(el=>el.inert=true);
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if(e.key==='Tab'&&openSheet){const nodes=[...openSheet.querySelectorAll('button:not([disabled]),a[href],input,[tabindex="0"]')].filter(n=>n.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});
+
+// Gares : la liste suit le sens du trajet, l'autre extrémité est grisée en tête, le tronçon est surligné.
+let end="from";
+// Extrémités de la ligne lues dans la base (premier mot : « Lyon », « Genève ») : suivent un changement de gares.
+const lineEnds=[DATA.stations[0],DATA.stations.at(-1)].map(s=>s.name.split(" ")[0]);
+function paintSegment(){const items=[...$("stops").children],pos=id=>items.findIndex(li=>li.dataset.s===id),a=pos(state.from),b=pos(state.to),lo=Math.min(a,b),hi=Math.max(a,b);
+  items.forEach((li,k)=>{li.className=k>lo&&k<hi?"seg-mid":k===lo?"seg-start":k===hi?"seg-end":"";li.querySelector(".ring").className="ring"+(li.dataset.s===state.from?" dep":li.dataset.s===state.to?" arr":"")})}
+function openStations(which){end=which;const other=which==="from"?state.to:state.from,forward=idx.get(state.from)<=idx.get(state.to),list=forward?DATA.stations:[...DATA.stations].reverse();
+  $("ss-title").textContent=which==="from"?"Gare de départ":"Gare d’arrivée";
+  $("dir").innerHTML=`<svg class="i"><use href="assets/icons.svg#train-regional"/></svg>Sens ${esc(forward?lineEnds.join(" → "):[...lineEnds].reverse().join(" → "))}`;
+  $("stops").innerHTML=list.map(s=>{const sel=s.id===state[which],blk=s.id===other;return `<li data-s="${s.id}"><button class="stop${sel?" sel":""}" data-s="${s.id}" type="button" aria-pressed="${sel}"${blk?" disabled":""}><span class="ring"></span><span class="nm">${esc(s.name)}</span>${blk?`<span class="tag">${which==="from"?"Arrivée":"Départ"}</span>`:""}<svg class="i"><use href="assets/icons.svg#check"/></svg></button></li>`}).join("");
+  paintSegment();sheet($("sheet-station"),$("stops").querySelector(".sel"))}
+$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b||b.disabled)return;state[end]=b.dataset.s;$("stops").querySelectorAll(".stop").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)});paintSegment();renderRoute();setTimeout(closeSheet,200)});
+$("from").addEventListener("click",()=>openStations("from"));$("to").addEventListener("click",()=>openStations("to"));
+
+let editing=null,tab="adult";
+function renderOpts(){const t=state.travelers.find(x=>x.id===editing);$("tabs").dataset.i=tab==="adult"?"0":"1";$("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
+  $("opts").innerHTML=types[tab].map(p=>{const sel=t.type===tab&&t.profileId===p.id;return `<li><button class="opt${sel?" sel":""}" data-p="${p.id}" type="button" aria-pressed="${sel}"><span class="radio"></span><span class="lbl">${esc(label(p))}</span><svg class="i"><use href="assets/icons.svg#check"/></svg></button></li>`}).join("")}
+function openProfile(id){editing=id;const i=state.travelers.findIndex(x=>x.id===id);tab=state.travelers[i].type;$("sp-title").textContent="Profil du voyageur "+(i+1);$("remove").hidden=state.travelers.length<2;renderOpts();sheet($("sheet-profile"),$("opts").querySelector(".sel"))}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;renderOpts()});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const t=state.travelers.find(x=>x.id===editing);t.type=tab;t.profileId=b.dataset.p;
+  // Mise à jour ciblée : seule la carte choisie et la ligne du voyageur changent.
+  $("opts").querySelectorAll(".opt").forEach(o=>{const on=o===b;o.classList.toggle("sel",on);o.setAttribute("aria-pressed",on)});
+  const row=$("travelers").querySelector(`[data-id="${t.id}"] .t-profile`);if(row)row.textContent=describe(t);else renderTravelers();saveState();resetGo();
+  play($("travelers").querySelector(`[data-id="${t.id}"] .t-profile`),[{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:E.out,fill:"none"});setTimeout(closeSheet,200)});
+// Depuis la fiche : la fenêtre se ferme d'abord, puis la liste se réorganise (deux animations simultanées saccadent).
+$("remove").addEventListener("click",()=>{const id=editing;closeSheet();setTimeout(()=>removeTraveler(id),still?0:300)});
+
+/* ---------- Montant : compteur à rouleaux, relief, reflet ---------- */
+let rollSync=null;
+function setAmount(cents,animate){
+  rollSync=null;const el=$("amount"),text=money(cents),chars=[...text];el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.setAttribute("aria-label",text);el.innerHTML="";el.classList.remove("rolling");el.dataset.progress='1';
+  const reels=[];
+  chars.forEach((ch,ci)=>{
+    if(/\d/.test(ch)){const col=document.createElement("span");col.className="col";const reel=document.createElement("span");reel.className="reel";
+      const target=+ch,turns=animate?1+((chars.length-ci)%2):0,seq=[];for(let k=0;k<=turns*10+target;k++)seq.push(k%10);
+      reel.innerHTML=seq.map(d=>`<span class="g">${d}</span>`).join("");col.appendChild(reel);el.appendChild(col);reels.push({reel,steps:seq.length-1})}
+    else{const s=document.createElement("span");s.className="g";s.textContent=ch;el.appendChild(s)}});
+  const relief=document.createElement("span");relief.className="relief";relief.textContent=text;el.appendChild(relief);
+  [...el.children].forEach(n=>n.setAttribute('aria-hidden','true'));
+  const shine=document.createElement("span");shine.className="shine";shine.setAttribute("aria-hidden","true");shine.textContent=text;el.appendChild(shine);
+  // Dégradé continu sur tout le montant, même pendant que les rouleaux tournent. Toutes les mesures d'abord, puis
+  // toutes les écritures : une seule mise en page. La position est posée sur la colonne, ses chiffres en héritent.
+  const parts=[...el.querySelectorAll(".col,.amount>.g")],xs=parts.map(n=>n.offsetLeft),w=el.getBoundingClientRect().width,lh=parseFloat(getComputedStyle(el).height);
+  el.style.setProperty("--w",w+"px");parts.forEach((n,i)=>n.style.setProperty("--x",xs[i]+"px"));
+  if(!animate||still){reels.forEach(r=>r.reel.style.transform=`translateY(${-r.steps*lh}px)`);return}
+  // Les animations restent en pause : seule la position réellement lue du film les pilote.
+  const n=reels.length,total=820+(n-1)*60;
+  const anims=reels.map((r,k)=>{const a=r.reel.animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(0,${-r.steps*lh}px,0)`}],{duration:820+k*60,delay:(n-1-k)*50,easing:'cubic-bezier(.35,0,.35,1)',fill:'both'});a.pause();a.currentTime=0;return a;});
+  rollSync=progress=>{const p=Math.max(0,Math.min(1,progress));anims.forEach(a=>a.currentTime=p*total);el.dataset.progress=String(p);el.classList.toggle('rolling',p>0&&p<1);};
+  rollSync(counterOf(journeyProgress));
+}
+
+/* ---------- Résultat : scénario « Départ en voyage » ---------- */
+function quote(){const f=DATA.pairs[pairKey(state.from,state.to)]?.fares;if(!f)throw new Error('Trajet indisponible');let s=0,p=0;const lines=state.travelers.map(t=>{const values=f[t.profileId];if(!values||values.length!==2||values.some(v=>!Number.isSafeInteger(v)))throw new Error('Tarif indisponible');const[a,b]=values;s+=a;p+=b;return{t:{...t},a,b}});return{lines,s,p,total:p-s}}
+// Détail par voyageur : panneau du bas, comme le choix des gares et des profils.
+function setDetails(open){const el=$("sheet-detail");if(open){if(openSheet!==el){$("sheet-detail").querySelector(".sheet-scroll").scrollTop=0;sheet(el)}}else if(openSheet===el)closeSheet()}
+$("toggle").addEventListener("click",()=>setDetails(true));
+function fillResult(q){const group=state.travelers.length>1;screen.classList.toggle("single",!group);
+  $("r-from").textContent=byId.get(state.from).name;$("r-to").textContent=byId.get(state.to).name;
+  $("meta").textContent=group?state.travelers.length+" voyageurs":describe(state.travelers[0]);
+  $("l2").textContent=group?"Total 2de":"Tarif 2de";$("l1").textContent=group?"Total 1re":"Tarif 1re";$("v2").textContent=money(q.s);$("v1").textContent=money(q.p);
+  $("details").hidden=!group;$("dcount").textContent="("+state.travelers.length+")";$("dtotal").textContent=money(q.total);
+  $("dlist").innerHTML=q.lines.map((l,i)=>`<article class="shell"><div class="core dcard"><div class="dhead"><span class="badge">${i+1}</span><div><div class="dname">Voyageur ${i+1}</div><div class="dprof">${esc(describe(l.t))}</div></div></div><dl class="drows"><div><dt>Tarif 2de</dt><dd>${money(l.a)}</dd></div><div><dt>Tarif 1re</dt><dd>${money(l.b)}</dd></div><div class="up"><dt>Surclassement</dt><dd>${money(l.b-l.a)}</dd></div></dl></div></article>`).join("");
+  setDetails(false)}
+function travelOn(){journeyProgress=0;waitingForFilm=false;g3?.depart({from:nameOf(state.from),to:nameOf(state.to),still})}
+function travelOff(){waitingForFilm=false;if(g3){g3.setNames(nameOf(state.from),nameOf(state.to));g3.settle()}}
+let busy=false,transition=0,transitionTimer=0;
+function cancelTransition(){++transition;clearTimeout(transitionTimer);rollSync=null;waitingForFilm=false;busy=false;$("form").inert=false;$("form").style.opacity="";[$("form"),$("result")].forEach(el=>el.getAnimations({subtree:true}).forEach(a=>a.cancel()));}
+function showResult(){if(busy||screen.classList.contains('is-result'))return;let q;
+  try{q=quote()}catch(e){$("go").querySelector('.label').textContent=e.message;return}
+  // Entrée d'historique créée dès l'appui : un Retour pendant la transition revient au formulaire au lieu de fermer l'appli.
+  busy=true;navPush('result');const id=++transition,F=$("form"),R=$("result"),withFilm=!!g3;F.inert=true;fillResult(q);travelOn();
+  // Résultat mis en place, mesuré et compteur préparé dès l'appui, avant le fondu (rien n'est affiché entre-temps) :
+  // à l'apparition il ne reste qu'à l'afficher, sans calcul de mise en page qui ferait saccader l'animation.
+  const top=app.scrollTop;screen.classList.add('is-result');fitResult();setAmount(q.total,!still&&withFilm);screen.classList.remove('is-result');if(top)app.scrollTop=top;
+  // iPhone : l'écran est d'abord remis en haut, formulaire déjà invisible, et cette image est affichée seule ; le résultat
+  // apparaît à l'image suivante. Fait en même temps que l'apparition, Safari gardait l'ancien défilement du formulaire
+  // (résultat décalé vers le haut, vide en dessous) jusqu'à la fin de l'animation.
+  const reveal=()=>{if(id!==transition)return;F.getAnimations().forEach(a=>a.cancel());F.style.opacity="0";app.scrollTop=0;
+    if(still)show();else requestAnimationFrame(()=>requestAnimationFrame(show))};
+  const show=()=>{if(id!==transition)return;F.style.opacity="";screen.classList.add('is-result');fitResult();app.scrollTop=0;F.inert=false;
+    // Film arrivé pendant la transition : image d'arrivée, montant affiché d'emblée (le compteur n'attend pas un trajet non lancé).
+    if(!withFilm&&g3)sync3d();
+    followFilm(withFilm?journeyProgress:1);play(R,[{transform:'translateY(36px)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:E.out,fill:'none'});
+    requestAnimationFrame(()=>{if(id!==transition)return;try{navigator.vibrate?.(12)}catch(_){}busy=false;$("calculation-status").textContent='Surclassement : '+money(q.total);
+    // Mise au point après l'apparition du résultat : elle n'interrompt plus l'animation.
+    setTimeout(()=>{if(id===transition&&screen.classList.contains('is-result')&&!openSheet)$("amount-title").focus({preventScroll:true})},still?0:560);});
+  };
+  if(still)reveal();else{play(F,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(28px)'}],{duration:300,easing:E.accel});transitionTimer=setTimeout(reveal,300);}}
+function showForm(reset,fromPop){const F=$("form"),wasResult=screen.classList.contains("is-result"),leaving=busy&&!wasResult;
+  // Transition interrompue : le formulaire repart de là où il en était (pas de saut).
+  const from=leaving?getComputedStyle(F):null,o=from?.opacity,tr=from?.transform;
+  if(!fromPop)navPop('result');cancelTransition();$("calculation-status").textContent='';if(reset){state.from=DATA.stations[0].id;state.to=DATA.stations.at(-1).id;state.travelers=[newTraveler()];renderRoute();renderTravelers()}
+  screen.classList.remove("is-result");app.scrollTop=0;
+  if(wasResult){travelOff();play(F,[{transform:"translateY(40px)",opacity:0},{transform:"none",opacity:1}],{duration:420,easing:E.out,fill:"none"});$("from").focus({preventScroll:true})}
+  else if(leaving){travelOff();play(F,[{transform:tr==="none"?"none":tr,opacity:o},{transform:"none",opacity:1}],{duration:240,easing:E.out,fill:"none"});if(!F.contains(document.activeElement))$("go").focus({preventScroll:true})}}
+$("go").addEventListener("click",showResult);$("edit").addEventListener("click",()=>showForm(false));$("again").addEventListener("click",()=>showForm(true));
+motionPref.addEventListener('change',()=>{reduced=motionPref.matches;still=shot||reduced;if(still){const res=screen.classList.contains('is-result');if(!res&&busy)navPop('result');cancelTransition();g3?.settle({arrival:res});g3?.setStation(nameOf(res?state.to:state.from));if(res)setAmount(quote().total,false);}});
+
+/* ---------- Ouverture puis arrivée du film ---------- */
+// Pendant le K+, l'appli ne réagit pas (ni doigt ni clavier) ; un trajet déjà lancé n'est jamais interrompu.
+let updatePending=false;
+// Une mise à jour en cours d'installation garde le K+ jusqu'à 3 s de plus, pour recharger avant l'utilisation.
+const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.controller)?navigator.serviceWorker.getRegistration().then(r=>r&&(r.installing||r.waiting)?new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,3000)}):null).catch(()=>null):Promise.resolve();
+function launch(){const s=$("splash");s.classList.remove("out");if(still){s.classList.add("out");if(!g3)sceneEl.classList.add("attente");sync3d();return}app.inert=true;
+ s.querySelectorAll("path").forEach(t=>{t.style.animation="none";t.getBoundingClientRect();t.style.animation=""});
+ // Le K+ reste affiché jusqu'au film prêt (20 s au plus : au-delà, le calcul s'ouvre et le film arrive ensuite).
+ setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}await updateSettled();s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}app.querySelectorAll("[data-rv]").forEach((el,i)=>play(el,[{opacity:0,transform:"translate3d(0,16px,0)"},{opacity:1,transform:"none"}],{duration:520,delay:300+i*70,easing:E.out,fill:"backwards"}));},1000)}
+
+/* ---------- Écrans directs (captures et tests : ?screen=…) ---------- */
+function go(where){closeSheet();
+  if(where==="splash"){showForm(false);launch();return}
+  if(where==="form"){showForm(false);return}
+  if(where==="stations"){showForm(false);openStations("to");return}
+  if(where==="profile"){showForm(false);if(state.travelers.length<2)state.travelers.push(newTraveler("child"));renderTravelers();openProfile(state.travelers[1].id);return}
+  if(where==="result"){showForm(false);state.travelers=[newTraveler()];renderTravelers();busy=false;showResult();return}
+  if(where==="group"){showForm(false);state.travelers=[newTraveler(),newTraveler("child"),newTraveler("adult","adult-illico-jeunes")];renderTravelers();busy=false;showResult();if(still)setDetails(true);else setTimeout(()=>setDetails(true),1700);return}}
+renderRoute();renderTravelers();
+// Année lue dans la base tarifaire : elle suit automatiquement chaque mise à jour des prix.
+if(Number.isInteger(DATA.meta?.year))$("tariff-date").textContent="Tarifs TER "+DATA.meta.year;
+
+/* ---------- Ajustement à l'écran réel ---------- */
+// Le formulaire (1 voyageur) et le résultat d'un groupe doivent tenir au-dessus des boutons. On mesure l'écran
+// réel, encoche et barres comprises, et on resserre niveau par niveau. Un seul niveau pour les deux écrans :
+// le bandeau du film garde la même hauteur quand on passe de l'un à l'autre.
+const FITS=["fit1","fit2","fit3","fit4"],RFITS=FITS.map(c=>"r"+c),MARGE=8,ROOM_MAX=120,AIR=18;let fitLevel=0;
+// AIR : espace en plus gardé entre le dernier bloc du résultat et les boutons du bas (ils ne doivent pas se toucher).
+function formFits(){const rows=[...$("travelers").children],extra=rows.length>1?rows.at(-1).getBoundingClientRect().bottom-rows[0].getBoundingClientRect().bottom:0;
+  const limit=($("tariff-date").textContent?$("tariff-date"):$("go")).getBoundingClientRect().top;return $("add").getBoundingClientRect().bottom-extra<=limit-MARGE*2}
+const resultGap=()=>$("actions").getBoundingClientRect().top-MARGE-(screen.classList.contains("single")?document.querySelector(".fares-card"):$("details")).getBoundingClientRect().bottom;
+const setLevels=(f,r)=>{FITS.forEach((c,i)=>screen.classList.toggle(c,i<f));RFITS.forEach((c,i)=>screen.classList.toggle(c,i<r))};
+const setRoom=px=>{if(screen.style.getPropertyValue("--r")!==px+"px")screen.style.setProperty("--r",px+"px")};
+// Résultat réellement affiché : le moins resserré qui tient (montant le plus gros, cartes les moins serrées),
+// puis la place restante en bas aère le titre, le trait, les tarifs et le détail. Le bandeau du film ne bouge pas.
+const fitCache=new Map();
+function fitResult(){if(!screen.classList.contains("is-result"))return;
+  const key=[fitLevel,screen.classList.contains("single"),$("r-from").textContent,$("r-to").textContent,$("meta").textContent].join("|"),hit=fitCache.get(key);
+  if(hit){setLevels(fitLevel,hit.r);setRoom(hit.room);screen.dataset.fit=fitLevel+"/"+hit.r+"/"+hit.room;return}
+  const top=app.scrollTop;app.scrollTop=0;setRoom(0);
+  // Tient = espace suffisant au-dessus des boutons, et rien à faire défiler.
+  const fits=()=>resultGap()>=AIR&&app.scrollHeight<=app.clientHeight;
+  let r=RFITS.length;for(let n=0;n<=RFITS.length;n++){setLevels(fitLevel,n);if(fits()){r=n;break}}setLevels(fitLevel,r);
+  // Part de la place prise par l'aération : ≈ 0,45 px par px (voyageur seul), ≈ 0,6 (groupe, avec le détail).
+  const k=screen.classList.contains("single")?.45:.6;let room=Math.max(0,Math.min(ROOM_MAX,Math.floor((resultGap()-AIR)/k)));
+  // Les bordures très fines sont arrondies au pixel de l'écran : l'aération réelle peut dépasser l'estimation. Vérifiée, puis réduite si besoin.
+  for(let t=0;t<4&&room>0;t++){setRoom(room);if(fits())break;room=Math.max(0,room-Math.max(2,Math.ceil((AIR-resultGap())/k)))}
+  setRoom(room);app.scrollTop=top;screen.dataset.fit=fitLevel+"/"+r+"/"+room;fitCache.set(key,{r,room})}
+function fitScreen(){fitCache.clear();
+  const wasRes=screen.classList.contains("is-result"),wasSingle=screen.classList.contains("single"),wasHidden=$("details").hidden,top=app.scrollTop;
+  // Mesure sur un vrai résultat : un écran vide (trajet, nombre de voyageurs) paraît plus court qu'il ne l'est.
+  if(!$("v2").textContent){const save=state.travelers;state.travelers=[newTraveler(),newTraveler()];fillResult(quote());state.travelers=save;}
+  // Mesure toujours depuis le haut de l'écran, et avec le profil au nom le plus long (2 lignes sous le montant).
+  app.scrollTop=0;screen.style.setProperty("--r","0px");const meta=$("meta"),metaText=meta.textContent;
+  const longest=DATA.profiles.map(p=>describe({type:p.travelerType,profileId:p.id})).reduce((a,b)=>b.length>a.length?b:a,"");
+  const resultOk=()=>{screen.classList.add("is-result");screen.classList.remove("single");$("details").hidden=false;const g=resultGap();
+    screen.classList.add("single");$("details").hidden=true;meta.textContent=longest;const s=resultGap();meta.textContent=metaText;return g>=0&&s>=0};
+  // Niveau du formulaire et du bandeau du film (même hauteur sur les deux écrans) : le premier où tout tient, même le pire résultat.
+  let level=FITS.length;
+  for(let n=0;n<=FITS.length;n++){setLevels(n,n);screen.classList.remove("is-result");if(formFits()&&resultOk()){level=n;break}}
+  fitLevel=level;setLevels(level,level);
+  screen.classList.toggle("is-result",wasRes);screen.classList.toggle("single",wasSingle);$("details").hidden=wasHidden;app.scrollTop=top;
+  screen.dataset.fit=String(level);fitResult();
+}
+fitScreen();document.fonts?.ready.then(fitScreen);document.fonts?.load('800 20px Geist').then(fitScreen).catch(()=>{});window.kronoFit=fitScreen;
+let fitSize=0,fitW=0;new ResizeObserver(([e])=>{const h=Math.round(e.contentRect.height),w=Math.round(e.contentRect.width);if(Math.abs(h-fitSize)<24&&w===fitW)return;fitSize=h;fitW=w;requestAnimationFrame(fitScreen)}).observe(screen);
+
+const sp=params.get("screen");
+if(shot||(sp&&sp!=="splash"))$("splash").classList.add("out");
+if(sp==="splash")$("splash").classList.remove("out");
+else if(sp==="reverse"){[state.from,state.to]=[state.to,state.from];renderRoute();openStations("to")}
+else if(sp==="many"){for(let k=0;k<4;k++)state.travelers.push(newTraveler(k%2?"child":"adult"));renderTravelers();app.scrollTop=9999}
+else if(sp==="swipe"){state.travelers.push(newTraveler("child"));renderTravelers();const r=$("travelers").children[1];r.classList.add("open");r.querySelector(".shell").style.transform="translateX(-104px)"}
+else if(sp)go(sp);
+else launch();
+if(shot&&sp==="group")setTimeout(()=>{app.scrollTop=$("details").offsetTop-140},80);
+/* ---------- Mises à jour : une seule ouverture suffit ---------- */
+// Nouvelle version prête pendant le K+ : rechargement immédiat, invisible pour l'agent.
+// Prête plus tard : rechargement discret dès que l'appli passe en arrière-plan, jamais pendant un calcul.
+if('serviceWorker' in navigator){
+ // Contrôle suivi en continu : la toute première prise en main (installation) ne recharge pas ; les suivantes, si.
+ const sw=navigator.serviceWorker;let controlled=!!sw.controller,reloading=false;
+ const reloadNow=()=>{if(reloading)return;reloading=true;location.reload()};
+ sw.addEventListener('controllerchange',()=>{const was=controlled;controlled=true;if(!was)return;if(!$('splash').classList.contains('out')||document.hidden)reloadNow();else updatePending=true});
+ // Retour au premier plan (appli restée ouverte en arrière-plan) : vérification immédiate. Si une nouvelle
+ // version arrive et qu'aucun calcul n'est en cours, le K+ s'affiche et l'appli se met à jour avant utilisation.
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(updatePending)reloadNow();return}
+  sw.getRegistration().then(r=>{if(!r)return;const found=()=>{if(screen.classList.contains('is-result')||openSheet||busy){updatePending=true;return}
+    const s=$('splash');s.classList.remove('out');app.inert=true;setTimeout(()=>{if(!reloading){s.classList.add('out');app.inert=false}},8000)};
+   r.addEventListener('updatefound',found,{once:true});setTimeout(()=>r.removeEventListener('updatefound',found),6000);return r.update()}).catch(()=>{})});
+ sw.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(e=>console.warn('Hors ligne indisponible',e.message));
+ // Nouvelle version bien ouverte : le service hors ligne peut effacer le cache de l'ancienne appli.
+ sw.ready.then(r=>r.active?.postMessage({type:'nettoyage'})).catch(()=>{});
+ // Stockage protégé : le téléphone ne vide pas le film et la page gardés quand la mémoire se remplit.
+ try{navigator.storage?.persist?.().catch(()=>{})}catch(_){}
+}
 })();
 </script>
 </body>

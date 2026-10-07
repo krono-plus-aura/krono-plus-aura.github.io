@@ -42,13 +42,15 @@ passent la chaîne de publication sans intervention technique.
 
 | Fichier ou dossier | Rôle |
 | --- | --- |
-| `public/app.html` | Simulateur visible par les contrôleurs : interface, calculs et animations. |
+| `public/app.html` | Application des contrôleurs (version film) : interface, calculs, compteur et film du trajet. Les tarifs y sont recopiés automatiquement. |
+| `public/assets/` | Film du trajet (720p et Full HD, l'appareil n'en télécharge qu'un), suivi du panneau de gare, police Geist, icônes et captures d'installation. |
 | `public/index.html` | Ouvre automatiquement le simulateur depuis l’adresse principale. |
 | `public/tarifs-base.json` | Source unique des gares, profils et prix. |
 | `public/tarifs.html` | Tableau de contrôle de la base, non lié depuis le simulateur. |
 | `public/tarifs-secours.css` | Fichier de secours généré automatiquement. Ne pas modifier manuellement. |
-| `public/sw.js` | Mise en cache et fonctionnement hors connexion. |
-| `public/manifest.webmanifest` | Installation sur l’écran d’accueil et identité de la PWA. |
+| `public/sw.js` | Mise en cache et fonctionnement hors connexion. Fichier généré : ne pas modifier à la main. |
+| `scripts/sw-modele.js` | Modèle du service hors ligne, à partir duquel `public/sw.js` est généré. |
+| `public/manifest.webmanifest` | Installation sur l’écran d’accueil et identité de la PWA. L'identifiant et l'adresse d'ouverture (`/app.html`) ne doivent jamais changer. |
 | `public/*.png`, `public/*.svg`, `public/*.webp` | Logos, icônes et visuels de l’application. |
 | `scripts/sync-app-from-tariff-base.mjs` | Synchronise le cache et les fichiers générés avec la base tarifaire. |
 | `scripts/verify-app-data.mjs` | Vérifie l’intégralité de la matrice tarifaire et les règles de sécurité. |
@@ -64,6 +66,27 @@ passent la chaîne de publication sans intervention technique.
 | `docs/Guide_utilisateur_Surclassement_KRONO_plus_GitHub_Pages.pdf` | Guide illustré à diffuser aux agents : accès, installation et mode hors connexion. |
 | `docs/Guide_simple_mise_a_jour_tarifs_KRONO_plus.pdf` | Guide illustré de maintenance : Excel, dépôt GitHub, voyant vert et contrôle final. |
 | `docs/Complement_guide_mise_a_jour_KRONO_plus.pdf` | Feuillet de 2 pages à joindre au guide de maintenance : feuille Résumé, changement d'année tarifaire, messages de blocage. |
+
+## Version film (octobre 2026)
+
+La version film remplace l'ancien simulateur à la même adresse
+(`/app.html`), avec la même identité d'application installée : les agents
+n'ont rien à réinstaller.
+
+- Première ouverture après la publication : l'ancienne version s'affiche encore
+  et la nouvelle se télécharge en arrière-plan.
+- Ouverture suivante : la nouvelle version s'affiche, l'ancien cache est effacé
+  et le film se télécharge une fois (environ 6 Mo sur Android, 11 Mo sur iPhone).
+- Ensuite, tout fonctionne hors connexion, film compris. Les mises à jour
+  suivantes s'installent pendant l'ouverture (K+) ou quand l'appli passe en
+  arrière-plan, jamais pendant un calcul.
+- Sur iPhone, l'icône et le nom sous l'icône restent ceux de l'installation
+  d'origine tant que l'agent ne réinstalle pas l'application.
+
+Les anciens visuels (`agc-aura-*`, `og.png`, `*.svg`, `tarifs-secours.css`)
+restent publiés pour cette première mise en ligne : l'ancienne version encore
+ouverte au moment du changement peut en avoir besoin. Ils pourront être retirés
+lors d'une mise à jour ultérieure.
 
 ## Séparation entre utilisation et maintenance
 

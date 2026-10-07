@@ -1,16 +1,15 @@
 {
   "id": "/app.html",
-  "name": "Surclassement KRONO +",
-  "short_name": "KRONO +",
+  "name": "KRONO+ · Surclassement TER",
+  "short_name": "KRONO+",
   "description": "Calcul du surclassement TER individuel ou en groupe entre Lyon Part-Dieu et Genève.",
   "lang": "fr-FR",
   "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "orientation": "any",
-  "background_color": "#7F2171",
-  "theme_color": "#7F2171",
+  "orientation": "portrait",
+  "background_color": "#08112F",
+  "theme_color": "#08112F",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -29,6 +28,22 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/ecran-formulaire.webp",
+      "sizes": "1030x2230",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Choix du trajet et des voyageurs"
+    },
+    {
+      "src": "/assets/ecran-resultat.webp",
+      "sizes": "1030x2230",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Montant du surclassement"
     }
   ]
 }

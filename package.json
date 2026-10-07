@@ -1,8 +1,8 @@
 {
   "name": "surclassement-krono-plus",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "displayName": "Surclassement KRONO +",
+  "displayName": "KRONO+",
   "description": "Application interne de calcul du surclassement TER Lyon Part-Dieu <-> Geneve.",
   "type": "module",
   "engines": {

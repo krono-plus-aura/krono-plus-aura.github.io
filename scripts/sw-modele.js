@@ -1,0 +1,130 @@
+// Service hors ligne de KRONO+.
+// FICHIER MODÈLE : public/sw.js est généré à partir de lui par scripts/sync-app-from-tariff-base.mjs
+// (nom du cache et listes de fichiers). Modifier ce modèle, jamais public/sw.js directement.
+// Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
+const CACHE = "krono-v4-genere";
+const FILES = [];
+// Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
+const VIDEOS = [];
+// Page de l'application (adresse d'installation des agents), gardée dès l'installation : une seule ouverture avec Internet suffit.
+const SHELL = './app.html';
+// Autres pages du site gardées pour le hors ligne : l'accueil (qui ouvre l'appli) et le tableau des tarifs.
+const PAGES = ['./index.html', './tarifs.html'];
+// Réseau trop lent : la page gardée s'ouvre, la nouvelle version est enregistrée pour la fois suivante.
+const NETWORK_TIMEOUT_MS = 3500;
+const abs = p => new URL(p, self.location.href).href;
+// « / » et « /index.html » sont le même fichier : une seule place dans le cache.
+const pageKey = url => url === abs('./') ? abs('./index.html') : url;
+const pageURLs = new Set([SHELL, ...PAGES].map(abs));
+// Caches de cette version de l'appli ; ceux de l'ancienne appli (avant le film) commencent seulement par « krono- ».
+const PREFIX = 'krono-v4-';
+function safe(response) {
+  return response && response.ok && !response.redirected && response.type !== 'opaque' && response.type !== 'opaqueredirect';
+}
+const keep = (event, promise) => { const p = promise.catch(() => {}); try { event.waitUntil(p); } catch (_) {} };
+const isHtml = response => (response.headers.get('content-type') || '').includes('text/html');
+const download = path => fetch(new Request(path, {cache: 'reload', redirect: 'error'}));
+
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  // Une ressource indisponible ne doit pas empêcher la nouvelle version de s'installer (elle sera reprise à la première demande).
+  await Promise.allSettled([
+    ...FILES.map(async path => {
+      const response = await download(path);
+      if (safe(response)) await cache.put(abs(path), response);
+    }),
+    // Le film déjà gardé par la version précédente est repris : pas de nouveau téléchargement à chaque mise à jour.
+    ...VIDEOS.map(async path => {
+      const previous = await caches.match(abs(path));
+      if (safe(previous)) await cache.put(abs(path), previous);
+    }),
+    ...[SHELL, ...PAGES].map(async path => {
+      const response = await download(path);
+      if (safe(response) && isHtml(response)) await cache.put(abs(path), response);
+    }),
+  ]);
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  // Seules les versions précédentes de cette appli sont effacées ici. Le cache de l'ancienne appli reste
+  // tant qu'elle peut encore être ouverte : la nouvelle page demande son effacement une fois affichée.
+  for (const key of await caches.keys()) {
+    if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
+
+self.addEventListener('message', event => {
+  const data = event.data || {};
+  // Nouvelle page bien ouverte : le cache de l'ancienne appli ne sert plus.
+  if (data.type === 'nettoyage') {
+    event.waitUntil(caches.keys().then(keys => Promise.all(
+      keys.filter(key => key.startsWith('krono-') && !key.startsWith(PREFIX)).map(key => caches.delete(key)),
+    )).catch(() => {}));
+    return;
+  }
+  // La page transmet le film qu'elle vient de télécharger : aucun second téléchargement.
+  if (data.type !== 'film' || !VIDEOS.includes(data.path) || !(data.blob instanceof Blob) || !data.blob.size) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Un seul film gardé : l'autre version libère sa place.
+    for (const other of VIDEOS) if (other !== data.path) await cache.delete(abs(other));
+    if (await cache.match(abs(data.path))) return;
+    await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size)}}));
+  })().catch(() => {}));
+});
+
+// Toujours revalidée auprès du serveur : une page gardée par le navigateur (jusqu'à 10 min chez GitHub)
+// ne doit ni s'afficher ni remplacer la page enregistrée juste après une mise à jour (tarifs).
+const fresh = request => fetch(request, {cache: 'no-cache'})
+  .catch(error => error instanceof TypeError && navigator.onLine !== false ? fetch(request) : Promise.reject(error));
+
+self.addEventListener('fetch', event => {
+  const request = event.request, url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('range')) return;
+  const canonical = new URL(url.pathname, url.origin).href;
+  if (request.mode === 'navigate') {
+    const key = pageKey(canonical);
+    // Les autres adresses et l'authentification suivent la navigation normale du navigateur.
+    if (!pageURLs.has(key)) return;
+    const opened = caches.open(CACHE);
+    const network = fresh(request);
+    // Enregistrement déclaré tout de suite (Safari refuse un waitUntil tardif), même si la réponse vient du cache.
+    // La copie est faite avant que la page ne lise la réponse.
+    event.waitUntil(network.then(response => {
+      const copy = response.clone();
+      return safe(copy) && isHtml(copy) ? opened.then(cache => cache.put(key, copy)) : undefined;
+    }).catch(() => {}));
+    event.respondWith((async () => {
+      const late = new Promise(resolve => setTimeout(resolve, NETWORK_TIMEOUT_MS, 'late'));
+      const first = await Promise.race([network.catch(() => 'offline'), late]);
+      // Réponse correcte du serveur : affichée. Erreur (GitHub en panne, Wi-Fi sans Internet qui redirige) : page gardée.
+      if (first !== 'late' && first !== 'offline' && safe(first)) return first;
+      const cache = await opened;
+      const saved = (await cache.match(key)) || (await cache.match(abs(SHELL)));
+      return safe(saved) ? saved : network;
+    })());
+    return;
+  }
+  const same = p => abs(p) === canonical;
+  if (VIDEOS.some(same) || FILES.some(same)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const saved = await cache.match(canonical);
+      if (safe(saved)) return saved;
+      const response = await fetch(request);
+      // Absent du cache (installation interrompue, film pas encore confié) : gardé au passage.
+      if (safe(response)) keep(event, cache.put(canonical, response.clone()));
+      return response;
+    })());
+    return;
+  }
+  // Autre fichier du site (par exemple l'ancienne appli encore ouverte pendant la mise à jour) :
+  // réseau d'abord, puis tout cache encore présent, pour qu'elle continue de fonctionner hors connexion.
+  event.respondWith(fetch(request).catch(async error => {
+    const old = await caches.match(request, {ignoreSearch: true});
+    if (old) return old;
+    throw error;
+  }));
+});
