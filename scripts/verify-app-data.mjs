@@ -90,6 +90,7 @@ for (const [key, route] of Object.entries(data.pairs)) {
   for (const [profileId, fares] of Object.entries(route.fares)) {
     assert.equal(fares.length, 2, `Deux classes attendues : ${key} / ${profileId}`);
     assert.ok(fares.every((fare) => Number.isInteger(fare) && fare >= 120), `Tarif inférieur au plancher de 1,20 € : ${key} / ${profileId}`);
+    assert.ok(fares.every((fare) => fare <= 15000), `Tarif supérieur au maximum de 150,00 € : ${key} / ${profileId}`);
     assert.ok(fares[1] >= fares[0], `La 1re doit être supérieure ou égale à la 2de : ${key} / ${profileId}`);
   }
 }
@@ -104,7 +105,7 @@ assert.doesNotMatch(illicoWeekend.label, /Porteur/, "La mention Porteur doit res
 //   - tests/import-tarifs-excel.test.mjs vérifie que le classeur Excel reproduit
 //     EXACTEMENT tarifs-base.json, donc aucune valeur ne peut bouger dans le JSON
 //     sans avoir été relevée et saisie dans le classeur ;
-//   - les invariants ci-dessus (plancher 1,20 €, 1re >= 2de, tous les profils sur
+//   - les invariants ci-dessus (plancher 1,20 €, maximum 150 €, 1re >= 2de, tous les profils sur
 //     toutes les relations, montants entiers) restent appliqués à chaque ligne.
 // Le repère de calibrage suivant traduit une règle tarifaire réelle, pas un prix :
 // le plancher SNCF de 1,20 € doit rester atteint quelque part dans le relevé.

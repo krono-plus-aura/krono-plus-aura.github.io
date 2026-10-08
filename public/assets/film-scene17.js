@@ -18,7 +18,8 @@ export async function createFilmScene(host,{station='',onError=()=>{},onLoading=
  const zoom=document.createElement('div');zoom.className='film-zoom';zoom.style.cssText=`position:absolute;inset:0;transform:scale(${ZOOM});transform-origin:${ZOOM_ORIGINE}`;
  zoom.append(v,sign);wrap.append(zoom);host.append(wrap);
  let names={from:station,to:station},mode='from',op=0,limit=QUAI,callback=0,raf=0,smooth=0,lastName='',resume=false,destroyed=false,journey=false;
- const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),60000);
+ // Téléchargement abandonné seulement s'il reste bloqué 20 s : un réseau très lent mais qui avance va jusqu'au bout.
+ const controller=new AbortController();let deadline=0;const alive=(ms=20000)=>{clearTimeout(deadline);deadline=setTimeout(()=>controller.abort(),ms)};alive();
  let tracking;
  try{const response=await fetch('assets/recalage16/suivi-film.json',{signal:controller.signal});if(!response.ok)throw Error('Suivi indisponible');tracking=await response.json();}
  catch(e){clearTimeout(deadline);wrap.remove();throw e;}
@@ -50,15 +51,17 @@ export async function createFilmScene(host,{station='',onError=()=>{},onLoading=
  // tout écran de 1080 points de large (Crosscall : 1080 × 1,35 = 1458, quel que soit le réglage de taille d'affichage).
  // Les écrans plus fins (iPhone Pro Max : 1320 × 1,35 = 1782) gardent la version Full HD. Le suivi du panneau est commun aux deux.
  const besoin=host.clientWidth*(window.devicePixelRatio||1)*ZOOM,source=besoin<=1500?'assets/recalage16/film-720.mp4':'assets/recalage16/film-valide.mp4';
- try{onLoading('Chargement du film…');const file=await fetch(source,{signal:controller.signal});if(!file.ok)throw Error('Film indisponible');
-  if(file.body){const reader=file.body.getReader(),chunks=[],total=Number(file.headers.get('content-length'));let received=0,lastPercent=-1;for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.byteLength;const percent=total?Math.min(100,Math.floor(received/total*100)):-1;if(percent!==lastPercent){lastPercent=percent;onLoading(`Chargement du film · ${percent} %`);}}blob=new Blob(chunks,{type:'video/mp4'});}
-  else blob=await file.blob();
+ try{onLoading('Chargement du film…');alive();const file=await fetch(source,{signal:controller.signal});if(!file.ok)throw Error('Film indisponible');
+  if(file.body){const reader=file.body.getReader(),chunks=[],total=Number(file.headers.get('content-length'));let received=0,lastPercent=-1;for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.byteLength;alive();const percent=total?Math.min(100,Math.floor(received/total*100)):-1;if(percent!==lastPercent){lastPercent=percent;onLoading(`Chargement du film · ${percent} %`);}}blob=new Blob(chunks,{type:'video/mp4'});}
+  else{alive(120000);blob=await file.blob();}
   clearTimeout(deadline);blobUrl=URL.createObjectURL(blob);onLoading('Ouverture du film…');
   // Safari peut différer loadeddata pour une vidéo masquée. Les métadonnées
   // suffisent pour permettre le seek ; l'affichage déclenche ensuite le décodage.
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>finish(Error('Ouverture vidéo trop longue')),15000);function finish(error){clearTimeout(timer);v.removeEventListener('loadedmetadata',ready);v.removeEventListener('error',failed);error?reject(error):resolve();}function ready(){finish()}function failed(){finish(Error('Décodage vidéo indisponible'))}v.addEventListener('loadedmetadata',ready);v.addEventListener('error',failed);v.src=blobUrl;v.load();});}
  catch(e){clearTimeout(deadline);resize.disconnect();document.removeEventListener('visibilitychange',visibility);v.pause();v.removeAttribute('src');v.load();if(blobUrl)URL.revokeObjectURL(blobUrl);wrap.remove();throw e;}
- await document.fonts.ready;
+ // Police du nom de gare attendue 3 s au plus ; arrivée plus tard, le panneau est redessiné avec elle.
+ await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]);
+ document.fonts.ready.then(()=>{lastName='';render()}).catch(()=>{});
  const api={video:v,sign,wrap,source,blob,isFilm:true,
   setStation(name){names[mode]=name;render()},setNames(from,to){names={from,to};render()},
   arrive({still=false}={}){journey=false;mode='from';command(still?QUAI:0,QUAI,!still)},

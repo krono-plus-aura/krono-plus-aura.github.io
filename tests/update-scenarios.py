@@ -58,7 +58,9 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
     valid = {
         'sans modification': {},
         'hausse de prix': {'Tarifs': {'G5': 9.7}},
-        'baisse au plancher': {'Tarifs': {'G5': 1.2}},
+        'grosse baisse confirmée par OUI': {'Tarifs': {'G5': 1.2}, 'Résumé': {'B13': 'OUI'}},
+        'grosse hausse confirmée par oui': {'Tarifs': {'H5': 96}, 'Résumé': {'B13': 'oui'}},
+        'OUI sans aucun changement de prix': {'Résumé': {'B13': 'OUI'}},
         'campagne suivante': {'Résumé': {'B5': baseline['meta']['year'] + 1, 'B6': '2027-01-15'}},
         'date Excel numérique': {'Résumé': {'B6': 46265}},
     }
@@ -88,6 +90,11 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         'date inexistante': ({'Résumé': {'B6': '2027-02-30'}}, 'Date inexistante'),
         'date illisible': ({'Résumé': {'B6': 'demain'}}, 'AAAA-MM-JJ'),
         'doublon': ({'Tarifs': {'E6': 'adult-none'}}, 'Doublon'),
+        'virgule déplacée (96,00 au lieu de 14,60)': ({'Tarifs': {'H5': 96}}, 'plus de 60 %'),
+        'grosse baisse non confirmée': ({'Tarifs': {'G5': 1.2}}, 'écrivez OUI dans la cellule B13'),
+        'au-dessus du maximum, même avec OUI': ({'Tarifs': {'H5': 150.1}, 'Résumé': {'B13': 'OUI'}}, '150,00'),
+        'OUI oublié depuis la mise à jour précédente': ({'Tarifs': {'G5': 9.7}, 'Résumé': {'B13': 'OUI'}}, 'contient encore OUI'),
+        'confirmation illisible': ({'Résumé': {'B13': 'peut-être'}}, 'OUI ou rester vide'),
     }
     for name, (cells, message) in invalid.items():
         base_path.write_text(json.dumps(baseline))

@@ -23,8 +23,9 @@ Cette version reprend à l’identique l’application finale validée :
 La base active porte la version tarifaire `2026-09-02`, révision `7`.
 
 Ces nombres décrivent l'état actuel : ils ne sont plus figés dans les contrôles.
-Une hausse de prix, une nouvelle campagne tarifaire ou l'ajout d'un profil
-passent la chaîne de publication sans intervention technique.
+Une hausse de prix ou une nouvelle campagne tarifaire passent la chaîne de
+publication sans intervention technique. L'ajout ou le retrait d'une gare ou
+d'un profil demande en revanche une intervention technique.
 
 ## Règles absolues
 
@@ -52,6 +53,7 @@ passent la chaîne de publication sans intervention technique.
 | `scripts/sw-modele.js` | Modèle du service hors ligne, à partir duquel `public/sw.js` est généré. |
 | `public/manifest.webmanifest` | Installation sur l’écran d’accueil et identité de la PWA. L'identifiant et l'adresse d'ouverture (`/app.html`) ne doivent jamais changer. |
 | `public/*.png`, `public/*.svg`, `public/*.webp` | Logos, icônes et visuels de l’application. |
+| `public/apercu-lien.jpg` | Image affichée quand le lien de l'appli est partagé (WhatsApp, Teams, SMS). |
 | `scripts/sync-app-from-tariff-base.mjs` | Synchronise le cache et les fichiers générés avec la base tarifaire. |
 | `scripts/verify-app-data.mjs` | Vérifie l’intégralité de la matrice tarifaire et les règles de sécurité. |
 | `scripts/import-tarifs-excel.py` | Recopie et contrôle les prix de l'Excel sans calcul ni arrondi. |
@@ -80,6 +82,11 @@ n'ont rien à réinstaller.
 - Ensuite, tout fonctionne hors connexion, film compris. Les mises à jour
   suivantes s'installent pendant l'ouverture (K+) ou quand l'appli passe en
   arrière-plan, jamais pendant un calcul.
+- Une mise à jour interrompue par le réseau ne s'installe pas : l'ancienne
+  version reste en place, complète, et la mise à jour est retentée à
+  l'ouverture suivante.
+- Un film remplacé sur le site est retéléchargé une fois ; un film inchangé
+  n'est jamais retéléchargé.
 - Sur iPhone, l'icône et le nom sous l'icône restent ceux de l'installation
   d'origine tant que l'agent ne réinstalle pas l'application.
 
@@ -106,6 +113,11 @@ ne faut jamais partager un mot de passe.
 4. Remplacer cet Excel dans le dossier `gestion-tarifs` sur GitHub, puis cliquer
    sur **Commit changes**.
 5. Attendre le voyant vert dans **Actions**.
+
+Si le voyant est rouge, le message en tête de l'exécution indique la cellule en
+cause et la correction à faire. Un prix qui varie de plus de 60 % se confirme
+en écrivant **OUI** dans la cellule B13 de la feuille **Résumé**, à vider avant
+la mise à jour suivante. Un prix au-dessus de 150 € est toujours refusé.
 
 GitHub contrôle toutes les lignes et tous les montants du classeur, génère le
 JSON et le cache hors connexion, puis publie le site. Il n'y a aucun JSON à
@@ -141,12 +153,16 @@ mécanismes qui, eux, ne périment pas :
    dans le JSON, sans relevé correspondant dans le classeur, fait échouer la
    publication — et cela couvre la totalité des lignes, pas un échantillon.
 2. `scripts/verify-app-data.mjs` applique à chaque ligne les invariants
-   tarifaires : montants entiers en centimes, plancher de 1,20 €, prix 1re
-   supérieur ou égal au prix 2de, tous les profils présents sur toutes les
-   relations, symétrie des deux sens.
+   tarifaires : montants entiers en centimes, plancher de 1,20 €, maximum de
+   150 €, prix 1re supérieur ou égal au prix 2de, tous les profils présents sur
+   toutes les relations, symétrie des deux sens.
 3. `scripts/import-tarifs-excel.py` refuse tout prix vide, en double, négatif,
    inversé ou comportant plus de deux décimales — donc tout prix issu d'un
-   calcul, d'un pourcentage ou d'un arrondi.
+   calcul, d'un pourcentage ou d'un arrondi. Contre les fautes de frappe
+   (virgule déplacée, zéro en trop ou en moins), il refuse aussi tout prix
+   supérieur à 150 €, sans exception, et tout prix qui varie de plus de 60 %
+   par rapport au prix en ligne sans confirmation **OUI** en cellule B13 de la
+   feuille **Résumé**. Un OUI resté d'une mise à jour précédente est refusé.
 
 ## Retour à la version précédente
 
@@ -158,29 +174,25 @@ l’onglet **Actions**. Ne jamais effacer l’historique du dépôt.
 
 GitHub Pages publie uniquement le dossier `public/`. Aucun serveur, abonnement,
 offre payante ou carte bancaire n’est nécessaire.
-# Contrôles complémentaires avant publication du 6 septembre 2026
+## Contrôles automatiques
 
 Les formules Excel sont refusées dans les prix, y compris lorsqu'Excel a
 enregistré leur résultat numérique. Les années décimales et les dates
-inexistantes sont également bloquées. Lorsqu'un nouveau service worker prend
-le relais dans une application déjà ouverte, la page se recharge une fois
-pour utiliser les nouveaux tarifs ; la sélection en cours est alors réinitialisée.
+inexistantes sont également bloquées.
 
-Les 17 tests automatiques comprennent cinq scénarios de maintenance suivis
-d'une relance identique, onze saisies invalides, la correspondance intégrale
-Excel/JSON et une simulation de panne réseau du cache hors connexion.
-Ces vérifications portent sur le fonctionnement technique : elles ne constituent
-pas un nouveau relevé commercial SNCF Connect. Aucun montant n'a été modifié.
-# Correction du renouvellement des tarifs en application installée
+Les tests automatiques rejouent des campagnes de maintenance suivies d'une
+relance identique, des saisies invalides (dont les fautes de frappe bloquées
+par le maximum de 150 € et la limite de 60 %), la correspondance intégrale
+Excel/JSON, et le service hors connexion dans toutes les situations réseau :
+coupure pendant une mise à jour, page de connexion Wi-Fi, réseau lent ou en
+panne. Ces vérifications portent sur le fonctionnement technique : elles ne
+constituent pas un relevé commercial SNCF Connect.
 
-Une application déjà ajoutée à l'écran d'accueil pouvait continuer à afficher
-un ancien `tarifs-base.json` malgré une connexion Internet. La directive
-`cache: "no-cache"` de la page ne traversait pas l'ancien service worker, qui
-répondait directement avec sa copie locale.
+## Renouvellement des tarifs sur les téléphones
 
-Chaque révision utilise maintenant un fichier distinct, par exemple
-`tarifs-base-2026-09-02-r7.json`. Ce changement de chemin contourne aussi les
-anciens caches déjà présents sur les téléphones. Le service worker actuel
-cherche toujours ce fichier en ligne en premier et utilise sa copie uniquement
-si le réseau ne répond pas. Une prochaine mise à jour tarifaire générera et
-publiera automatiquement le nouveau nom de fichier.
+L'application embarque les tarifs dans sa propre page, revalidée en ligne à
+chaque ouverture : une seule ouverture avec Internet suffit pour recevoir une
+mise à jour, qui reste ensuite disponible hors connexion. Le tableau de
+contrôle (`tarifs.html`) lit un fichier distinct à chaque révision, par exemple
+`tarifs-base-2026-09-02-r7.json`, généré automatiquement à chaque mise à jour
+tarifaire.

@@ -109,6 +109,9 @@ invité comme collaborateur. Ne partagez jamais un mot de passe.
 | --- | --- |
 | Tarif manquant dans la cellule … | Une case de prix est vide. Chaque ligne doit porter un prix 2de **et** un prix 1re. |
 | Tarif inférieur au plancher de 1,20 € | Aucun billet ne descend sous 1,20 €. Revérifiez le relevé. |
+| Tarif supérieur au maximum de 150,00 € | Une virgule est mal placée ou un zéro est en trop. Corrigez le prix. |
+| Variation de plus de 60 % par rapport au prix en ligne | Le message liste les prix concernés. S'il s'agit d'une faute, corrigez-les. S'ils sont justes, écrivez **OUI** dans la cellule **B13** de la feuille **Résumé**, puis déposez de nouveau le classeur. |
+| La cellule B13 … contient encore OUI | Le OUI de la mise à jour précédente est resté. Videz la cellule B13, puis déposez de nouveau le classeur. |
 | Le prix 1re est inférieur au prix 2de | Les deux colonnes ont probablement été inversées. |
 | Tarif avec plus de deux décimales | Le prix vient d'un calcul ou d'un pourcentage. Saisissez le prix relevé tel quel, par exemple 12,40. |
 | Doublon ligne … | La même relation et le même profil apparaissent deux fois. |
@@ -117,13 +120,13 @@ invité comme collaborateur. Ne partagez jamais un mot de passe.
 
 
 GitHub contrôle toutes les lignes et tous les montants du classeur, les
-doublons, les cases vides, le minimum de 1,20 €, l'ordre 2de/1re et le mode
-hors connexion. Il ne crée aucun tarif.
+doublons, les cases vides, le minimum de 1,20 €, le maximum de 150 €, les
+variations de plus de 60 %, l'ordre 2de/1re et le mode hors connexion. Il ne
+crée aucun tarif.
 
 ## La feuille Résumé du classeur
 
-Trois cellules seulement y ont un effet, et deux d'entre elles demandent de
-l'attention.
+Quatre cellules seulement y ont un effet.
 
 - **Année tarifaire** (cellule B5). Pour une simple mise à jour de prix, n'y
   touchez pas. Au passage d'une nouvelle campagne, remplacez 2026 par 2027 :
@@ -136,6 +139,10 @@ l'attention.
 - **Révision technique** (cellule B7). Purement informative. Elle est
   recalculée automatiquement à chaque publication : ne la modifiez pas, et ne
   vous inquiétez pas si elle ne correspond plus au rapport.
+- **Grosse variation vérifiée** (cellule B13). Laissez-la vide. Écrivez **OUI**
+  seulement quand GitHub a bloqué une variation de plus de 60 % et que vous
+  avez vérifié que le prix est juste. Videz-la avant la mise à jour suivante.
+  Elle ne débloque jamais un prix au-dessus de 150 €.
 
 Le rapport affiché à la fin de l'exécution indique toujours l'année, la version
 et la révision réellement publiées.

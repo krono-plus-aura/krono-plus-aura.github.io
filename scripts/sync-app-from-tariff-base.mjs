@@ -166,6 +166,11 @@ serviceWorker = remplacer(serviceWorker, /const FILES = \[[^\]]*\];/, `const FIL
   "scripts/sw-modele.js", "la liste des fichiers hors ligne");
 serviceWorker = remplacer(serviceWorker, /const VIDEOS = \[[^\]]*\];/, `const VIDEOS = ${JSON.stringify(FILMS)};`,
   "scripts/sw-modele.js", "la liste des films");
+// Empreinte de chaque film : un film remplacé sur le site est retéléchargé une fois par les téléphones.
+const filmVersions = Object.fromEntries(await Promise.all(FILMS.map(async (path) =>
+  [path, createHash("sha256").update(await readFile(at(path))).digest("hex").slice(0, 12)])));
+serviceWorker = remplacer(serviceWorker, /const FILM_VERSIONS = \{[^}]*\};/, `const FILM_VERSIONS = ${JSON.stringify(filmVersions)};`,
+  "scripts/sw-modele.js", "l'empreinte des films");
 serviceWorker = remplacer(serviceWorker, /^\/\/ FICHIER MODÈLE[^\n]*\n\/\/[^\n]*\n/m,
   "// FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.\n",
   "scripts/sw-modele.js", "l'en-tête du service hors ligne");

@@ -6,6 +6,8 @@ const CACHE = "krono-v4-genere";
 const FILES = [];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = [];
+// Empreinte de chaque film : une mise à jour ne reprend le film gardé que s'il n'a pas changé.
+const FILM_VERSIONS = {};
 // Page de l'application (adresse d'installation des agents), gardée dès l'installation : une seule ouverture avec Internet suffit.
 const SHELL = './app.html';
 // Autres pages du site gardées pour le hors ligne : l'accueil (qui ouvre l'appli) et le tableau des tarifs.
@@ -32,6 +34,13 @@ async function ours(response, url) {
 }
 // Fichier de l'appli (script, image, police, film) : jamais une page HTML reçue à sa place.
 const fileOk = response => safe(response) && !isHtml(response);
+// Film gardé avec son empreinte : un film remplacé sur le site est retéléchargé une fois.
+const FILM_HEADER = 'X-Krono-Film';
+const withVersion = (path, response) => {
+  const headers = new Headers(response.headers);
+  headers.set(FILM_HEADER, FILM_VERSIONS[path] || '');
+  return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
+};
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -53,10 +62,10 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const failure = results.find(result => result.status === 'rejected');
   if (failure) throw failure.reason;
   await Promise.allSettled([
-    // Le film déjà gardé par la version précédente est repris : pas de nouveau téléchargement à chaque mise à jour.
+    // Le film déjà gardé par la version précédente est repris s'il est identique : pas de nouveau téléchargement.
     ...VIDEOS.map(async path => {
       const previous = await caches.match(abs(path));
-      if (safe(previous)) await cache.put(abs(path), previous);
+      if (safe(previous) && previous.headers.get(FILM_HEADER) === FILM_VERSIONS[path]) await cache.put(abs(path), previous);
     }),
     // L'accueil et le tableau des tarifs : utiles hors ligne, mais jamais bloquants.
     ...PAGES.map(async path => {
@@ -92,7 +101,7 @@ self.addEventListener('message', event => {
     // Un seul film gardé : l'autre version libère sa place.
     for (const other of VIDEOS) if (other !== data.path) await cache.delete(abs(other));
     if (await cache.match(abs(data.path))) return;
-    await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size)}}));
+    await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size), [FILM_HEADER]: FILM_VERSIONS[data.path] || ''}}));
   })().catch(() => {}));
 });
 
@@ -134,9 +143,11 @@ self.addEventListener('fetch', event => {
       const cache = await caches.open(CACHE);
       const saved = await cache.match(canonical);
       if (safe(saved)) return saved;
-      const response = await fetch(request);
+      // Film : toujours revalidé auprès du serveur, pour ne jamais garder un film remplacé depuis.
+      const video = VIDEOS.find(same);
+      const response = await fetch(request, video ? {cache: 'no-cache'} : undefined);
       // Absent du cache (installation interrompue, film pas encore confié) : gardé au passage.
-      if (fileOk(response)) keep(event, cache.put(canonical, response.clone()));
+      if (fileOk(response)) keep(event, cache.put(canonical, video ? withVersion(video, response.clone()) : response.clone()));
       return response;
     })());
     return;

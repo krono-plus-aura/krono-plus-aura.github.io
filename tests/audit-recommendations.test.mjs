@@ -26,6 +26,8 @@ const tariffDocument = `/tarifs-base-${buildId}.json`;
 const cacheName = serviceWorker.match(/const CACHE = "([^"]+)";/)?.[1];
 const offlineFiles = JSON.parse(serviceWorker.match(/const FILES = (\[[^\]]*\]);/)[1]);
 const films = JSON.parse(serviceWorker.match(/const VIDEOS = (\[[^\]]*\]);/)[1]);
+const filmVersions = JSON.parse(serviceWorker.match(/const FILM_VERSIONS = (\{[^}]*\});/)[1]);
+const filmHeader = (path) => ({ "X-Krono-Film": filmVersions[path] });
 
 test("la base tarifaire reste la source unique", async () => {
   const embedded = app.match(/<script id="tariff-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -174,8 +176,10 @@ function workerBench() {
 test("le service hors ligne sert l'appli dans toutes les situations réseau", async () => {
   const bench = workerBench();
   const { buckets, handlers, net, background, event, request, through } = bench;
-  // Film déjà gardé par une version précédente de la nouvelle appli : repris sans téléchargement.
-  (await bench.caches.open("krono-v4-ancienne")).put(`${bench.origin}/${films[1]}`, new Response("film déjà gardé"));
+  // Film déjà gardé par une version précédente de la nouvelle appli : repris sans téléchargement s'il est identique.
+  (await bench.caches.open("krono-v4-ancienne")).put(`${bench.origin}/${films[1]}`, new Response("film déjà gardé", { headers: filmHeader(films[1]) }));
+  // Film remplacé depuis sur le site : l'ancien n'est pas repris, le nouveau sera téléchargé une fois.
+  (await bench.caches.open("krono-v4-ancienne")).put(`${bench.origin}/${films[0]}`, new Response("ancien film", { headers: { "X-Krono-Film": "ancienne" } }));
   let install;
   handlers.install(event({ waitUntil(task) { install = task; } }));
   await install;
@@ -183,6 +187,11 @@ test("le service hors ligne sert l'appli dans toutes les situations réseau", as
   assert.ok(cache, "Le cache de cette version doit être créé");
   for (const path of [...offlineFiles, "app.html", "index.html", "tarifs.html"]) assert.ok(await cache.match(`/${path}`), `Absent du cache : ${path}`);
   assert.equal(await (await cache.match(`/${films[1]}`)).text(), "film déjà gardé");
+  assert.equal(await cache.match(`/${films[0]}`), undefined, "Un film remplacé n'est jamais repris");
+  // Le film retéléchargé est gardé avec son empreinte.
+  await through(request(`/${films[0]}`));
+  await Promise.all(background);
+  assert.equal((await cache.match(`/${films[0]}`)).headers.get("X-Krono-Film"), filmVersions[films[0]]);
 
   // Bon réseau : la page la plus récente s'affiche et remplace la page gardée.
   await cache.put("/app.html", new Response("ancienne page gardée", { headers: { "content-type": "text/html" } }));
@@ -247,6 +256,7 @@ test("un seul film est gardé sur le téléphone", async () => {
   handlers.message(event({ data: { type: "film", path: films[1], blob: new Blob(["film 720p"]) }, waitUntil(t) { task = t; } }));
   await task;
   assert.equal(await (await buckets.get(cacheName).match(`/${films[1]}`)).text(), "film 720p");
+  assert.equal((await buckets.get(cacheName).match(`/${films[1]}`)).headers.get("X-Krono-Film"), filmVersions[films[1]]);
   assert.equal(await buckets.get(cacheName).match(`/${films[0]}`), undefined, "L'autre version du film libère sa place");
   // Adresse inconnue : refusée.
   handlers.message(event({ data: { type: "film", path: "autre.mp4", blob: new Blob(["x"]) }, waitUntil(t) { task = t; } }));
@@ -263,7 +273,7 @@ test("une mise à jour coupée par le réseau laisse l'ancienne version en place
     const bench = workerBench();
     const previous = await bench.caches.open("krono-v4-precedente");
     await previous.put("/app.html", new Response("<!DOCTYPE html>ancienne version complète", { headers: { "content-type": "text/html" } }));
-    await previous.put(`/${films[1]}`, new Response("film déjà gardé"));
+    await previous.put(`/${films[1]}`, new Response("film déjà gardé", { headers: filmHeader(films[1]) }));
     bench.net.broken = (path) => path === missing;
     await assert.rejects(install(bench), `Sans ${missing}, la nouvelle version ne doit pas s'installer`);
     assert.equal(await bench.buckets.get(cacheName)?.match(`/${films[1]}`), undefined, "Le film n'est pas recopié pour une version qui ne s'installe pas");

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import re
 import sys
 import zipfile
@@ -26,6 +27,14 @@ REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 PKG_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 NS = {"x": MAIN_NS, "r": REL_NS, "p": PKG_REL_NS}
 CELL_RE = re.compile(r"^([A-Z]+)([0-9]+)$")
+
+# Garde-fous contre les fautes de frappe (virgule déplacée, zéro en trop ou en moins).
+# Au-dessus de 150,00 €, un prix est toujours refusé : aucune confirmation ne le débloque.
+MAXIMUM_CENTS = 15000
+# Un prix qui s'écarte de plus de 60 % du prix publié doit être confirmé par OUI dans la
+# feuille Résumé, ligne « Grosse variation vérifiée ».
+MAX_VARIATION = Decimal("0.60")
+CONFIRMATION_LABEL = "Grosse variation vérifiée"
 
 
 class ImportErrorWithDetails(ValueError):
@@ -151,6 +160,11 @@ def to_cents(raw_value: str | None, cell_name: str) -> int:
     if value < 120:
         raise ImportErrorWithDetails(
             f"Tarif inférieur au plancher de 1,20 € dans la cellule {cell_name} : {raw_value}"
+        )
+    if value > MAXIMUM_CENTS:
+        raise ImportErrorWithDetails(
+            f"Tarif supérieur au maximum de 150,00 € dans la cellule {cell_name} : {raw_value}. "
+            "Vérifiez la virgule et le nombre de zéros."
         )
     return value
 
@@ -283,6 +297,56 @@ def import_tariffs(excel_path: Path, base_path: Path) -> tuple[dict, list[dict],
                 }
             )
 
+    # --- Grosses variations -------------------------------------------------
+    # Comparées aux prix publiés. Une vraie grosse variation se confirme par OUI ;
+    # un OUI resté d'une mise à jour précédente est refusé, pour qu'il ne couvre
+    # jamais une faute de frappe sans que personne ne l'ait vérifiée.
+    confirmation_row = next(
+        (
+            number
+            for number, row in summary_rows.items()
+            if str(row.get(1, "") or "").strip().startswith(CONFIRMATION_LABEL)
+        ),
+        None,
+    )
+    confirmation_cell = (
+        f"B{confirmation_row} de la feuille Résumé"
+        if confirmation_row
+        else "« Grosse variation vérifiée » de la feuille Résumé (ligne absente de ce classeur : "
+        "reprenez le classeur à jour du dépôt GitHub)"
+    )
+    confirmation_raw = summary_value(summary_rows, confirmation_row) if confirmation_row else ""
+    confirmation = confirmation_raw.upper()
+    if confirmation not in ("", "OUI"):
+        raise ImportErrorWithDetails(
+            f"La cellule {confirmation_cell} doit contenir OUI ou rester vide "
+            f"(contenu actuel : {confirmation_raw})."
+        )
+    big_variations = []
+    for change in changes:
+        for index, travel_class in ((0, "2de"), (1, "1re")):
+            before_cents, after_cents = change["before"][index], change["after"][index]
+            variation = Decimal(after_cents - before_cents) / Decimal(before_cents)
+            if abs(variation) > MAX_VARIATION:
+                big_variations.append(
+                    f"ligne {change['row']}, {change['route']}, {change['label']}, prix {travel_class} : "
+                    f"{euro(before_cents)} → {euro(after_cents)} ({variation * 100:+.0f} %)"
+                )
+    if big_variations and confirmation != "OUI":
+        shown = "\n".join(f"- {line}" for line in big_variations[:10])
+        more = f"\n- et {len(big_variations) - 10} autre(s)" if len(big_variations) > 10 else ""
+        raise ImportErrorWithDetails(
+            f"Variation de plus de 60 % par rapport au prix en ligne :\n\n{shown}{more}\n\n"
+            f"Si ces prix sont justes, écrivez OUI dans la cellule {confirmation_cell}, "
+            "puis déposez de nouveau le classeur. Sinon, corrigez ces prix."
+        )
+    if confirmation == "OUI" and changes and not big_variations:
+        raise ImportErrorWithDetails(
+            f"La cellule {confirmation_cell} contient encore OUI, alors qu'aucun prix ne varie "
+            "de plus de 60 %. Videz cette cellule puis déposez de nouveau le classeur : OUI ne "
+            "sert que pour la mise à jour qui contient la grosse variation."
+        )
+
     # --- Année tarifaire ---------------------------------------------------
     # Une nouvelle campagne (2026 -> 2027) doit pouvoir se faire depuis Excel,
     # sans intervention technique. Deux garde-fous seulement : l'année reste un
@@ -392,6 +456,16 @@ def import_tariffs(excel_path: Path, base_path: Path) -> tuple[dict, list[dict],
                 "",
             ]
         )
+    if big_variations:
+        report_lines.extend(
+            [
+                "> **Grosses variations confirmées par OUI.** Avant la prochaine mise à jour, "
+                f"videz la cellule {confirmation_cell}.",
+                "",
+                *(f"> - {line}" for line in big_variations),
+                "",
+            ]
+        )
     if changes:
         report_lines.extend(
             [
@@ -454,6 +528,11 @@ def main() -> int:
         return 0
     except ImportErrorWithDetails as error:
         print(f"MISE À JOUR BLOQUÉE : {error}", file=sys.stderr)
+        # Sur GitHub, le message s'affiche aussi en tête de la page de l'exécution (voyant rouge).
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as page:
+                page.write(f"# MISE À JOUR BLOQUÉE\n\n{error}\n\nL'ancienne version reste en ligne.\n")
         return 1
 
 
