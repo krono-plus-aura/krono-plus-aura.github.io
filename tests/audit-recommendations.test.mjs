@@ -142,6 +142,10 @@ function workerBench() {
     net.calls++;
     const path = new URL(request.url).pathname;
     if (net.mode === "offline") throw new TypeError("Réseau indisponible");
+    // Coupure en plein téléchargement (tunnel) : seuls certains fichiers n'arrivent pas.
+    if (net.broken?.(path)) throw new TypeError("Coupure réseau");
+    // Wi-Fi à bord pas encore connecté : une page de connexion répond à la place de chaque adresse.
+    if (net.mode === "portal") return new Response("<html><body>Connexion au Wi-Fi à bord</body></html>", { status: 200, headers: html });
     // Réseau très lent : la réponse finit par échouer bien après le délai d'attente de l'appli.
     if (net.mode === "slow") return new Promise((_, reject) => setTimeout(() => reject(new TypeError("Trop lent")), 150));
     if (net.mode === "error") return new Response("Service indisponible", { status: 503, headers: html });
@@ -247,6 +251,61 @@ test("un seul film est gardé sur le téléphone", async () => {
   // Adresse inconnue : refusée.
   handlers.message(event({ data: { type: "film", path: "autre.mp4", blob: new Blob(["x"]) }, waitUntil(t) { task = t; } }));
   assert.equal(await buckets.get(cacheName).match("/autre.mp4"), undefined);
+});
+
+test("une mise à jour coupée par le réseau laisse l'ancienne version en place", async () => {
+  const install = async (bench) => {
+    let task;
+    bench.handlers.install(bench.event({ waitUntil(t) { task = t; } }));
+    return task;
+  };
+  for (const missing of ["/app.html", `/${offlineFiles[0]}`, "/assets/film-scene17.js"]) {
+    const bench = workerBench();
+    const previous = await bench.caches.open("krono-v4-precedente");
+    await previous.put("/app.html", new Response("<!DOCTYPE html>ancienne version complète", { headers: { "content-type": "text/html" } }));
+    await previous.put(`/${films[1]}`, new Response("film déjà gardé"));
+    bench.net.broken = (path) => path === missing;
+    await assert.rejects(install(bench), `Sans ${missing}, la nouvelle version ne doit pas s'installer`);
+    assert.equal(await bench.buckets.get(cacheName)?.match(`/${films[1]}`), undefined, "Le film n'est pas recopié pour une version qui ne s'installe pas");
+    assert.match(await (await bench.buckets.get("krono-v4-precedente").match("/app.html")).text(), /ancienne version complète/);
+    // Réseau revenu : la mise à jour retentée s'installe entièrement.
+    bench.net.broken = null;
+    await install(bench);
+    for (const path of [...offlineFiles, "app.html"]) assert.ok(await bench.buckets.get(cacheName).match(`/${path}`), `Absent du cache : ${path}`);
+  }
+  // L'accueil et le tableau des tarifs ne bloquent jamais une mise à jour.
+  const bench = workerBench();
+  bench.net.broken = (path) => path === "/tarifs.html";
+  await install(bench);
+  assert.ok(await bench.buckets.get(cacheName).match("/app.html"));
+});
+
+test("une page de connexion Wi-Fi ne remplace jamais l'appli gardée", async () => {
+  const bench = workerBench();
+  const { buckets, handlers, net, background, event, request, through } = bench;
+  let task;
+  net.mode = "portal";
+  handlers.install(event({ waitUntil(t) { task = t; } }));
+  await assert.rejects(task, "Une page de connexion n'est jamais installée comme appli");
+  net.mode = "online";
+  handlers.install(event({ waitUntil(t) { task = t; } }));
+  await task;
+  const cache = buckets.get(cacheName);
+  // Page de connexion affichée (l'agent peut se connecter), mais la page gardée reste l'appli.
+  net.mode = "portal";
+  assert.match(await (await through(request("/app.html", { mode: "navigate" }))).text(), /Wi-Fi à bord/);
+  assert.match(await (await through(request("/tarifs.html", { mode: "navigate" }))).text(), /Wi-Fi à bord/);
+  await Promise.all(background);
+  assert.match(await (await cache.match("/app.html")).text(), /id="tariff-data"/);
+  assert.match(await (await cache.match("/tarifs.html")).text(), /KRONO/);
+  net.mode = "offline";
+  assert.match(await (await through(request("/app.html", { mode: "navigate" }))).text(), /id="tariff-data"/);
+  // Fichier manquant réparé au passage : jamais avec la page de connexion.
+  await cache.delete("/assets/film-scene17.js");
+  net.mode = "portal";
+  await through(request("/assets/film-scene17.js"));
+  await Promise.all(background);
+  assert.equal(await cache.match("/assets/film-scene17.js"), undefined);
 });
 
 test("GitHub Pages conserve le lien public stable et la publication contrôlée", () => {

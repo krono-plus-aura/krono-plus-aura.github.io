@@ -1,7 +1,7 @@
 // Service hors ligne de KRONO+.
 // FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.
 // Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
-const CACHE = "krono-v4-2026-09-02-r7-177f3d4c4049";
+const CACHE = "krono-v4-2026-09-02-r7-d0314306104c";
 const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.webp","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","tarifs-base-2026-09-02-r7.json"];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = ["assets/recalage16/film-valide.mp4","assets/recalage16/film-720.mp4"];
@@ -23,23 +23,44 @@ function safe(response) {
 const keep = (event, promise) => { const p = promise.catch(() => {}); try { event.waitUntil(p); } catch (_) {} };
 const isHtml = response => (response.headers.get('content-type') || '').includes('text/html');
 const download = path => fetch(new Request(path, {cache: 'reload', redirect: 'error'}));
+// Page bien reçue de KRONO+, et non une page d'erreur ou de connexion Wi-Fi renvoyée à sa place (gardée, elle remplacerait l'appli).
+const MARKS = new Map([[abs(SHELL), 'id="tariff-data"']]);
+async function ours(response, url) {
+  if (!safe(response) || !isHtml(response)) return false;
+  try { return (await response.clone().text()).includes(MARKS.get(url) || 'KRONO'); } catch (_) { return false; }
+}
+// Fichier de l'appli (script, image, police, film) : jamais une page HTML reçue à sa place.
+const fileOk = response => safe(response) && !isHtml(response);
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
-  // Une ressource indisponible ne doit pas empêcher la nouvelle version de s'installer (elle sera reprise à la première demande).
-  await Promise.allSettled([
+  // Page de l'appli et fichiers indispensables : tous reçus, sinon la nouvelle version ne s'installe pas. L'ancienne
+  // reste alors en place, complète, et la mise à jour est retentée à l'ouverture suivante (réseau coupé dans un tunnel…).
+  // Rien n'est effacé en cas d'échec : la copie incomplète est remplacée au nouvel essai, puis retirée à la mise à jour réussie.
+  const results = await Promise.allSettled([
     ...FILES.map(async path => {
       const response = await download(path);
-      if (safe(response)) await cache.put(abs(path), response);
+      if (!fileOk(response)) throw new Error(`Fichier non reçu : ${path}`);
+      await cache.put(abs(path), response);
     }),
+    (async () => {
+      const response = await download(SHELL);
+      if (!(await ours(response, abs(SHELL)))) throw new Error("Page de l'application non reçue");
+      await cache.put(abs(SHELL), response);
+    })(),
+  ]);
+  const failure = results.find(result => result.status === 'rejected');
+  if (failure) throw failure.reason;
+  await Promise.allSettled([
     // Le film déjà gardé par la version précédente est repris : pas de nouveau téléchargement à chaque mise à jour.
     ...VIDEOS.map(async path => {
       const previous = await caches.match(abs(path));
       if (safe(previous)) await cache.put(abs(path), previous);
     }),
-    ...[SHELL, ...PAGES].map(async path => {
+    // L'accueil et le tableau des tarifs : utiles hors ligne, mais jamais bloquants.
+    ...PAGES.map(async path => {
       const response = await download(path);
-      if (safe(response) && isHtml(response)) await cache.put(abs(path), response);
+      if (await ours(response, abs(path))) await cache.put(abs(path), response);
     }),
   ]);
   await self.skipWaiting();
@@ -91,9 +112,9 @@ self.addEventListener('fetch', event => {
     const network = fresh(request);
     // Enregistrement déclaré tout de suite (Safari refuse un waitUntil tardif), même si la réponse vient du cache.
     // La copie est faite avant que la page ne lise la réponse.
-    event.waitUntil(network.then(response => {
+    event.waitUntil(network.then(async response => {
       const copy = response.clone();
-      return safe(copy) && isHtml(copy) ? opened.then(cache => cache.put(key, copy)) : undefined;
+      if (await ours(copy, key)) await (await opened).put(key, copy);
     }).catch(() => {}));
     event.respondWith((async () => {
       const late = new Promise(resolve => setTimeout(resolve, NETWORK_TIMEOUT_MS, 'late'));
@@ -114,7 +135,7 @@ self.addEventListener('fetch', event => {
       if (safe(saved)) return saved;
       const response = await fetch(request);
       // Absent du cache (installation interrompue, film pas encore confié) : gardé au passage.
-      if (safe(response)) keep(event, cache.put(canonical, response.clone()));
+      if (fileOk(response)) keep(event, cache.put(canonical, response.clone()));
       return response;
     })());
     return;

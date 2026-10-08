@@ -40,8 +40,9 @@ export async function createFilmScene(host,{station='',onError=()=>{},onLoading=
  const size={w:0,h:0},measure=()=>{size.w=wrap.clientWidth;size.h=wrap.clientHeight};
  const resize=new ResizeObserver(([e])=>{size.w=e.contentRect.width;size.h=e.contentRect.height;render()});resize.observe(wrap);v.addEventListener('seeked',()=>render());
  // Lecture refusée (iPhone en économie d'énergie, lecture automatique bloquée) : image fixe de fin,
- // montant affiché en entier, sans message d'erreur. Les autres échecs restent signalés.
- function refused(e,end){const wasJourney=journey;journey=false;stopFrames();if(e&&e.name==='NotAllowedError'){limit=end;if(!sameFrame(v.currentTime,end))v.currentTime=end;render(end);if(wasJourney)onJourneyProgress(1);}else onError('Lecture du film interrompue.');}
+ // montant affiché en entier, sans message d'erreur. Lecture coupée par une mise en pause (téléphone verrouillé juste
+ // après « Calculer ») : rien à signaler, elle reprend au retour. Les autres échecs restent signalés.
+ function refused(e,end){if(e&&e.name==='AbortError')return;const wasJourney=journey;journey=false;stopFrames();if(e&&e.name==='NotAllowedError'){limit=end;if(!sameFrame(v.currentTime,end))v.currentTime=end;render(end);if(wasJourney)onJourneyProgress(1);}else onError('Lecture du film interrompue.');}
  function visibility(){if(document.hidden){resume=!v.paused;v.pause();stopFrames()}else if(resume){resume=false;const ticket=op;v.play().then(()=>{queueFrame();if(journey&&!smooth)smooth=requestAnimationFrame(follow)}).catch(e=>{if(ticket===op)refused(e,limit)})}}
  document.addEventListener('visibilitychange',visibility);
  let blobUrl,blob;

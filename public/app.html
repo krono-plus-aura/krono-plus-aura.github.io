@@ -379,6 +379,8 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
 .splash-progress{position:absolute;left:50%;bottom:calc(var(--sab) + 18%);width:96px;height:2px;margin-left:-48px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;transition:opacity .4s var(--ease)}
 .splash.waiting .splash-progress{opacity:1}
 .splash-progress span{display:block;height:100%;width:100%;background:#fff;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s linear}
+.splash.echec,.splash.echec.out{opacity:1;transform:none;pointer-events:auto}
+.splash-error{position:absolute;left:24px;right:24px;bottom:calc(var(--sab) + 14%);margin:0;text-align:center;color:rgba(255,255,255,.92);font:500 15px/1.45 Geist,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.12s!important}}
 </style>
 </head>
@@ -471,11 +473,13 @@ const newTraveler=(type="adult",profileId=types[type][0].id)=>({id:nextId++,type
 const state={from:DATA.stations[0].id,to:DATA.stations.at(-1).id,travelers:[newTraveler()]};
 // Si le téléphone ferme l'appli en arrière-plan, les choix des 30 dernières minutes sont retrouvés. « Nouveau calcul » remet à zéro.
 const SAVE_KEY="krono-choix",SAVE_MS=30*60*1000;
-function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({t:Date.now(),from:state.from,to:state.to,travelers:state.travelers.map(({type,profileId})=>({type,profileId}))}))}catch(_){}}
+// Les 30 minutes comptent depuis la dernière modification faite par l'agent : rouvrir l'appli ne les prolonge pas.
+const choiceOf=()=>JSON.stringify({from:state.from,to:state.to,travelers:state.travelers.map(({type,profileId})=>({type,profileId}))});let savedChoice="";
+function saveState(){const choice=choiceOf();if(choice===savedChoice)return;savedChoice=choice;try{localStorage.setItem(SAVE_KEY,JSON.stringify({t:Date.now(),...JSON.parse(choice)}))}catch(_){}}
 (function restoreState(){if(new URLSearchParams(location.search).has("screen"))return;try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-  if(!v||Date.now()-v.t>SAVE_MS||!byId.has(v.from)||!byId.has(v.to)||v.from===v.to||!Array.isArray(v.travelers)||!v.travelers.length||v.travelers.length>9)return;
+  if(!v||!(Date.now()-v.t<=SAVE_MS)||!byId.has(v.from)||!byId.has(v.to)||v.from===v.to||!Array.isArray(v.travelers)||!v.travelers.length||v.travelers.length>9)return;
   if(!v.travelers.every(t=>prof.get(t.profileId)?.travelerType===t.type))return;
-  state.from=v.from;state.to=v.to;state.travelers=v.travelers.map(t=>newTraveler(t.type,t.profileId));}catch(_){}})();
+  state.from=v.from;state.to=v.to;state.travelers=v.travelers.map(t=>newTraveler(t.type,t.profileId));savedChoice=choiceOf();}catch(_){}})();
 
 /* ---------- Film : seul rendu du parcours ---------- */
 const sceneEl=$("scene");let g3=null,arrived3d=false,filmLoading=false,g3ready=null,waitingForFilm=false,journeyProgress=0;
@@ -495,7 +499,7 @@ function loadFilm(retry=false){
  g3ready=import("./assets/film-scene17.js").then(m=>m.createFilmScene(sceneEl,{station:nameOf(state.from),onLoading(message){const p=/(\d+) %/.exec(message);if(p)$('splash-bar').style.setProperty('--p',p[1]/100);if(retry)$('scene-state').textContent=message;},onJourneyProgress:followFilm,onError(){filmError('La lecture du film a été interrompue. Le calcul reste disponible.');}})).then(g=>{g3=g;$('scene-feedback').hidden=true;window.kronoPreview={scene:g,state,quote};keepFilmOffline(g);if(!$('splash').classList.contains('out')&&!shot)return g;if(waitingForFilm&&screen.classList.contains('is-result')){waitingForFilm=false;sceneEl.classList.add('is3d');journeyProgress=0;setAmount(quote().total,!still);travelOn();}else sync3d();return g;}).catch(e=>{filmError('Le film n’a pas pu être chargé. Le calcul reste disponible.');console.warn('Film indisponible',e);return null;}).finally(()=>{filmLoading=false;});
  return g3ready;
 }
-$('film-retry').addEventListener('click',()=>{const res=screen.classList.contains('is-result');if(g3){$('scene-feedback').hidden=true;if(res){journeyProgress=0;setAmount(quote().total,!still);travelOn();}else g3.arrive({still});}else{waitingForFilm=res;loadFilm(true);}});
+$('film-retry').addEventListener('click',()=>{const res=screen.classList.contains('is-result');if(g3){$('scene-feedback').hidden=true;if(res){journeyProgress=0;setAmount(quote().total,!still);travelOn();guardRoll();}else g3.arrive({still});}else{waitingForFilm=res;loadFilm(true);}});
 loadFilm();new ResizeObserver(()=>g3?.resize()).observe(sceneEl);
 
 /* ---------- Trajet ---------- */
@@ -556,14 +560,17 @@ $("travelers").addEventListener("click",e=>{const row=e.target.closest(".trow");
 let openSheet=null,returnFocus=null;
 // Bouton Retour d'Android et geste retour : ferme d'abord le panneau ouvert, puis revient au formulaire.
 let skipPop=false;
-const navPush=k=>{try{history.pushState({krono:k},"")}catch(_){}};
+const navPush=k=>{try{history.pushState({krono:k,d:(history.state?.d||0)+1},"")}catch(_){}};
 const navPop=k=>{if(history.state&&history.state.krono===k){skipPop=true;history.back()}};
 addEventListener("popstate",()=>{if(skipPop){skipPop=false;return}if(openSheet){closeSheet(true);return}if(screen.classList.contains("is-result")||busy)showForm(false,true)});
-function sheet(el,focus){if(!openSheet)navPush("sheet");openSheet=el;returnFocus=document.activeElement;el.setAttribute("aria-hidden","false");el.style.visibility="visible";
+let sheetSeq=0;
+// Fermeture automatique après un choix : annulée si une autre fenêtre s'est ouverte entre-temps (double appui rapide).
+const closeSoon=()=>{const n=sheetSeq;setTimeout(()=>{if(sheetSeq===n)closeSheet()},200)};
+function sheet(el,focus){if(!openSheet)navPush("sheet");openSheet=el;sheetSeq++;returnFocus=document.activeElement;el.setAttribute("aria-hidden","false");el.style.visibility="visible";
   el.inert=false;
   // Positionnement et blocage du fond faits après la mise en page normale : la fenêtre commence à glisser sans attendre.
   const sc=el.querySelector(".sheet-scroll");
-  const done=()=>{if(sc&&focus)sc.scrollTop=Math.max(0,focus.offsetTop-sc.clientHeight/2);el.style.visibility="";el.classList.add("open");(focus||el.querySelector(".close")).focus({preventScroll:true});
+  const done=()=>{if(openSheet!==el){el.style.visibility="";return}if(sc&&focus)sc.scrollTop=Math.max(0,focus.offsetTop-sc.clientHeight/2);el.style.visibility="";el.classList.add("open");(focus||el.querySelector(".close")).focus({preventScroll:true});
     setTimeout(()=>{if(openSheet===el)app.inert=true},still?0:340)};
   if(still)done();else requestAnimationFrame(()=>requestAnimationFrame(done))}
 function closeSheet(fromPop){if(!openSheet)return;if(!fromPop)navPop("sheet");const el=openSheet;el.classList.remove("open");el.setAttribute("aria-hidden","true");openSheet=null;
@@ -600,7 +607,7 @@ function openStations(which){end=which;const other=which==="from"?state.to:state
   $("dir").innerHTML=`<svg class="i"><use href="assets/icons.svg#train-regional"/></svg>Sens ${esc(forward?lineEnds.join(" → "):[...lineEnds].reverse().join(" → "))}`;
   $("stops").innerHTML=list.map(s=>{const sel=s.id===state[which],blk=s.id===other;return `<li data-s="${s.id}"><button class="stop${sel?" sel":""}" data-s="${s.id}" type="button" aria-pressed="${sel}"${blk?" disabled":""}><span class="ring"></span><span class="nm">${esc(s.name)}</span>${blk?`<span class="tag">${which==="from"?"Arrivée":"Départ"}</span>`:""}<svg class="i"><use href="assets/icons.svg#check"/></svg></button></li>`}).join("");
   paintSegment();sheet($("sheet-station"),$("stops").querySelector(".sel"))}
-$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b||b.disabled)return;state[end]=b.dataset.s;$("stops").querySelectorAll(".stop").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)});paintSegment();renderRoute();setTimeout(closeSheet,200)});
+$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b||b.disabled)return;state[end]=b.dataset.s;$("stops").querySelectorAll(".stop").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)});paintSegment();renderRoute();closeSoon()});
 $("from").addEventListener("click",()=>openStations("from"));$("to").addEventListener("click",()=>openStations("to"));
 
 let editing=null,tab="adult";
@@ -612,12 +619,15 @@ $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)re
   // Mise à jour ciblée : seule la carte choisie et la ligne du voyageur changent.
   $("opts").querySelectorAll(".opt").forEach(o=>{const on=o===b;o.classList.toggle("sel",on);o.setAttribute("aria-pressed",on)});
   const row=$("travelers").querySelector(`[data-id="${t.id}"] .t-profile`);if(row)row.textContent=describe(t);else renderTravelers();saveState();resetGo();
-  play($("travelers").querySelector(`[data-id="${t.id}"] .t-profile`),[{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:E.out,fill:"none"});setTimeout(closeSheet,200)});
+  play($("travelers").querySelector(`[data-id="${t.id}"] .t-profile`),[{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:E.out,fill:"none"});closeSoon()});
 // Depuis la fiche : la fenêtre se ferme d'abord, puis la liste se réorganise (deux animations simultanées saccadent).
 $("remove").addEventListener("click",()=>{const id=editing;closeSheet();setTimeout(()=>removeTraveler(id),still?0:300)});
 
 /* ---------- Montant : compteur à rouleaux, relief, reflet ---------- */
-let rollSync=null;
+let rollSync=null,rollTimer=0;
+// Filet de sécurité : si le film se fige pendant le trajet sans erreur signalée, le montant finit quand même
+// de s'afficher en entier (le trajet dure moins de 5 s). Il ne bouge plus ensuite.
+function guardRoll(){clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(!rollSync||!screen.classList.contains('is-result'))return;rollSync(1);rollSync=null},8000)}
 function setAmount(cents,animate){
   rollSync=null;const el=$("amount"),text=money(cents),chars=[...text];el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.setAttribute("aria-label",text);el.innerHTML="";el.classList.remove("rolling");el.dataset.progress='1';
   const reels=[];
@@ -656,14 +666,18 @@ function fillResult(q){const group=state.travelers.length>1;screen.classList.tog
 function travelOn(){journeyProgress=0;waitingForFilm=false;g3?.depart({from:nameOf(state.from),to:nameOf(state.to),still})}
 function travelOff(){waitingForFilm=false;if(g3){g3.setNames(nameOf(state.from),nameOf(state.to));g3.settle()}}
 let busy=false,transition=0,transitionTimer=0;
-function cancelTransition(){++transition;clearTimeout(transitionTimer);rollSync=null;waitingForFilm=false;busy=false;$("form").inert=false;$("form").style.opacity="";[$("form"),$("result")].forEach(el=>el.getAnimations({subtree:true}).forEach(a=>a.cancel()));}
+function cancelTransition(){++transition;clearTimeout(transitionTimer);clearTimeout(rollTimer);rollSync=null;waitingForFilm=false;busy=false;$("form").inert=false;$("form").style.opacity="";[$("form"),$("result")].forEach(el=>el.getAnimations({subtree:true}).forEach(a=>a.cancel()));}
 function showResult(){if(busy||screen.classList.contains('is-result'))return;let q;
   try{q=quote()}catch(e){$("go").querySelector('.label').textContent=e.message;return}
+  resetGo();const id=++transition,F=$("form"),R=$("result"),withFilm=!!g3;
+  // Erreur imprévue pendant la préparation : retour au formulaire, bouton de nouveau utilisable.
+  try{
   // Entrée d'historique créée dès l'appui : un Retour pendant la transition revient au formulaire au lieu de fermer l'appli.
-  busy=true;navPush('result');const id=++transition,F=$("form"),R=$("result"),withFilm=!!g3;F.inert=true;fillResult(q);travelOn();
+  busy=true;navPush('result');F.inert=true;fillResult(q);travelOn();
   // Résultat mis en place, mesuré et compteur préparé dès l'appui, avant le fondu (rien n'est affiché entre-temps) :
   // à l'apparition il ne reste qu'à l'afficher, sans calcul de mise en page qui ferait saccader l'animation.
   const top=app.scrollTop;screen.classList.add('is-result');fitResult();setAmount(q.total,!still&&withFilm);screen.classList.remove('is-result');if(top)app.scrollTop=top;
+  }catch(e){console.error(e);screen.classList.remove('is-result');cancelTransition();navPop('result');$("go").querySelector('.label').textContent='Erreur, réessayez';return}
   // iPhone : l'écran est d'abord remis en haut, formulaire déjà invisible, et cette image est affichée seule ; le résultat
   // apparaît à l'image suivante. Fait en même temps que l'apparition, Safari gardait l'ancien défilement du formulaire
   // (résultat décalé vers le haut, vide en dessous) jusqu'à la fin de l'animation.
@@ -672,7 +686,7 @@ function showResult(){if(busy||screen.classList.contains('is-result'))return;let
   const show=()=>{if(id!==transition)return;F.style.opacity="";screen.classList.add('is-result');fitResult();app.scrollTop=0;F.inert=false;
     // Film arrivé pendant la transition : image d'arrivée, montant affiché d'emblée (le compteur n'attend pas un trajet non lancé).
     if(!withFilm&&g3)sync3d();
-    followFilm(withFilm?journeyProgress:1);play(R,[{transform:'translateY(36px)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:E.out,fill:'none'});
+    followFilm(withFilm?journeyProgress:1);guardRoll();play(R,[{transform:'translateY(36px)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:E.out,fill:'none'});
     requestAnimationFrame(()=>{if(id!==transition)return;try{navigator.vibrate?.(12)}catch(_){}busy=false;$("calculation-status").textContent='Surclassement : '+money(q.total);
     // Mise au point après l'apparition du résultat : elle n'interrompt plus l'animation.
     setTimeout(()=>{if(id===transition&&screen.classList.contains('is-result')&&!openSheet)$("amount-title").focus({preventScroll:true})},still?0:560);});
@@ -692,7 +706,7 @@ motionPref.addEventListener('change',()=>{reduced=motionPref.matches;still=shot|
 // Pendant le K+, l'appli ne réagit pas (ni doigt ni clavier) ; un trajet déjà lancé n'est jamais interrompu.
 let updatePending=false;
 // Une mise à jour en cours d'installation garde le K+ jusqu'à 3 s de plus, pour recharger avant l'utilisation.
-const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.controller)?navigator.serviceWorker.getRegistration().then(r=>r&&(r.installing||r.waiting)?new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,3000)}):null).catch(()=>null):Promise.resolve();
+const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.controller)?navigator.serviceWorker.getRegistration().then(r=>r&&(r.installing||r.waiting)?new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='redundant')res()});setTimeout(res,3000)}):null).catch(()=>null):Promise.resolve();
 function launch(){const s=$("splash");s.classList.remove("out");if(still){s.classList.add("out");if(!g3)sceneEl.classList.add("attente");sync3d();return}app.inert=true;
  s.querySelectorAll("path").forEach(t=>{t.style.animation="none";t.getBoundingClientRect();t.style.animation=""});
  // Le K+ reste affiché jusqu'au film prêt (20 s au plus : au-delà, le calcul s'ouvre et le film arrive ensuite).
@@ -739,7 +753,7 @@ function fitResult(){if(!screen.classList.contains("is-result"))return;
 function fitScreen(){fitCache.clear();
   const wasRes=screen.classList.contains("is-result"),wasSingle=screen.classList.contains("single"),wasHidden=$("details").hidden,top=app.scrollTop;
   // Mesure sur un vrai résultat : un écran vide (trajet, nombre de voyageurs) paraît plus court qu'il ne l'est.
-  if(!$("v2").textContent){const save=state.travelers;state.travelers=[newTraveler(),newTraveler()];fillResult(quote());state.travelers=save;}
+  if(!$("v2").textContent){const save=state.travelers;state.travelers=[newTraveler(),newTraveler()];try{fillResult(quote())}finally{state.travelers=save}}
   // Mesure toujours depuis le haut de l'écran, et avec le profil au nom le plus long (2 lignes sous le montant).
   app.scrollTop=0;screen.style.setProperty("--r","0px");const meta=$("meta"),metaText=meta.textContent;
   const longest=DATA.profiles.map(p=>describe({type:p.travelerType,profileId:p.id})).reduce((a,b)=>b.length>a.length?b:a,"");
@@ -770,13 +784,19 @@ if(shot&&sp==="group")setTimeout(()=>{app.scrollTop=$("details").offsetTop-140},
 if('serviceWorker' in navigator){
  // Contrôle suivi en continu : la toute première prise en main (installation) ne recharge pas ; les suivantes, si.
  const sw=navigator.serviceWorker;let controlled=!!sw.controller,reloading=false;
- const reloadNow=()=>{if(reloading)return;reloading=true;location.reload()};
+ const reload=()=>location.reload();
+ // Le résultat ou une fenêtre étaient ouverts : on revient d'abord au début de l'historique, sinon le premier
+ // appui sur Retour d'Android ne ferait rien après la mise à jour.
+ const reloadNow=()=>{if(reloading)return;reloading=true;const d=history.state?.d||0;if(!d){reload();return}
+  skipPop=true;addEventListener('popstate',reload,{once:true});setTimeout(reload,600);history.go(-d)};
  sw.addEventListener('controllerchange',()=>{const was=controlled;controlled=true;if(!was)return;if(!$('splash').classList.contains('out')||document.hidden)reloadNow();else updatePending=true});
  // Retour au premier plan (appli restée ouverte en arrière-plan) : vérification immédiate. Si une nouvelle
  // version arrive et qu'aucun calcul n'est en cours, le K+ s'affiche et l'appli se met à jour avant utilisation.
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(updatePending)reloadNow();return}
   sw.getRegistration().then(r=>{if(!r)return;const found=()=>{if(screen.classList.contains('is-result')||openSheet||busy){updatePending=true;return}
-    const s=$('splash');s.classList.remove('out');app.inert=true;setTimeout(()=>{if(!reloading){s.classList.add('out');app.inert=false}},8000)};
+    const s=$('splash'),hide=()=>{if(!reloading){s.classList.add('out');app.inert=false}};s.classList.remove('out');app.inert=true;setTimeout(hide,8000);
+    // Mise à jour incomplète (réseau coupé) : abandonnée, l'appli reste utilisable tout de suite.
+    const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='redundant')hide()})};
    r.addEventListener('updatefound',found,{once:true});setTimeout(()=>r.removeEventListener('updatefound',found),6000);return r.update()}).catch(()=>{})});
  sw.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(e=>console.warn('Hors ligne indisponible',e.message));
  // Nouvelle version bien ouverte : le service hors ligne peut effacer le cache de l'ancienne appli.
@@ -784,7 +804,10 @@ if('serviceWorker' in navigator){
  // Stockage protégé : le téléphone ne vide pas le film et la page gardés quand la mémoire se remplit.
  try{navigator.storage?.persist?.().catch(()=>{})}catch(_){}
 }
-})();
+})().catch(e=>{console.error(e);const s=document.getElementById("splash");if(!s)return;
+ // Erreur imprévue au démarrage : le K+ reste affiché avec une consigne, au lieu de rester muet.
+ const p=document.createElement("p");p.className="splash-error";p.setAttribute("role","alert");p.textContent="KRONO+ n’a pas pu démarrer. Fermez l’application puis rouvrez-la.";
+ s.classList.remove("waiting");s.classList.add("echec");s.removeAttribute("aria-hidden");s.append(p)});
 </script>
 </body>
 </html>
