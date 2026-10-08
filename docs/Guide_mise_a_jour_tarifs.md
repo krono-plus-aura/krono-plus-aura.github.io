@@ -1,8 +1,7 @@
 # Mettre à jour les tarifs - guide pas à pas
 
-> Un feuillet de deux pages reprend la feuille **Résumé** du classeur, le
-> changement d'année tarifaire et les messages de blocage :
-> `docs/Complement_guide_mise_a_jour_KRONO_plus.pdf`.
+> Le guide illustré se trouve dans ce dossier :
+> `Guide_mise_a_jour_tarifs_KRONO_plus.pdf`.
 
 Cette procédure se fait sur **ordinateur**. Vous modifiez un seul fichier Excel,
 puis GitHub contrôle et publie automatiquement.
@@ -149,11 +148,7 @@ et la révision réellement publiées.
 
 ## Après le voyant vert
 
-1. Ouvrez <https://krono-plus-aura.github.io/> avec Internet.
-2. Vérifiez au moins le trajet et le profil réellement modifiés.
-3. Sur chaque téléphone, attendez quelques secondes, fermez complètement
-   l'application puis relancez-la.
-4. Coupez le réseau et vérifiez que l'application s'ouvre et calcule toujours.
-
-Le PDF illustré complet est disponible dans ce même dossier :
-`Guide_simple_mise_a_jour_tarifs_KRONO_plus.pdf`.
+1. Ouvrez KRONO+ avec Internet : les nouveaux prix s'affichent tout de suite.
+2. Faites le calcul d'au moins un trajet modifié.
+3. Les téléphones des agents reçoivent les nouveaux prix à leur prochaine
+   ouverture avec Internet.

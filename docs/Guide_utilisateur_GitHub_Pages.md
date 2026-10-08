@@ -1,80 +1,56 @@
-# Surclassement KRONO + - guide utilisateur
+# KRONO+ - guide de l'agent
 
-## Accès direct
+Adresse : <https://krono-plus-aura.github.io/>
 
-Adresse officielle : <https://krono-plus-aura.github.io/>
+![QR code de KRONO+](images/qr-krono-plus.png)
 
-![QR code de l'application](images/qr-application-github-pages.png)
+Le guide illustré se trouve dans ce dossier, en deux formats :
+`Guide_agents_KRONO_plus_telephone.pdf` (à lire sur le téléphone) et
+`Guide_agents_KRONO_plus_A4.pdf` (à imprimer).
 
-L'application fonctionne sur iPhone, iPad, Android, Crosscall et ordinateur.
+## 1. Installer l'appli
 
-## Calculer un surclassement
+**Sur iPhone, avec Safari**
 
-![Écran principal de Surclassement KRONO +](images/application-publiee.jpg)
+1. Ouvrez le lien de KRONO+ dans Safari.
+2. Touchez **Partager** (dans le menu **···** si besoin), puis
+   **Sur l'écran d'accueil**.
+3. Laissez l'option **app web** activée, puis touchez **Ajouter**.
 
-1. Sélectionnez la gare de départ et la gare d'arrivée.
-2. Choisissez **Adulte** ou **Enfant**, puis la carte du voyageur.
-3. Touchez **Ajouter un voyageur** si vous calculez pour un groupe.
-4. Touchez **Valider et calculer**.
-5. Lisez le total du groupe et le détail par voyageur.
+**Sur Crosscall, avec Chrome**
 
-Sur ordinateur, ouvrez simplement le lien dans votre navigateur. L'installation
-n'est pas obligatoire.
+1. Ouvrez le lien de KRONO+ dans Chrome.
+2. Touchez **⋮** en haut à droite, puis **Ajouter à l'écran d'accueil** ou
+   **Installer l'application**.
+3. Touchez **Installer**.
 
-## Ajouter sur l'écran d'accueil - iPhone ou iPad
+Si Chrome propose lui-même d'installer KRONO+, touchez simplement
+**Installer**. Ensuite, ouvrez toujours KRONO+ depuis son icône sur l'écran
+d'accueil.
 
-Utilisez **Safari**.
+## 2. Faire un calcul
 
-1. Ouvrez l'adresse de l'application dans Safari.
-2. Touchez le bouton **Partager** : carré avec une flèche vers le haut.
-3. Touchez **Sur l'écran d'accueil**.
-4. Activez **Ouvrir comme app web** si l'option apparaît.
-5. Touchez **Ajouter**.
+1. Touchez **Départ** ou **Arrivée** pour choisir la gare. Les flèches
+   inversent le trajet.
+2. Touchez le voyageur pour choisir **Adulte** ou **Enfant** et sa carte.
+3. **Ajouter un voyageur** pour un groupe, jusqu'à 9.
+4. Touchez **Calculer**.
 
-![Installation sur iPhone ou iPad](images/installation-iphone.svg)
+Le résultat affiche le montant du surclassement pour tout le groupe, les prix
+en 2de et en 1re, et le **Détail par voyageur**. **Modifier** garde la saisie,
+**Nouveau calcul** repart de zéro.
 
-## Ajouter sur l'écran d'accueil - Android ou Crosscall
+## 3. Sans réseau
 
-Utilisez **Google Chrome**.
+KRONO+ marche sans réseau, même en mode avion, dès qu'il a été ouvert une fois
+avec Internet. Les nouveaux tarifs arrivent tout seuls à la prochaine ouverture
+avec Internet.
 
-1. Ouvrez l'adresse de l'application dans Chrome.
-2. Touchez les **trois points** en haut à droite.
-3. Touchez **Installer l'application**. Selon le téléphone, le choix peut
-   s'appeler **Installer** ou **Ajouter à l'écran d'accueil**.
-4. Confirmez avec **Installer**.
+## 4. En cas de souci
 
-![Installation sur Android ou Crosscall](images/installation-android.svg)
+Fermez complètement l'appli, puis rouvrez-la.
 
-## Préparer le mode hors connexion
-
-Cette préparation se fait une première fois avec Internet :
-
-1. Ouvrez l'application et attendez son affichage complet.
-2. Fermez-la complètement.
-3. Rouvrez-la.
-4. Coupez le Wi-Fi et les données mobiles pour vérifier qu'elle s'ouvre encore.
-
-Avant une prise de service, ouvrez l'application une fois avec Internet afin de
-recevoir une éventuelle mise à jour tarifaire.
-
-**Sur iPhone et iPad**, le système efface les données mises de côté par une
-application web restée inutilisée pendant environ une semaine. Si vous comptez
-sur le mode hors connexion en zone sans réseau, ouvrez l'application avec
-Internet au moins une fois par semaine : quelques secondes suffisent. Sur
-Android et Crosscall, cet effacement automatique n'existe pas.
-
-## Dépannage rapide
-
-- **Ancienne version affichée** : ouvrez l'application avec Internet, attendez
-  quelques secondes, fermez-la complètement puis relancez-la.
-- **Installation absente sur iPhone** : recommencez avec Safari, sans navigation
-  privée.
-- **Installation absente sur Android ou Crosscall** : recommencez avec Chrome,
-  sans mode Incognito.
-- **Plus d'accès hors connexion** : reconnectez le téléphone, ouvrez
-  l'application jusqu'à l'affichage complet, fermez-la puis relancez-la.
-- **Résultat inhabituel** : notez le trajet, le profil, la carte et les montants,
-  puis transmettez ces informations à Hamza.
-
-Le PDF illustré complet est disponible dans ce même dossier :
-`Guide_utilisateur_Surclassement_KRONO_plus_GitHub_Pages.pdf`.
+- **iPhone** : balayez vers le haut depuis le bas de l'écran, puis faites
+  glisser KRONO+ vers le haut.
+- **Crosscall** : ouvrez les applis récentes, puis faites glisser KRONO+ vers
+  le haut.

@@ -63,11 +63,11 @@ d'un profil demande en revanche une intervention technique.
 | `.github/workflows/mise-a-jour-tarifs.yml` | Contrôle l'Excel, génère la base et publie les tarifs automatiquement. |
 | `gestion-tarifs/Base_tarifaire_KRONO_plus.xlsx` | Seul fichier à remplacer lors d'une mise à jour tarifaire courante. |
 | `gestion-tarifs/RELEVE_SNCF_CONNECT_ET_TER_AURA_2026-09-02.csv` | Relevé direct consolidé des 684 lignes, conservé pour traçabilité. |
-| `docs/Guide_utilisateur_GitHub_Pages.md` | Guide simple d'accès, d'installation et de dépannage pour les contrôleurs. |
+| `docs/Guide_utilisateur_GitHub_Pages.md` | Guide de l'agent en texte : installer, calculer, sans réseau, en cas de souci. |
 | `docs/Guide_mise_a_jour_tarifs.md` | Procédure illustrée, pas à pas, pour modifier l'Excel et le déposer sur GitHub. |
-| `docs/Guide_utilisateur_Surclassement_KRONO_plus_GitHub_Pages.pdf` | Guide illustré à diffuser aux agents : accès, installation et mode hors connexion. |
-| `docs/Guide_simple_mise_a_jour_tarifs_KRONO_plus.pdf` | Guide illustré de maintenance : Excel, dépôt GitHub, voyant vert et contrôle final. |
-| `docs/Complement_guide_mise_a_jour_KRONO_plus.pdf` | Feuillet de 2 pages à joindre au guide de maintenance : feuille Résumé, changement d'année tarifaire, messages de blocage. |
+| `docs/Guide_agents_KRONO_plus_telephone.pdf` | Guide illustré à envoyer aux agents, à lire sur le téléphone. |
+| `docs/Guide_agents_KRONO_plus_A4.pdf` | Le même guide en A4, à imprimer, avec le QR code de l'appli. |
+| `docs/Guide_mise_a_jour_tarifs_KRONO_plus.pdf` | Guide illustré de mise à jour des tarifs : Excel, dépôt GitHub, voyant, messages de blocage et vérification. |
 
 ## Version film (octobre 2026)
 
@@ -128,7 +128,7 @@ tarifaire** de la feuille **Résumé** du classeur. La cellule **Version des
 données** doit rester saisie en texte, au format `AAAA-MM-JJ`.
 
 Le guide détaillé `docs/Guide_mise_a_jour_tarifs.md`, également fourni en PDF
-dans le pack de sauvegarde, illustre cette procédure.
+illustré (`docs/Guide_mise_a_jour_tarifs_KRONO_plus.pdf`), décrit cette procédure.
 
 ## Contrôles locaux facultatifs
 
