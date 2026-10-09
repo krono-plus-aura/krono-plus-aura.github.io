@@ -536,7 +536,10 @@ $("add").addEventListener("click",()=>{if(state.travelers.length>=9)return;const
 // Uniquement des déplacements et de l'opacité : aucun recalcul de page à chaque image.
 function renumber(skip){const rows=[...$("travelers").children].filter(r=>r!==skip&&!r.classList.contains("leaving"));rows.forEach((r,i)=>{r.querySelector(".badge").textContent=i+1;r.querySelector(".t-name").textContent="Voyageur "+(i+1)});
   const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
-function removeTraveler(id){if(state.travelers.length<2)return;const list=$("travelers"),li=list.querySelector(`[data-id="${id}"]`);state.travelers=state.travelers.filter(x=>x.id!==id);saveState();
+function removeTraveler(id){if(dropTraveler(id))removeRow(id)}
+// Le voyageur sort de la saisie, donc du calcul. Faux s'il ne peut pas être retiré (dernier voyageur).
+function dropTraveler(id){if(state.travelers.length<2||!state.travelers.some(x=>x.id===id))return false;state.travelers=state.travelers.filter(x=>x.id!==id);saveState();return true}
+function removeRow(id){const list=$("travelers"),li=list.querySelector(`[data-id="${id}"]`);
   if(!li||still){renderTravelers();return}
   const movers=[document.querySelector(".hero"),...[...$("form").children].filter(el=>el!==list&&el.id!=="form-bar"),...[...list.children].filter(r=>r!==li&&!r.classList.contains("leaving"))];
   const before=new Map(movers.map(el=>[el,el.getBoundingClientRect().top]));
@@ -634,13 +637,16 @@ $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)re
   const row=$("travelers").querySelector(`[data-id="${t.id}"] .t-profile`);if(row)row.textContent=describe(t);else renderTravelers();saveState();resetGo();
   play($("travelers").querySelector(`[data-id="${t.id}"] .t-profile`),[{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:E.out,fill:"none"});closeSoon()});
 // Depuis la fiche : la fenêtre se ferme d'abord, puis la liste se réorganise (deux animations simultanées saccadent).
-$("remove").addEventListener("click",()=>{const id=editing;closeSheet();setTimeout(()=>removeTraveler(id),still?0:300)});
+// Le voyageur est retiré du calcul dès l'appui : un « Calculer » touché pendant la fermeture compte juste.
+$("remove").addEventListener("click",()=>{const id=editing,ok=dropTraveler(id);closeSheet();if(ok)setTimeout(()=>removeRow(id),still?0:300)});
 
 /* ---------- Montant : compteur à rouleaux, relief, reflet ---------- */
-let rollSync=null,rollTimer=0;
+let rollSync=null,rollTimer=0,rollPending=false;
 // Filet de sécurité : si le film se fige pendant le trajet sans erreur signalée, le montant finit quand même
 // de s'afficher en entier (le trajet dure moins de 5 s). Il ne bouge plus ensuite.
-function guardRoll(){clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(!rollSync||!screen.classList.contains('is-result'))return;rollSync(1);rollSync=null},8000)}
+function guardRoll(){clearTimeout(rollTimer);rollPending=true;rollTimer=setTimeout(()=>{rollPending=false;if(!rollSync||!screen.classList.contains('is-result'))return;rollSync(1);rollSync=null},8000)}
+// Appli en arrière-plan : le filet s'arrête. Au retour, il repart pour 8 s avec le train, qui reprend son trajet.
+document.addEventListener("visibilitychange",()=>{if(!rollPending)return;if(document.hidden)clearTimeout(rollTimer);else guardRoll()});
 function setAmount(cents,animate){
   rollSync=null;const el=$("amount"),text=money(cents),chars=[...text];el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.setAttribute("aria-label",text);el.innerHTML="";el.classList.remove("rolling");el.dataset.progress='1';
   const reels=[];
@@ -679,7 +685,7 @@ function fillResult(q){const group=state.travelers.length>1;screen.classList.tog
 function travelOn(){journeyProgress=0;waitingForFilm=false;g3?.depart({from:nameOf(state.from),to:nameOf(state.to),still})}
 function travelOff(){waitingForFilm=false;if(g3){g3.setNames(nameOf(state.from),nameOf(state.to));g3.settle()}}
 let busy=false,transition=0,transitionTimer=0;
-function cancelTransition(){++transition;clearTimeout(transitionTimer);clearTimeout(rollTimer);rollSync=null;waitingForFilm=false;busy=false;$("form").inert=false;$("form").style.opacity="";[$("form"),$("result")].forEach(el=>el.getAnimations({subtree:true}).forEach(a=>a.cancel()));}
+function cancelTransition(){++transition;clearTimeout(transitionTimer);clearTimeout(rollTimer);rollPending=false;rollSync=null;waitingForFilm=false;busy=false;$("form").inert=false;$("form").style.opacity="";[$("form"),$("result")].forEach(el=>el.getAnimations({subtree:true}).forEach(a=>a.cancel()));}
 function showResult(){if(busy||screen.classList.contains('is-result'))return;let q;
   try{q=quote()}catch(e){$("go").querySelector('.label').textContent=e.message;return}
   resetGo();const id=++transition,F=$("form"),R=$("result"),withFilm=!!g3;

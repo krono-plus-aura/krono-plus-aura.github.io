@@ -400,6 +400,14 @@ def import_tariffs(excel_path: Path, base_path: Path) -> tuple[dict, list[dict],
             raise ImportErrorWithDetails(
                 f"Date inexistante dans la cellule « Version des données » : {excel_version}."
             ) from error
+        # Un ancien classeur déposé par erreur ne doit jamais republier des prix dépassés.
+        # Un retour en arrière voulu se fait en annulant la publication dans GitHub.
+        if excel_version < base["meta"]["version"]:
+            raise ImportErrorWithDetails(
+                f"Ce classeur est plus ancien que les tarifs en ligne : sa « Version des données » "
+                f"({excel_version}) est antérieure à celle publiée ({base['meta']['version']}). "
+                "Reprenez le classeur à jour sur GitHub."
+            )
         updated["meta"]["version"] = excel_version
 
     # --- Révision technique -------------------------------------------------
@@ -409,10 +417,9 @@ def import_tariffs(excel_path: Path, base_path: Path) -> tuple[dict, list[dict],
     if changes or year_changed or updated["meta"]["version"] != base["meta"]["version"]:
         updated["meta"]["revision"] = int(base["meta"].get("revision", 0)) + 1
 
-    # La date de vérification des sources suit la version : elle décrit le jour du
-    # relevé, elle ne doit jamais rester en arrière et laisser croire à une
-    # provenance plus ancienne qu'elle ne l'est.
-    if updated["meta"]["version"] != base["meta"]["version"]:
+    # La date de vérification des sources suit la version, mais seulement quand des
+    # prix ont réellement changé : changer la date seule ne prouve aucun nouveau relevé.
+    if changes and updated["meta"]["version"] != base["meta"]["version"]:
         for source in updated["meta"].get("sources", []):
             source["checkedAt"] = updated["meta"]["version"]
 

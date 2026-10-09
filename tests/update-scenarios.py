@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         'grosse hausse confirmée par oui': {'Tarifs': {'H5': 96}, 'Résumé': {'B13': 'oui'}},
         'OUI sans aucun changement de prix': {'Résumé': {'B13': 'OUI'}},
         'campagne suivante': {'Résumé': {'B5': baseline['meta']['year'] + 1, 'B6': '2027-01-15'}},
-        'date Excel numérique': {'Résumé': {'B6': 46265}},
+        'date Excel numérique': {'Résumé': {'B6': 46268}},
     }
     for name, cells in valid.items():
         base_path.write_text(json.dumps(baseline))
@@ -95,6 +95,8 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         'au-dessus du maximum, même avec OUI': ({'Tarifs': {'H5': 150.1}, 'Résumé': {'B13': 'OUI'}}, '150,00'),
         'OUI oublié depuis la mise à jour précédente': ({'Tarifs': {'G5': 9.7}, 'Résumé': {'B13': 'OUI'}}, 'contient encore OUI'),
         'confirmation illisible': ({'Résumé': {'B13': 'peut-être'}}, 'OUI ou rester vide'),
+        'ancien classeur (version plus ancienne)': ({'Tarifs': {'G5': 9.5}, 'Résumé': {'B6': '2026-08-15'}}, 'plus ancien que les tarifs en ligne'),
+        'ancien classeur (date au format Excel)': ({'Résumé': {'B6': 46265}}, 'plus ancien que les tarifs en ligne'),
     }
     for name, (cells, message) in invalid.items():
         base_path.write_text(json.dumps(baseline))
@@ -107,3 +109,15 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
             raise AssertionError(f'Saisie invalide acceptée : {name}')
         assert json.loads(base_path.read_text()) == baseline
         print('BLOQUÉ :', name)
+
+    # Changer seulement la date ne fait pas croire à un nouveau relevé des sources.
+    sources = lambda base: [source['checkedAt'] for source in base['meta']['sources']]
+    base_path.write_text(json.dumps(baseline))
+    change_cells(excel, {'Résumé': {'B6': '2027-01-15'}})
+    updated, _, _ = module['import_tariffs'](excel, base_path)
+    assert sources(updated) == sources(baseline), 'Dates de vérification réécrites sans nouveau prix'
+    # Avec des prix réellement relevés, elles suivent la nouvelle version.
+    change_cells(excel, {'Tarifs': {'G5': 9.7}, 'Résumé': {'B6': '2027-01-15'}})
+    updated, _, _ = module['import_tariffs'](excel, base_path)
+    assert set(sources(updated)) == {'2027-01-15'}
+    print('OK : dates de vérification des sources')

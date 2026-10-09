@@ -1,7 +1,7 @@
 // Service hors ligne de KRONO+.
 // FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.
 // Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
-const CACHE = "krono-v4-2026-09-02-r7-ff04f87f239e";
+const CACHE = "krono-v4-2026-09-02-r7-01d9a6ca61b7";
 const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.webp","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","tarifs-base-2026-09-02-r7.json"];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = ["assets/recalage16/film-valide.mp4","assets/recalage16/film-720.mp4"];
@@ -97,10 +97,12 @@ self.addEventListener('message', event => {
   if (data.type !== 'film' || !VIDEOS.includes(data.path) || !(data.blob instanceof Blob) || !data.blob.size) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Un seul film gardé : l'autre version libère sa place.
+    if (!(await cache.match(abs(data.path)))) {
+      await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size), [FILM_HEADER]: FILM_VERSIONS[data.path] || ''}}));
+    }
+    // Un seul film gardé : l'autre version libère sa place, seulement une fois ce film bien enregistré
+    // (téléphone plein : l'enregistrement échoue et l'ancien film reste disponible hors connexion).
     for (const other of VIDEOS) if (other !== data.path) await cache.delete(abs(other));
-    if (await cache.match(abs(data.path))) return;
-    await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size), [FILM_HEADER]: FILM_VERSIONS[data.path] || ''}}));
   })().catch(() => {}));
 });
 

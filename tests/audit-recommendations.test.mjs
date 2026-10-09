@@ -261,6 +261,14 @@ test("un seul film est gardé sur le téléphone", async () => {
   // Adresse inconnue : refusée.
   handlers.message(event({ data: { type: "film", path: "autre.mp4", blob: new Blob(["x"]) }, waitUntil(t) { task = t; } }));
   assert.equal(await buckets.get(cacheName).match("/autre.mp4"), undefined);
+  // Téléphone plein : le nouveau film ne peut pas être enregistré, l'ancien reste disponible hors connexion.
+  const full = workerBench();
+  const fullCache = await full.caches.open(cacheName);
+  await fullCache.put(`${full.origin}/${films[1]}`, new Response("film 720p gardé"));
+  fullCache.put = async () => { throw new DOMException("Plus de place", "QuotaExceededError"); };
+  full.handlers.message(full.event({ data: { type: "film", path: films[0], blob: new Blob(["film Full HD"]) }, waitUntil(t) { task = t; } }));
+  await task;
+  assert.equal(await (await fullCache.match(`/${films[1]}`)).text(), "film 720p gardé", "L'ancien film n'est jamais effacé avant que le nouveau soit enregistré");
 });
 
 test("une mise à jour coupée par le réseau laisse l'ancienne version en place", async () => {

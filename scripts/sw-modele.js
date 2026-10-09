@@ -98,10 +98,12 @@ self.addEventListener('message', event => {
   if (data.type !== 'film' || !VIDEOS.includes(data.path) || !(data.blob instanceof Blob) || !data.blob.size) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Un seul film gardé : l'autre version libère sa place.
+    if (!(await cache.match(abs(data.path)))) {
+      await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size), [FILM_HEADER]: FILM_VERSIONS[data.path] || ''}}));
+    }
+    // Un seul film gardé : l'autre version libère sa place, seulement une fois ce film bien enregistré
+    // (téléphone plein : l'enregistrement échoue et l'ancien film reste disponible hors connexion).
     for (const other of VIDEOS) if (other !== data.path) await cache.delete(abs(other));
-    if (await cache.match(abs(data.path))) return;
-    await cache.put(abs(data.path), new Response(data.blob, {headers: {'Content-Type': 'video/mp4', 'Content-Length': String(data.blob.size), [FILM_HEADER]: FILM_VERSIONS[data.path] || ''}}));
   })().catch(() => {}));
 });
 
