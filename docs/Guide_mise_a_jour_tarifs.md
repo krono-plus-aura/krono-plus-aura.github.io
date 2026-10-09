@@ -116,6 +116,7 @@ invité comme collaborateur. Ne partagez jamais un mot de passe.
 | Doublon ligne … | La même relation et le même profil apparaissent deux fois. |
 | Structure Excel non conforme | Une ligne a été ajoutée ou supprimée. Ne changez jamais le nombre de lignes ni les colonnes. |
 | La cellule « Version des données » doit contenir une date … | Voir l'encadré sur la feuille **Résumé** ci-dessous. |
+| Ce classeur est plus ancien que les tarifs en ligne | Un ancien fichier a été déposé. Reprenez le classeur à jour sur GitHub, puis refaites vos modifications. |
 
 
 GitHub contrôle toutes les lignes et tous les montants du classeur, les
