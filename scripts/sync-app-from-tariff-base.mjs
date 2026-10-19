@@ -26,7 +26,7 @@ const OFFLINE_FILES = [
   "apple-touch-icon.png",
   "assets/icons.svg",
   "assets/fonts/geist.woff2",
-  "assets/sncf-ter-aura.webp",
+  "assets/sncf-ter-aura.svg",
   "assets/film-scene17.js",
   "assets/recalage16/quai.webp",
   "assets/recalage16/suivi-film.json",

@@ -105,7 +105,7 @@ html:not(.clavier) :focus-visible{outline:none}
 .scene-feedback.has-error{background:rgba(8,17,47,.92);border-radius:16px;z-index:2}
 .hero-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,36,.8) 0%,rgba(6,12,36,.15) 32%,rgba(6,12,36,0) 60%,rgba(6,12,36,.35) 100%);pointer-events:none}
 .brand{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 18px) 20px 0}
-.logo{display:block;width:118px;height:40px;object-fit:cover;border-radius:12px;background:#fff;padding:2px 6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.logo{display:block;width:118px;height:40px;object-fit:contain;border-radius:12px;background:#fff;padding:2px 6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 .wordmark{margin:0;font-size:25px;font-weight:800;letter-spacing:-.025em;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.4)}
 .wordmark b{color:#FF3B45;font-weight:800}
 /* Partager l'appli : petit bouton discret au bout de la bande du logo (zone de toucher agrandie à 48 px). */
@@ -323,6 +323,9 @@ li.seg-mid .ring{box-shadow:inset 0 0 0 2px var(--accent)}
 .splash svg{width:160px;height:auto;overflow:visible}
 .splash .k{fill:transparent;stroke:#fff;stroke-width:2;stroke-dasharray:420;stroke-dashoffset:420;animation:draw .7s var(--ease) forwards,fillw .3s .55s forwards}
 .splash .p{fill:transparent;stroke:#FF3B45;stroke-width:2;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .5s .25s var(--ease) forwards,fillr .3s .6s forwards}
+/* Ordinateur, juste après une mise à jour pendant le K+ : il est déjà dessiné. */
+.splash.direct .k{animation:none;fill:#fff;stroke-width:0}
+.splash.direct .p{animation:none;fill:#FF3B45;stroke-width:0}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fillw{to{fill:#fff;stroke-width:0}}
 @keyframes fillr{to{fill:#FF3B45;stroke-width:0}}
@@ -484,7 +487,7 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
             <div class="film-still" aria-hidden="true"></div>
             <div class="scene-feedback" id="scene-feedback"><span id="scene-state" role="status">Chargement du film…</span><button type="button" id="film-retry" hidden>Réessayer</button></div>
           </div>
-          <div class="brand"><img class="logo" src="assets/sncf-ter-aura.webp" alt="SNCF Voyageurs, TER Auvergne-Rhône-Alpes"/><p class="wordmark">KRONO<b>+</b></p><button class="share" id="share" type="button" aria-label="Partager KRONO+" aria-haspopup="dialog" aria-controls="sheet-share"><svg class="i"><use href="assets/icons.svg#qr-code"/></svg></button></div>
+          <div class="brand"><img class="logo" src="assets/sncf-ter-aura.svg" alt="SNCF Voyageurs, TER Auvergne-Rhône-Alpes"/><p class="wordmark">KRONO<b>+</b></p><button class="share" id="share" type="button" aria-label="Partager KRONO+" aria-haspopup="dialog" aria-controls="sheet-share"><svg class="i" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="48" y="48" width="64" height="64" rx="8"/><rect x="48" y="144" width="64" height="64" rx="8"/><rect x="144" y="48" width="64" height="64" rx="8"/><path d="M144 144v32M144 208h32v-64M176 160h32M208 192v16"/></svg></button></div>
         </div>
 
         <section class="panel" id="form" aria-label="Calcul du surclassement">
@@ -541,6 +544,10 @@ addEventListener("pointerdown",()=>document.documentElement.classList.remove("cl
 // Adresse avec ?shot ou ?screen=… : captures d'écran et tests uniquement (aucun effet pour les agents).
 const params=new URLSearchParams(location.search),shot=params.has("shot");
 if(shot)screen.classList.add("no-anim");
+// Ordinateur (souris) : une nouvelle version éventuelle est cherchée dès l'ouverture, pour être installée pendant le K+
+// (le navigateur ne la cherche lui-même que plusieurs secondes après). Les téléphones gardent leur fonctionnement.
+const onComputer=matchMedia("(hover:hover) and (pointer:fine)").matches;
+const updateCheck=onComputer&&!shot&&"serviceWorker" in navigator&&navigator.serviceWorker.controller?navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{}):Promise.resolve();
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");let reduced=motionPref.matches,still=shot||reduced;
 const E={out:"cubic-bezier(.22,1,.36,1)",roll:"cubic-bezier(.16,1,.3,1)",inout:"cubic-bezier(.65,0,.35,1)",accel:"cubic-bezier(.55,0,.45,1)"};
 const play=(el,kf,o)=>el&&!still?el.animate(kf,{fill:"both",...o}):null;
@@ -850,13 +857,25 @@ motionPref.addEventListener('change',()=>{reduced=motionPref.matches;still=shot|
 
 /* ---------- Ouverture puis arrivée du film ---------- */
 // Pendant le K+, l'appli ne réagit pas (ni doigt ni clavier) ; un trajet déjà lancé n'est jamais interrompu.
-let updatePending=false;
+let updatePending=false,updating=false,updateBar=false,updateDone=0;
 // Une mise à jour en cours d'installation garde le K+ jusqu'à 3 s de plus, pour recharger avant l'utilisation.
-const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.controller)?navigator.serviceWorker.getRegistration().then(r=>r&&(r.installing||r.waiting)?new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='redundant')res()});setTimeout(res,3000)}):null).catch(()=>null):Promise.resolve();
+// Sur ordinateur : jusqu'à 10 s, avec la barre de chargement, puis l'appli s'ouvre directement dans la nouvelle version.
+const UPDATE_WAIT=onComputer?10000:3000;
+const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.controller)?updateCheck.then(()=>navigator.serviceWorker.getRegistration()).then(r=>r&&(r.installing||r.waiting)?new Promise(res=>{if(onComputer){updateBar=true;$('splash-bar').style.setProperty('--p',Math.max(.04,updateDone));$('splash').classList.add('waiting')}navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='redundant')res()});setTimeout(res,UPDATE_WAIT)}):null).catch(()=>null):Promise.resolve();
+// Ordinateur : la barre du K+ suit l'installation de la nouvelle version (le service hors ligne annonce chaque fichier reçu).
+// L'avancement est retenu même avant l'apparition de la barre : elle part de là où en est l'installation.
+if(onComputer&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='installation'||!(d.total>0))return;updateDone=Math.max(updateDone,Math.min(1,d.done/d.total));
+  if(updateBar&&!$('splash').classList.contains('out'))$('splash-bar').style.setProperty('--p',updateDone)});
 function launch(){const s=$("splash");s.classList.remove("out");if(still){s.classList.add("out");if(!g3)sceneEl.classList.add("attente");sync3d();return}app.inert=true;
+ // Ordinateur, juste après une mise à jour faite pendant le K+ : il réapparaît déjà dessiné, sans recommencer son tracé.
+ let direct=false;try{direct=onComputer&&sessionStorage.getItem("krono-maj")==="1";sessionStorage.removeItem("krono-maj")}catch(_){}
+ s.classList.toggle("direct",direct);
  s.querySelectorAll("path").forEach(t=>{t.style.animation="none";t.getBoundingClientRect();t.style.animation=""});
  // Le K+ reste affiché jusqu'au film prêt (20 s au plus : au-delà, le calcul s'ouvre et le film arrive ensuite).
- setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}await updateSettled();s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}[...$("form").children].forEach(el=>play(el,[{opacity:0,transform:"translate3d(0,12px,0)"},{opacity:1,transform:"none"}],{duration:480,delay:120,easing:E.out,fill:"backwards"}));},1000)}
+ setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}
+  // Ordinateur : 10 s au plus pour la nouvelle version, recherche comprise ; si elle s'installe, l'appli se recharge sans s'afficher.
+  if(onComputer){await Promise.race([updateSettled(),new Promise(r=>setTimeout(r,UPDATE_WAIT))]);if(updating)return;updateBar=false}else await updateSettled();
+  s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}[...$("form").children].forEach(el=>play(el,[{opacity:0,transform:"translate3d(0,12px,0)"},{opacity:1,transform:"none"}],{duration:480,delay:120,easing:E.out,fill:"backwards"}));},1000)}
 
 /* ---------- Écrans directs (captures et tests : ?screen=…) ---------- */
 function go(where){closeSheet();
@@ -935,7 +954,9 @@ if('serviceWorker' in navigator){
  const reload=()=>location.reload();
  // Le résultat ou une fenêtre étaient ouverts : on revient d'abord au début de l'historique, sinon le premier
  // appui sur Retour d'Android ne ferait rien après la mise à jour.
- const reloadNow=()=>{if(reloading)return;reloading=true;const d=history.state?.d||0;if(!d){reload();return}
+ const reloadNow=()=>{if(reloading)return;reloading=true;updating=true;
+  if(onComputer&&!$('splash').classList.contains('out')){if(updateBar)$('splash-bar').style.setProperty('--p',1);try{sessionStorage.setItem('krono-maj','1')}catch(_){}}
+  const d=history.state?.d||0;if(!d){reload();return}
   skipPop=true;addEventListener('popstate',reload,{once:true});setTimeout(reload,600);history.go(-d)};
  sw.addEventListener('controllerchange',()=>{const was=controlled;controlled=true;if(!was)return;if(!$('splash').classList.contains('out')||document.hidden)reloadNow();else updatePending=true});
  // Retour au premier plan (appli restée ouverte en arrière-plan) : vérification immédiate. Si une nouvelle

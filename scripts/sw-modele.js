@@ -42,21 +42,36 @@ const withVersion = (path, response) => {
   return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
 };
 
+// Progression de l'installation, envoyée aux pages ouvertes : sur ordinateur, la barre du K+ la suit.
+// Sans effet si aucune page ne l'écoute ; une erreur d'envoi n'empêche jamais l'installation.
+const announce = async (done, total) => {
+  try {
+    for (const client of await self.clients.matchAll({includeUncontrolled: true, type: 'window'})) client.postMessage({type: 'installation', done, total});
+  } catch (_) {}
+};
+
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
+  const total = FILES.length + 1 + VIDEOS.length + PAGES.length;
+  let done = 0;
+  const step = () => { done += 1; announce(done, total); };
   // Page de l'appli et fichiers indispensables : tous reçus, sinon la nouvelle version ne s'installe pas. L'ancienne
   // reste alors en place, complète, et la mise à jour est retentée à l'ouverture suivante (réseau coupé dans un tunnel…).
   // Rien n'est effacé en cas d'échec : la copie incomplète est remplacée au nouvel essai, puis retirée à la mise à jour réussie.
   const results = await Promise.allSettled([
     ...FILES.map(async path => {
-      const response = await download(path);
-      if (!fileOk(response)) throw new Error(`Fichier non reçu : ${path}`);
-      await cache.put(abs(path), response);
+      try {
+        const response = await download(path);
+        if (!fileOk(response)) throw new Error(`Fichier non reçu : ${path}`);
+        await cache.put(abs(path), response);
+      } finally { step(); }
     }),
     (async () => {
-      const response = await download(SHELL);
-      if (!(await ours(response, abs(SHELL)))) throw new Error("Page de l'application non reçue");
-      await cache.put(abs(SHELL), response);
+      try {
+        const response = await download(SHELL);
+        if (!(await ours(response, abs(SHELL)))) throw new Error("Page de l'application non reçue");
+        await cache.put(abs(SHELL), response);
+      } finally { step(); }
     })(),
   ]);
   const failure = results.find(result => result.status === 'rejected');
@@ -64,13 +79,17 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await Promise.allSettled([
     // Le film déjà gardé par la version précédente est repris s'il est identique : pas de nouveau téléchargement.
     ...VIDEOS.map(async path => {
-      const previous = await caches.match(abs(path));
-      if (safe(previous) && previous.headers.get(FILM_HEADER) === FILM_VERSIONS[path]) await cache.put(abs(path), previous);
+      try {
+        const previous = await caches.match(abs(path));
+        if (safe(previous) && previous.headers.get(FILM_HEADER) === FILM_VERSIONS[path]) await cache.put(abs(path), previous);
+      } finally { step(); }
     }),
     // L'accueil et le tableau des tarifs : utiles hors ligne, mais jamais bloquants.
     ...PAGES.map(async path => {
-      const response = await download(path);
-      if (await ours(response, abs(path))) await cache.put(abs(path), response);
+      try {
+        const response = await download(path);
+        if (await ours(response, abs(path))) await cache.put(abs(path), response);
+      } finally { step(); }
     }),
   ]);
   await self.skipWaiting();

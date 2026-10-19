@@ -138,6 +138,8 @@ function workerBench() {
     },
   };
   const handlers = {};
+  // Messages envoyés aux pages ouvertes (avancement de l'installation).
+  const posted = [];
   const net = { mode: "online", calls: 0, pages: { "/app.html": app, "/index.html": home, "/": home, "/tarifs.html": tariffTable } };
   const html = { "content-type": "text/html; charset=utf-8" };
   const fetch = async (request) => {
@@ -156,7 +158,7 @@ function workerBench() {
   };
   const navigator = { get onLine() { return net.mode !== "offline"; } };
   runInNewContext(serviceWorker, {
-    self: { location: { href: `${origin}/sw.js`, origin }, clients: { claim: async () => {} }, skipWaiting: async () => {}, addEventListener(type, handler) { handlers[type] = handler; } },
+    self: { location: { href: `${origin}/sw.js`, origin }, clients: { claim: async () => {}, matchAll: async () => [{ postMessage: (data) => posted.push(data) }] }, skipWaiting: async () => {}, addEventListener(type, handler) { handlers[type] = handler; } },
     caches, fetch, navigator, Request: WorkerRequest, Response, Headers, Blob, URL, Set, Promise, Error, TypeError, console,
     // Délai réseau raccourci pour le test (3,5 s dans l'appli).
     setTimeout: (fn, ms, ...args) => setTimeout(fn, Math.min(ms, 30), ...args),
@@ -170,7 +172,7 @@ function workerBench() {
     await Promise.resolve();
     return response;
   };
-  return { origin, buckets, caches, handlers, net, background, event, request, through };
+  return { origin, buckets, caches, handlers, net, background, event, request, through, posted };
 }
 
 test("le service hors ligne sert l'appli dans toutes les situations réseau", async () => {
@@ -221,6 +223,25 @@ test("le service hors ligne sert l'appli dans toutes les situations réseau", as
   const callsBefore = net.calls;
   assert.ok((await through(request("/assets/film-scene17.js"))).ok);
   assert.equal(net.calls, callsBefore);
+});
+
+test("la barre du K+ suit l'installation d'une nouvelle version", async () => {
+  const { handlers, event, posted } = workerBench();
+  let install;
+  handlers.install(event({ waitUntil(task) { install = task; } }));
+  await install;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const progress = posted.filter(({ type }) => type === "installation");
+  const total = offlineFiles.length + 1 + films.length + 2;
+  assert.ok(progress.length >= total, "Chaque fichier reçu est annoncé");
+  assert.ok(progress.every((message) => message.total === total), "Le total annoncé couvre page, fichiers, films et pages annexes");
+  assert.equal(Math.max(...progress.map(({ done }) => done)), total, "L'installation annonce sa fin");
+  // Ordinateur : la nouvelle version est cherchée dès l'ouverture et installée pendant le K+ (10 s au plus).
+  assert.match(app, /const onComputer=matchMedia\("\(hover:hover\) and \(pointer:fine\)"\)\.matches/);
+  assert.match(app, /const UPDATE_WAIT=onComputer\?10000:3000/, "10 s sur ordinateur, 3 s (inchangé) sur téléphone");
+  assert.match(app, /r=>r\?\.update\(\)/, "Sur ordinateur, la recherche de mise à jour part dès l'ouverture");
+  // L'icône du partage est dessinée dans la page : jamais vide pendant le passage d'une version à l'autre.
+  assert.doesNotMatch(app, /icons\.svg#qr-code/);
 });
 
 test("le passage de l'ancienne appli à la nouvelle ne casse rien", async () => {
