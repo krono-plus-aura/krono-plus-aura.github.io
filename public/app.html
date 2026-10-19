@@ -326,6 +326,15 @@ li.seg-mid .ring{box-shadow:inset 0 0 0 2px var(--accent)}
 /* Ordinateur, juste après une mise à jour pendant le K+ : il est déjà dessiné. */
 .splash.direct .k{animation:none;fill:#fff;stroke-width:0}
 .splash.direct .p{animation:none;fill:#FF3B45;stroke-width:0}
+/* Ordinateur : le K+ ne se trace (classe .trace) qu'une fois la page prête, pour un trait sans saccade sur un PC lent,
+   puis s'efface d'un fondu lent et régulier sur l'appli déjà en place. Caché ensuite : plus rien à peindre. */
+.splash.ordi:not(.trace) .k,.splash.ordi:not(.trace) .p{animation:none}
+/* Pointillés à la longueur exacte des tracés (K 438, + 302) : aucun petit trait visible avant le tracé. */
+.splash.ordi .k{stroke-dasharray:440;stroke-dashoffset:440}
+.splash.ordi .p{stroke-dasharray:304;stroke-dashoffset:304}
+.splash.ordi{will-change:opacity,transform;transition:opacity .75s cubic-bezier(.45,0,.2,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.splash.ordi.out{transform:scale(1.03);visibility:hidden;transition:opacity .75s cubic-bezier(.45,0,.2,1),transform 1s cubic-bezier(.22,1,.36,1),visibility 0s 1s}
+.splash.ordi.echec{visibility:visible}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fillw{to{fill:#fff;stroke-width:0}}
 @keyframes fillr{to{fill:#FF3B45;stroke-width:0}}
@@ -554,6 +563,17 @@ if(shot)screen.classList.add("no-anim");
 const onComputer=matchMedia("(hover:hover) and (pointer:fine)").matches;
 const updateCheck=onComputer&&!shot&&"serviceWorker" in navigator&&navigator.serviceWorker.controller?navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{}):Promise.resolve();
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");let reduced=motionPref.matches,still=shot||reduced;
+// Ordinateur : ouverture en étapes séparées, pour qu'aucune ne saccade sur un PC lent (mesuré image par image).
+// La page s'affiche d'abord (fond du K+, sans le K+), puis l'appli se prépare derrière ; le K+ ne se trace qu'ensuite.
+const calmOpening=onComputer&&!shot&&!still&&!params.get("screen");
+// Nouvelle version repérée directement : le nom du cache écrit dans sw.js change à chaque version. La recherche du
+// navigateur, elle, a pris jusqu'à plus de 10 s pendant l'ouverture d'un PC lent ; le K+ ne l'attend plus.
+const versionCheck=calmOpening&&"serviceWorker" in navigator&&navigator.serviceWorker.controller?Promise.all([fetch(navigator.serviceWorker.controller.scriptURL,{cache:"no-store"}).then(r=>r.ok?r.text():""),caches.keys(),navigator.serviceWorker.getRegistration()]).then(([text,keys,r])=>{const name=/const CACHE\s*=\s*"([^"]+)"/.exec(text)?.[1];return!!(r&&(r.installing||r.waiting))||!!name&&!keys.includes(name)}).catch(()=>false):Promise.resolve(false);
+if(calmOpening){const s=$("splash");s.classList.add("ordi");
+ // Juste après une mise à jour faite pendant le K+ : la nouvelle page s'affiche avec le K+ déjà dessiné et la barre pleine
+ // (elle s'efface ensuite), dans la continuité exacte de l'ancienne page.
+ try{if(sessionStorage.getItem("krono-maj")==="1"){s.classList.add("direct","trace","waiting");$("splash-bar").style.setProperty("--p",1)}}catch(_){}
+ if(!document.hidden)await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))}
 const E={out:"cubic-bezier(.22,1,.36,1)",roll:"cubic-bezier(.16,1,.3,1)",inout:"cubic-bezier(.65,0,.35,1)",accel:"cubic-bezier(.55,0,.45,1)"};
 const play=(el,kf,o)=>el&&!still?el.animate(kf,{fill:"both",...o}):null;
 
@@ -606,14 +626,18 @@ const shown=()=>document.hidden?new Promise(r=>document.addEventListener("visibi
 // Premier chargement : aucun texte, l'ouverture K+ attend le film. Après une erreur, la nouvelle tentative s'affiche.
 // Un premier échec (onglet resté derrière un autre, réseau lent) est suivi d'un nouvel essai automatique, sans message,
 // une fois l'appli affichée : « Réessayer » n'apparaît que si ce second essai échoue aussi.
-function loadFilm(retry=false,again=false){
+// Ordinateur : trois essais (après 0,6 s puis 2 s), sous le K+ qui reste affiché ; un PC lent occupé juste après
+// une mise à jour a le temps de finir. La barre du K+ n'apparaît que pendant que le film arrive vraiment.
+let filmBar=false;
+function loadFilm(retry=false,attempt=1){
  if(filmLoading)return g3ready;
  filmLoading=true;$('scene-feedback').hidden=!retry;$('scene-feedback').classList.remove('has-error');$('film-retry').hidden=true;$('scene-state').textContent=retry?'Nouvelle tentative…':'';
- g3ready=import("./assets/film-scene17.js").then(m=>m.createFilmScene(sceneEl,{station:nameOf(state.from),onLoading(message){const p=/(\d+) %/.exec(message);if(p)$('splash-bar').style.setProperty('--p',p[1]/100);if(retry)$('scene-state').textContent=message;},onJourneyProgress:followFilm,onError(){filmError('La lecture du film a été interrompue. Le calcul reste disponible.');}})).then(g=>{g3=g;$('scene-feedback').hidden=true;window.kronoPreview={scene:g,state,quote};keepFilmOffline(g);if(!$('splash').classList.contains('out')&&!shot)return g;if(waitingForFilm&&screen.classList.contains('is-result')){waitingForFilm=false;sceneEl.classList.add('is3d');journeyProgress=0;setAmount(quote().total,!still);travelOn();}else sync3d();return g;}).catch(async e=>{console.warn('Film indisponible',e);if(!again){await shown();await new Promise(r=>setTimeout(r,600));filmLoading=false;return loadFilm(retry,true);}filmError('Le film n’a pas pu être chargé. Le calcul reste disponible.');return null;}).finally(()=>{filmLoading=false;});
+ g3ready=import("./assets/film-scene17.js").then(m=>m.createFilmScene(sceneEl,{station:nameOf(state.from),onLoading(message){const p=/(\d+) %/.exec(message);if(p){$('splash-bar').style.setProperty('--p',p[1]/100);if(filmBar)$('splash').classList.add('waiting')}if(retry)$('scene-state').textContent=message;},onJourneyProgress:followFilm,onError(){filmError('La lecture du film a été interrompue. Le calcul reste disponible.');}})).then(g=>{g3=g;$('scene-feedback').hidden=true;window.kronoPreview={scene:g,state,quote};keepFilmOffline(g);if(!$('splash').classList.contains('out')&&!shot)return g;if(waitingForFilm&&screen.classList.contains('is-result')){waitingForFilm=false;sceneEl.classList.add('is3d');journeyProgress=0;setAmount(quote().total,!still);travelOn();}else sync3d();return g;}).catch(async e=>{console.warn('Film indisponible',e);if(attempt<(calmOpening?3:2)){if(filmBar)$('splash').classList.remove('waiting');await shown();await new Promise(r=>setTimeout(r,attempt===1?600:2000));filmLoading=false;return loadFilm(retry,attempt+1);}filmError('Le film n’a pas pu être chargé. Le calcul reste disponible.');return null;}).finally(()=>{filmLoading=false;});
  return g3ready;
 }
 $('film-retry').addEventListener('click',()=>{const res=screen.classList.contains('is-result');if(g3){$('scene-feedback').hidden=true;if(res){journeyProgress=0;setAmount(quote().total,!still);travelOn();guardRoll();}else g3.arrive({still});}else{waitingForFilm=res;loadFilm(true);}});
-loadFilm();new ResizeObserver(()=>g3?.resize()).observe(sceneEl);
+// Ordinateur : le film n'est chargé qu'après le tracé du K+ (voir openCalm).
+if(!calmOpening)loadFilm();new ResizeObserver(()=>g3?.resize()).observe(sceneEl);
 
 /* ---------- Trajet ---------- */
 // Un message « Trajet indisponible » laissé sur le bouton disparaît dès que l'agent change sa saisie.
@@ -870,17 +894,75 @@ const updateSettled=()=>('serviceWorker' in navigator&&navigator.serviceWorker.c
 // Ordinateur : la barre du K+ suit l'installation de la nouvelle version (le service hors ligne annonce chaque fichier reçu).
 // L'avancement est retenu même avant l'apparition de la barre : elle part de là où en est l'installation.
 if(onComputer&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='installation'||!(d.total>0))return;updateDone=Math.max(updateDone,Math.min(1,d.done/d.total));
-  if(updateBar&&!$('splash').classList.contains('out'))$('splash-bar').style.setProperty('--p',updateDone)});
+  if(updateBar&&!$('splash').classList.contains('out'))showUpdate()});
+// Ouverture calme (ordinateur) : la barre part d'un premier tiers parcouru en attendant l'installation, puis avance avec elle.
+let barFrom=0;const showUpdate=()=>{const b=$('splash-bar');b.style.transition='';b.style.setProperty('--p',barFrom+updateDone*(1-barFrom))};
 function launch(){const s=$("splash");s.classList.remove("out");if(still){s.classList.add("out");if(!g3)sceneEl.classList.add("attente");sync3d();return}app.inert=true;
  // Ordinateur, juste après une mise à jour faite pendant le K+ : il réapparaît déjà dessiné, sans recommencer son tracé.
  let direct=false;try{direct=onComputer&&sessionStorage.getItem("krono-maj")==="1";sessionStorage.removeItem("krono-maj")}catch(_){}
  s.classList.toggle("direct",direct);
+ if(s.classList.contains("ordi")){openCalm(s,direct).catch(e=>{console.error(e);s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false});return}
  s.querySelectorAll("path").forEach(t=>{t.style.animation="none";t.getBoundingClientRect();t.style.animation=""});
  // Le K+ reste affiché jusqu'au film prêt (20 s au plus : au-delà, le calcul s'ouvre et le film arrive ensuite).
  setTimeout(async()=>{if(!g3&&filmLoading){s.classList.add("waiting");await Promise.race([g3ready,new Promise(r=>setTimeout(r,20000))]);}
   // Ordinateur : 10 s au plus pour la nouvelle version, recherche comprise ; si elle s'installe, l'appli se recharge sans s'afficher.
   if(onComputer){await Promise.race([updateSettled(),new Promise(r=>setTimeout(r,UPDATE_WAIT))]);if(updating)return;updateBar=false}else await updateSettled();
   s.classList.remove("waiting");s.classList.add("out");if(!g3)sceneEl.classList.add("attente");if(!openSheet)app.inert=false;if(!screen.classList.contains("is-result"))fitScreen();if(screen.classList.contains("is-result")){if(!g3||journeyProgress>=1)sync3d();return}if(g3){sceneEl.classList.add("is3d");g3.setNames(nameOf(state.from),nameOf(state.to));g3.arrive({});}[...$("form").children].forEach(el=>play(el,[{opacity:0,transform:"translate3d(0,12px,0)"},{opacity:1,transform:"none"}],{duration:480,delay:120,easing:E.out,fill:"backwards"}));},1000)}
+// Ordinateur : ouverture calme, une seule chose à la fois. 1. le K+ se trace seul, l'ordinateur au repos ; 2. une nouvelle
+// version trouvée s'installe avec sa barre, puis l'appli se recharge (le film n'est alors pas chargé deux fois) ; 3. le film
+// se prépare derrière le K+ immobile (barre seulement s'il tarde, toujours en mouvement) ; 4. tout est mis en place sous
+// le K+ (film sur sa première image, carte remplie) ; 5. un seul fondu lent ; 6. le train part une fois le fondu fini.
+async function openCalm(s,direct){
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),frames=n=>new Promise(r=>{const f=()=>--n>0?requestAnimationFrame(f):r();requestAnimationFrame(f)});
+ // Ordinateur au repos : trois images de suite affichées à l'heure (2 s d'attente au plus).
+ const calm=()=>new Promise(r=>{let last=0,ok=0;const end=performance.now()+2000,f=t=>{ok=last&&t-last<34?ok+1:0;last=t;if(ok>=3||t>end)r();else requestAnimationFrame(f)};requestAnimationFrame(f)});
+ // Police prête et page au repos avant le tracé : rien ne l'interrompt. Tracé 0,9 s, puis le K+ reste fixe.
+ // Après une mise à jour, la barre pleine de l'installation s'efface doucement.
+ if(direct){s.classList.add("trace");await calm();s.classList.remove("waiting")}
+ else{await Promise.race([document.fonts?.ready,wait(1500)]);await calm();s.classList.add("trace");await wait(950)}
+ const b=$("splash-bar");
+ // Nouvelle version (repérée en 1,5 s au plus) : la barre suit son installation, 10 s au plus, puis l'appli se recharge
+ // sans s'afficher. Installation trop longue : elle continue en arrière-plan et s'appliquera discrètement, comme sur les téléphones.
+ if(await Promise.race([versionCheck,wait(1500).then(()=>false)])){
+  updateBar=true;barFrom=.3;b.style.transition="none";b.style.setProperty("--p",0);s.classList.add("waiting");
+  // Tant que l'installation n'a rien annoncé (le navigateur peut tarder à la lancer), la barre avance doucement vers le premier
+  // tiers ; elle ne reste jamais immobile et ne recule jamais.
+  frames(2).then(()=>{if(updateDone>0)showUpdate();else{b.style.transition="transform 6s cubic-bezier(.25,.7,.4,1)";b.style.setProperty("--p",barFrom)}});
+  const installed=navigator.serviceWorker.getRegistration().then(r=>new Promise(res=>{if(!r)return res();navigator.serviceWorker.addEventListener("controllerchange",res,{once:true});
+   const watch=w=>w?.addEventListener("statechange",()=>{if(w.state==="redundant")res()});
+   if(r.installing)watch(r.installing);else r.addEventListener("updatefound",()=>watch(r.installing),{once:true});
+   // Le navigateur confirme qu'il n'y a rien à installer : on n'attend pas.
+   updateCheck.then(()=>navigator.serviceWorker.getRegistration()).then(r2=>{if(!r2?.installing&&!r2?.waiting)res()}).catch(()=>{})})).catch(()=>{});
+  await Promise.race([installed,wait(UPDATE_WAIT)]);
+  if(updating)return;
+  updateBar=false;s.classList.remove("waiting");
+ }
+ // Film : barre seulement s'il tarde (0,4 s), repartie de zéro une fois l'éventuelle barre précédente effacée.
+ const bar=setTimeout(()=>{if(!s.classList.contains("waiting")){b.style.transition="none";b.style.setProperty("--p",0);frames(1).then(()=>{b.style.transition=""})}filmBar=true},400);
+ await Promise.race([loadFilm(),wait(20000)]);
+ clearTimeout(bar);filmBar=false;s.classList.remove("waiting");
+ const res=screen.classList.contains("is-result");
+ if(!g3)sceneEl.classList.add("attente");
+ if(!res)fitScreen();
+ if(res){if(!g3||journeyProgress>=1)sync3d()}
+ else if(g3){g3.setNames(nameOf(state.from),nameOf(state.to));
+  // Film posé sur la première image de l'arrivée : au départ du train, aucune recherche dans la vidéo.
+  if(Math.round(g3.video.currentTime*24)!==0){const placed=new Promise(r=>g3.video.addEventListener("seeked",r,{once:true}));g3.inspect(0);await Promise.race([placed,wait(2000)])}
+  sceneEl.classList.add("is3d")}
+ // Appli rendue active encore cachée (ce travail ne tombe pas pendant le fondu). K+ à peine transparent et carte à peine
+ // visible quelques images : le navigateur dessine dès maintenant ce qu'il y a dessous, au lieu de le faire au début du fondu
+ // (qui sautait alors sur un PC lent). Puis fondu lancé ordinateur au repos.
+ if(!openSheet)app.inert=false;
+ const form=$("form"),start={opacity:.01,transform:"translate3d(0,14px,0)"};
+ s.style.opacity=".995";if(!res)Object.assign(form.style,start);
+ await calm();
+ s.style.opacity="";s.classList.add("out");
+ // La carte apparaît d'un seul bloc, déjà remplie, pendant que le K+ s'efface.
+ if(!res){play(form,[start,{opacity:1,transform:"none"}],{duration:700,delay:150,easing:E.out,fill:"backwards"});form.style.opacity=form.style.transform=""}
+ if(res||!g3)return;
+ await wait(800);
+ if(!busy&&!screen.classList.contains("is-result"))g3.arrive({});
+}
 
 /* ---------- Écrans directs (captures et tests : ?screen=…) ---------- */
 function go(where){closeSheet();
