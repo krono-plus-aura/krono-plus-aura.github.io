@@ -419,7 +419,9 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
    dans une carte, dans le panneau de droite. Aucune de ces règles ne s'applique aux téléphones. */
 @media (min-width:960px) and (min-height:540px) and (min-aspect-ratio:5/4){
   /* --pw : largeur du panneau, --cw : largeur de la carte, --u : 1 % de la carte (tailles du montant, comme le cqw du téléphone). */
-  :root{--pw:clamp(440px,36cqw,620px);--cw:min(500px,calc(var(--pw) - 56px));--u:calc(var(--cw) / 100);--padb:clamp(20px,4cqh,48px)}
+  :root{--pw:clamp(440px,36cqw,620px);--cw:min(500px,calc(var(--pw) - 56px));--u:calc(var(--cw) / 100);--padb:clamp(20px,4cqh,48px);
+    /* --lw, --lh : logo jusqu'à 1,5 fois plus grand que sur téléphone (lisible sur un écran d'ordinateur), suivant la largeur de la carte. */
+    --lw:clamp(118px,calc(var(--cw) * .354),177px);--lh:calc(var(--lw) / 2.95)}
   .device{width:100%;box-shadow:none}
   #screen .app{left:auto;width:var(--pw);padding:var(--padb) 0;align-items:center;background:radial-gradient(130% 70% at 100% 0%,#18276A 0%,#0C1747 48%,var(--night) 100%)}
   #screen .hero{display:contents}
@@ -432,10 +434,12 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
   #screen .hero-scene::after{background:linear-gradient(90deg,rgba(8,17,47,0) 70%,rgba(8,17,47,.5) 100%),linear-gradient(180deg,rgba(8,17,47,.22) 0%,rgba(8,17,47,0) 24%,rgba(8,17,47,0) 76%,rgba(8,17,47,.32) 100%)}
   #screen .scene-feedback{inset:24px}
   /* Logo au-dessus de la carte ; l'ensemble est centré dans la hauteur, et défile s'il ne tient pas. */
-  #screen .brand{flex:none;justify-content:center;width:var(--cw);margin:auto 0 24px;padding:0}
+  #screen .brand{flex:none;justify-content:center;gap:clamp(12px,calc(var(--cw) * .032),16px);width:var(--cw);margin:auto 0 24px;padding:0}
+  #screen .logo{width:var(--lw);height:var(--lh);padding:calc(var(--lw) * .017) calc(var(--lw) * .05);border-radius:calc(var(--lw) * .1)}
+  #screen .wordmark{font-size:clamp(25px,calc(var(--cw) * .064),32px)}
   #screen .share{position:absolute;right:0;top:50%;translate:0 -50%;margin:0}
   /* Même hauteur pour le formulaire et le résultat : rien ne saute quand on passe de l'un à l'autre. */
-  #screen .panel,#screen .result{flex:none;width:var(--cw);margin:0 0 auto;min-height:min(640px,calc(100cqh - var(--padb) * 2 - 68px));border-radius:30px;box-shadow:inset 0 1px 0 var(--inner-light),0 0 0 1px var(--hair),0 40px 80px -24px rgba(0,0,0,.55)}
+  #screen .panel,#screen .result{flex:none;width:var(--cw);margin:0 0 auto;min-height:min(640px,calc(100cqh - var(--padb) * 2 - var(--lh) - 28px));border-radius:30px;box-shadow:inset 0 1px 0 var(--inner-light),0 0 0 1px var(--hair),0 40px 80px -24px rgba(0,0,0,.55)}
   #screen .bar{padding-bottom:24px;border-radius:0 0 30px 30px}
   #screen .amount{font-size:clamp(64px,calc(var(--u) * 21.5),90px)}
   #screen.single .result .amount{font-size:clamp(72px,calc(var(--u) * 25.5),102px)}
