@@ -55,6 +55,20 @@ const childProfileIds = [
 const profileIds = [...adultProfileIds, ...childProfileIds];
 
 assert.deepEqual(data.stations.map(({ id }) => id), stationIds, "Ordre ou liste des gares incorrecte");
+// Gares assimilées : affichées sur la ligne, elles prennent tous les prix d'une gare de la base (aucun prix en double).
+const stationAliases = data.stationAliases ?? [];
+assert.deepEqual(stationAliases, [
+  { id: "lyon-perrache", name: "Lyon Perrache", sameFaresAs: "lyon-part-dieu", placement: "before" },
+], "Lyon Perrache doit rester assimilée à Lyon Part-Dieu, juste avant elle sur la ligne");
+for (const alias of stationAliases) {
+  assert.ok(!stationIds.includes(alias.id), `Une gare assimilée ne doit pas avoir l'identifiant d'une gare de la base : ${alias.id}`);
+  assert.ok(stationIds.includes(alias.sameFaresAs), `Gare de référence inconnue : ${alias.sameFaresAs}`);
+  assert.ok(["before", "after"].includes(alias.placement), `Place sur la ligne invalide : ${alias.placement}`);
+  assert.ok(!data.stations.some(({ name }) => name === alias.name), `Nom déjà utilisé par une gare de la base : ${alias.name}`);
+  assert.ok(!Object.keys(data.pairs).some((key) => key.split("|").includes(alias.id)),
+    `Une gare assimilée n'a aucun prix propre : ${alias.id}`);
+}
+assert.equal(new Set(stationAliases.map(({ id }) => id)).size, stationAliases.length, "Gare assimilée en double");
 assert.ok(Number.isInteger(data.meta.year) && data.meta.year >= 2026 && data.meta.year <= 2100,
   "meta.year doit être une année tarifaire plausible (entier >= 2026)");
 assert.match(data.meta.version, /^\d{4}-\d{2}-\d{2}$/);
@@ -124,6 +138,8 @@ assert.match(appHtml, /const DATA=JSON\.parse\(document\.getElementById\('tariff
 assert.doesNotMatch(appHtml, /fetch\([^)]*tarifs-base/, "L'application ne doit jamais attendre un fichier tarifaire");
 assert.match(appHtml, /"Tarifs TER "\+DATA\.meta\.year/, "L'année affichée doit être lue dans la base tarifaire");
 assert.match(appHtml, /state\.travelers\.length>=9/, "La limite SNCF de 9 voyageurs doit être respectée");
+assert.match(appHtml, /DATA\.stationAliases/, "L'application doit proposer les gares assimilées (Lyon Perrache)");
+assert.match(tariffTableHtml, /data\.stationAliases/, "Le tableau des tarifs doit signaler les gares assimilées");
 assert.doesNotMatch(appHtml, /chatgpt\.site/, "Aucune balise ne doit plus désigner l'ancien hébergement ChatGPT Sites");
 assert.doesNotMatch(tariffTableHtml, /chatgpt\.site/, "Aucune balise ne doit plus désigner l'ancien hébergement ChatGPT Sites");
 assert.match(appHtml, /<link rel="manifest" href="\/manifest\.webmanifest"\/>/);
@@ -155,4 +171,4 @@ for (const path of [...offlineFiles, ...films, ...manifest.icons.map(({ src }) =
 
 const directedRoutes = data.stations.length * (data.stations.length - 1);
 const fareStates = directedRoutes * data.profiles.length;
-console.log(`Données vérifiées : ${data.stations.length} gares, ${directedRoutes} trajets orientés, ${data.profiles.length} profils, ${fareStates * 2} montants et ${fareStates} surclassements.`);
+console.log(`Données vérifiées : ${data.stations.length} gares (+ ${stationAliases.length} assimilée${stationAliases.length > 1 ? "s" : ""}), ${directedRoutes} trajets orientés, ${data.profiles.length} profils, ${fareStates * 2} montants et ${fareStates} surclassements.`);

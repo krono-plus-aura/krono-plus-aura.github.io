@@ -13,7 +13,7 @@ première ouverture avec Internet.
 
 Cette version reprend à l’identique l’application finale validée :
 
-- 9 gares ;
+- 9 gares, plus Lyon Perrache, assimilée à Lyon Part-Dieu (mêmes prix) ;
 - 36 relations directes, valables dans les deux sens ;
 - 19 profils tarifaires : 12 adultes et 7 enfants ;
 - 684 couples relation/profil ;
@@ -26,6 +26,12 @@ Ces nombres décrivent l'état actuel : ils ne sont plus figés dans les contrô
 Une hausse de prix ou une nouvelle campagne tarifaire passent la chaîne de
 publication sans intervention technique. L'ajout ou le retrait d'une gare ou
 d'un profil demande en revanche une intervention technique.
+
+Lyon Perrache n'est pas dans le classeur Excel : `stationAliases` dans
+`public/tarifs-base.json` la place juste avant Lyon Part-Dieu sur la ligne et
+lui applique tous les prix de Lyon Part-Dieu. L'import Excel conserve cette
+déclaration. Un trajet entre Perrache et Part-Dieu n'existe pas : chacune est
+grisée quand l'autre est déjà choisie.
 
 ## Règles absolues
 

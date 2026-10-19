@@ -64,6 +64,9 @@ Recopiez exactement les deux montants lus sur la source officielle. Ne touchez
 pas aux gares, profils, identifiants, clés, sources ou autres colonnes. N'ajoutez
 et ne supprimez aucune ligne.
 
+**Lyon Perrache** n'est pas dans le classeur : l'appli lui applique
+automatiquement les prix de Lyon Part-Dieu.
+
 Enregistrez en conservant exactement ce nom :
 `Base_tarifaire_KRONO_plus.xlsx`.
 

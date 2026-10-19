@@ -37,8 +37,13 @@ d'accueil.
 4. Touchez **Calculer**.
 
 Le résultat affiche le montant du surclassement pour tout le groupe, les prix
-en 2de et en 1re, et le **Détail par voyageur**. **Modifier** garde la saisie,
-**Nouveau calcul** repart de zéro.
+en 2de et en 1re, et le **Détail par voyageur**. Pendant que le montant
+défile, touchez-le pour l'afficher tout de suite. **Modifier** garde la
+saisie. **Nouveau calcul** garde le trajet et repart d'un seul voyageur.
+
+En haut à droite, le bouton de partage affiche un QR code de KRONO+ : un
+collègue le scanne avec l'appareil photo de son téléphone. **Envoyer le lien**
+l'envoie par SMS ou par message.
 
 ## 3. Sans réseau
 

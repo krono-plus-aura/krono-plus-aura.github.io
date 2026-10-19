@@ -73,6 +73,8 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         run('node', 'scripts/verify-app-data.mjs', cwd=project)
         repeated, _, _ = module['import_tariffs'](excel, base_path)
         assert repeated == updated, f'{name} : une relance doit être idempotente'
+        # Lyon Perrache n'est pas dans l'Excel : chaque mise à jour la garde, assimilée à Lyon Part-Dieu.
+        assert updated['stationAliases'] == baseline['stationAliases'], f'{name} : gare assimilée perdue'
         if changes or cells.get('Résumé'):
             if updated != baseline:
                 assert updated['meta']['revision'] == baseline['meta']['revision'] + 1

@@ -85,6 +85,14 @@
       "name": "Genève"
     }
   ],
+  "stationAliases": [
+    {
+      "id": "lyon-perrache",
+      "name": "Lyon Perrache",
+      "sameFaresAs": "lyon-part-dieu",
+      "placement": "before"
+    }
+  ],
   "pairs": {
     "lyon-part-dieu|amberieu-en-bugey": {
       "km": 47,
