@@ -10,6 +10,7 @@
 - Montants contrôlés : 1368
 - Vérification technique complète : réussie
 - Lignes tarifaires modifiées : 0
+- Année tarifaire : 2026 → 2026
 - Version des données : 2026-09-02 → 2026-09-02
 - Révision technique : 7 → 7
 
