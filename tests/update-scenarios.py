@@ -15,8 +15,8 @@ MAIN = module['MAIN_NS']
 original = ROOT / 'gestion-tarifs/Base_tarifaire_KRONO_plus.xlsx'
 
 
-def change_cells(destination, changes):
-    with zipfile.ZipFile(original) as source:
+def change_cells(destination, changes, workbook=None):
+    with zipfile.ZipFile(workbook or original) as source:
         paths = {module['worksheet_path'](source, sheet): cells for sheet, cells in changes.items()}
         with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as output:
             for entry in source.infolist():
@@ -123,3 +123,76 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
     updated, _, _ = module['import_tariffs'](excel, base_path)
     assert set(sources(updated)) == {'2027-01-15'}
     print('OK : dates de vérification des sources')
+
+    # --- Campagne suivante (2027) : préparée à l'avance, prise par l'appli à sa date ---
+    year = baseline['meta']['year'] + 1
+    start = f'{year}-01-01'
+    retired = [p['id'] for p in baseline['profiles'] if p.get('validUntil') and p['validUntil'] < start]
+    assert retired == ['adult-liberte-nationale'], retired
+    empty = project / 'gestion-tarifs/vide.xlsx'
+    run('python3', 'scripts/preparer-classeur-campagne.py', '--annee', str(year), '--a-partir-du', start,
+        '--libelle', 'adult-illico-liberte-weekday=illico LIBERTÉ — Semaine (-30 %)', '--sortie', str(empty), cwd=project)
+    rows = module['read_sheet'](empty, 'Tarifs')
+    header = {value: column for column, value in rows[4].items() if value}
+    letter = module['column_letters']
+    # Prix d'essai : ceux de la campagne en cours, recopiés (jamais publiés, uniquement dans cette copie temporaire).
+    fill = {}
+    for number in sorted(n for n in rows if n >= 5):
+        pair = rows[number][header['Clé relation']]
+        profile = rows[number][header['Identifiant profil']]
+        assert profile not in retired, 'Profil retiré encore présent dans le classeur de la campagne suivante'
+        assert rows[number].get(header['Prix 2de (€)']) in (None, '') and rows[number].get(header['Prix 1re (€)']) in (None, ''), \
+            'Le classeur préparé ne doit contenir aucun prix'
+        second, first = baseline['pairs'][pair]['fares'][profile]
+        fill[f"{letter(header['Prix 2de (€)'])}{number}"] = second / 100
+        fill[f"{letter(header['Prix 1re (€)'])}{number}"] = first / 100
+    filled = project / 'gestion-tarifs/rempli.xlsx'
+    change_cells(filled, {'Tarifs': fill, 'Résumé': {'B6': '2026-12-20'}}, workbook=empty)
+
+    base_path.write_text(json.dumps(baseline))
+    updated, report = module['import_next_campaign'](filled, base_path, start, 'Grille officielle 2027')
+    assert updated['next']['from'] == start and updated['next']['meta']['year'] == year
+    assert [p['id'] for p in updated['next']['profiles']] == [p['id'] for p in baseline['profiles'] if p['id'] not in retired]
+    assert updated['next']['profiles'][1]['label'] == 'illico LIBERTÉ — Semaine (-30 %)'
+    assert updated['pairs'] == baseline['pairs'] and updated['profiles'] == baseline['profiles'], 'Tarifs en cours modifiés'
+    assert updated['meta']['revision'] == baseline['meta']['revision'] + 1
+    base_path.write_text(json.dumps(updated))
+    run('node', 'scripts/sync-app-from-tariff-base.mjs', cwd=project)
+    run('node', 'scripts/verify-app-data.mjs', cwd=project)
+    repeated, _ = module['import_next_campaign'](filled, base_path, start, 'Grille officielle 2027')
+    assert repeated == updated, 'Relancer la campagne suivante à l’identique ne doit rien changer'
+    # Une mise à jour ordinaire depuis le classeur en cours garde la campagne suivante et la date de fin.
+    change_cells(excel, {'Tarifs': {'G5': 9.7}})
+    kept, _, _ = module['import_tariffs'](excel, base_path)
+    assert kept['next'] == updated['next'], 'Campagne suivante perdue par une mise à jour ordinaire'
+    assert [p.get('validUntil') for p in kept['profiles']] == [p.get('validUntil') for p in baseline['profiles']]
+    print('OK : campagne suivante préparée, contrôlée et conservée')
+
+    first_price = f"{letter(header['Prix 2de (€)'])}5"
+    first_class = f"{letter(header['Prix 1re (€)'])}5"
+    blocked = {
+        'prix vide': ({'Tarifs': {first_price: ''}, 'Résumé': {'B6': '2026-12-20'}}, 'manquant'),
+        'date des prix absente': ({'Tarifs': fill}, 'Version des données'),
+        'même année que la campagne en cours': ({'Tarifs': fill, 'Résumé': {'B5': year - 1, 'B6': '2026-12-20'}}, 'postérieure'),
+        'faute de frappe (x10)': ({'Tarifs': {**fill, first_class: 146}, 'Résumé': {'B6': '2026-12-20'}}, 'plus de 60 %'),
+        'classes inversées': ({'Tarifs': {**fill, first_class: 1.2}, 'Résumé': {'B6': '2026-12-20'}}, 'inférieur'),
+    }
+    for name, (cells, message) in blocked.items():
+        base_path.write_text(json.dumps(baseline))
+        change_cells(filled, cells, workbook=empty)
+        try:
+            module['import_next_campaign'](filled, base_path, start, 'Grille officielle 2027')
+        except module['ImportErrorWithDetails'] as error:
+            assert message in str(error), str(error)
+        else:
+            raise AssertionError(f'Campagne suivante invalide acceptée : {name}')
+        print('BLOQUÉ (campagne suivante) :', name)
+    # L'ancien profil (Carte Liberté SNCF) ne peut pas revenir dans la campagne suivante.
+    change_cells(filled, {'Résumé': {'B5': year, 'B6': '2026-12-20'}})
+    try:
+        module['import_next_campaign'](filled, base_path, start, 'Grille officielle 2027')
+    except module['ImportErrorWithDetails'] as error:
+        assert 'adult-liberte-nationale' in str(error), str(error)
+    else:
+        raise AssertionError('Carte Liberté SNCF acceptée dans la campagne suivante')
+    print('BLOQUÉ (campagne suivante) : Carte Liberté SNCF')

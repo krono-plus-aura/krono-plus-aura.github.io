@@ -97,16 +97,63 @@ for (let from = 0; from < stationIds.length; from += 1) {
   }
 }
 
-for (const [key, route] of Object.entries(data.pairs)) {
-  assert.ok(Number.isInteger(route.km) && route.km > 0, `Distance invalide : ${key}`);
-  assert.equal(route.overrides, undefined, `Ancienne exception calculée encore présente : ${key}`);
-  assert.deepEqual(Object.keys(route.fares), data.profiles.map(({ id }) => id), `Profils incomplets : ${key}`);
-  for (const [profileId, fares] of Object.entries(route.fares)) {
-    assert.equal(fares.length, 2, `Deux classes attendues : ${key} / ${profileId}`);
-    assert.ok(fares.every((fare) => Number.isInteger(fare) && fare >= 120), `Tarif inférieur au plancher de 1,20 € : ${key} / ${profileId}`);
-    assert.ok(fares.every((fare) => fare <= 15000), `Tarif supérieur au maximum de 150,00 € : ${key} / ${profileId}`);
-    assert.ok(fares[1] >= fares[0], `La 1re doit être supérieure ou égale à la 2de : ${key} / ${profileId}`);
+// Contrôles communs à la campagne en cours et à la campagne suivante (« next »).
+function checkFares(pairs, profiles, campaign) {
+  assert.deepEqual(Object.keys(pairs), Object.keys(data.pairs), `${campaign} : relations différentes de la base`);
+  for (const [key, route] of Object.entries(pairs)) {
+    assert.ok(Number.isInteger(route.km) && route.km > 0, `${campaign} : distance invalide : ${key}`);
+    assert.equal(route.km, data.pairs[key].km, `${campaign} : distance différente de la base : ${key}`);
+    assert.equal(route.overrides, undefined, `${campaign} : ancienne exception calculée encore présente : ${key}`);
+    assert.deepEqual(Object.keys(route.fares), profiles.map(({ id }) => id), `${campaign} : profils incomplets : ${key}`);
+    for (const [profileId, fares] of Object.entries(route.fares)) {
+      assert.equal(fares.length, 2, `${campaign} : deux classes attendues : ${key} / ${profileId}`);
+      assert.ok(fares.every((fare) => Number.isInteger(fare) && fare >= 120), `${campaign} : tarif inférieur au plancher de 1,20 € : ${key} / ${profileId}`);
+      assert.ok(fares.every((fare) => fare <= 15000), `${campaign} : tarif supérieur au maximum de 150,00 € : ${key} / ${profileId}`);
+      assert.ok(fares[1] >= fares[0], `${campaign} : la 1re doit être supérieure ou égale à la 2de : ${key} / ${profileId}`);
+    }
   }
+}
+checkFares(data.pairs, data.profiles, `Tarifs ${data.meta.year}`);
+
+// Date de fin d'un profil (« validUntil ») : dernier jour où il est proposé, au format AAAA-MM-JJ.
+const isoDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+for (const profile of data.profiles) {
+  if (profile.validUntil !== undefined) assert.ok(isoDay(profile.validUntil), `Date de fin invalide : ${profile.id}`);
+}
+// FAQ tarifaire 2027 : les cartes nationales (Liberté, Avantage) ne donnent plus de réduction sur les TER
+// Auvergne-Rhône-Alpes à partir du 1er janvier 2027, trajets vers Genève compris (choix de Hamza).
+const nationalCard = data.profiles.find(({ id }) => id === "adult-liberte-nationale");
+if (nationalCard) {
+  assert.equal(nationalCard.validUntil, "2026-12-31", "La Carte Liberté SNCF ne doit plus être proposée à partir du 1er janvier 2027");
+}
+
+// --- Campagne suivante : prend le relais toute seule à sa date de début ---
+if (data.next !== undefined) {
+  const next = data.next;
+  const campaign = `Tarifs ${next.meta?.year}`;
+  assert.deepEqual(Object.keys(next).sort(), ["from", "meta", "pairs", "profiles"],
+    "La campagne suivante contient uniquement from, meta, profiles et pairs");
+  assert.ok(isoDay(next.from), "La date de début de la campagne suivante doit être au format AAAA-MM-JJ");
+  assert.ok(Number.isInteger(next.meta.year) && next.meta.year > data.meta.year,
+    "La campagne suivante doit porter une année postérieure à la campagne en cours");
+  assert.ok(next.from.startsWith(`${next.meta.year}-`), "La campagne suivante commence dans son année");
+  assert.ok(isoDay(next.meta.version), `${campaign} : la version des données doit être une date AAAA-MM-JJ`);
+  assert.equal(next.meta.profileCount, next.profiles.length, `${campaign} : profileCount doit refléter le nombre réel de profils`);
+  assert.equal(next.meta.audit.tariffLines, Object.keys(next.pairs).length * next.profiles.length, `${campaign} : relations × profils`);
+  assert.equal(next.meta.audit.amounts, next.meta.audit.tariffLines * 2, `${campaign} : deux montants par ligne`);
+  assert.ok(next.meta.sources.length > 0 && next.meta.sources.every(({ label }) => label), `${campaign} : la provenance des prix doit être indiquée`);
+  assert.deepEqual(next.profiles.map(({ id }) => id), profileIds.filter((id) => id !== "adult-liberte-nationale"),
+    `${campaign} : liste des profils incorrecte (la Carte Liberté SNCF n'existe plus sur TER AURA)`);
+  for (const profile of next.profiles) {
+    assert.ok(["adult", "child"].includes(profile.travelerType), `${campaign} : voyageur inconnu pour ${profile.id}`);
+    assert.ok(profile.label && profile.status && profile.sourceRule, `${campaign} : libellé ou provenance manquant pour ${profile.id}`);
+    assert.equal(profile.validUntil, undefined, `${campaign} : pas de date de fin dans la campagne suivante (${profile.id})`);
+  }
+  assert.equal(next.profiles.find(({ id }) => id === "adult-illico-liberte-weekday").label, "illico LIBERTÉ — Semaine (-30 %)",
+    `${campaign} : la réduction illico LIBERTÉ en semaine passe à 30 %`);
+  assert.equal(next.profiles.find(({ id }) => id === "adult-illico-liberte-weekend").label, "illico LIBERTÉ — Week-end / Jour férié (-50 %)",
+    `${campaign} : le libellé illico LIBERTÉ principal est incorrect`);
+  checkFares(next.pairs, next.profiles, campaign);
 }
 
 assert.ok(!profileIds.includes("child-illico-jeunes"), "Un enfant de 4–11 ans ne doit jamais recevoir illico LIBERTÉ JEUNES");
@@ -133,8 +180,11 @@ const embeddedTariffs = appHtml.match(/<!-- TARIFF_DATA_START -->\s*<script id="
 assert.ok(embeddedTariffs, "La copie locale générée des tarifs est absente de l'application");
 assert.deepEqual(JSON.parse(embeddedTariffs[1]), data,
   "La copie locale doit reproduire exactement public/tarifs-base.json — lancer scripts/sync-app-from-tariff-base.mjs avant de vérifier");
-assert.match(appHtml, /const DATA=JSON\.parse\(document\.getElementById\('tariff-data'\)\.textContent\)/,
+assert.match(appHtml, /const BASE=JSON\.parse\(document\.getElementById\('tariff-data'\)\.textContent\)/,
   "L'application doit démarrer depuis la copie locale sans attendre le réseau");
+assert.match(appHtml, /const DATA=tariffsOn\(dayOf\(new Date\(\)\)\)/,
+  "L'application doit choisir les tarifs en vigueur à la date du téléphone");
+assert.match(tariffTableHtml, /data\.next&&day>=data\.next\.from/, "Le tableau des tarifs doit suivre la même date de passage que l'appli");
 assert.doesNotMatch(appHtml, /fetch\([^)]*tarifs-base/, "L'application ne doit jamais attendre un fichier tarifaire");
 assert.match(appHtml, /"Tarifs TER "\+DATA\.meta\.year/, "L'année affichée doit être lue dans la base tarifaire");
 assert.match(appHtml, /state\.travelers\.length>=9/, "La limite SNCF de 9 voyageurs doit être respectée");

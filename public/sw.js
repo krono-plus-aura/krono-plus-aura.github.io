@@ -1,8 +1,8 @@
 // Service hors ligne de KRONO+.
 // FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.
 // Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
-const CACHE = "krono-v4-2026-09-02-r7-57e5a058a53b";
-const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.svg","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","tarifs-base-2026-09-02-r7.json"];
+const CACHE = "krono-v4-2026-09-02-r8-835e14113794";
+const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.svg","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","tarifs-base-2026-09-02-r8.json"];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = ["assets/recalage16/film-valide.mp4","assets/recalage16/film-720.mp4"];
 // Empreinte de chaque film : une mise à jour ne reprend le film gardé que s'il n'a pas changé.

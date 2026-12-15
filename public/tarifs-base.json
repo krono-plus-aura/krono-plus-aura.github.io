@@ -45,7 +45,7 @@
         "Résultats identiques dans les deux sens de circulation"
       ]
     },
-    "revision": 7
+    "revision": 8
   },
   "stations": [
     {
@@ -3052,7 +3052,8 @@
       "travelerType": "adult",
       "label": "Carte Liberté SNCF (-25 %)",
       "status": "Réduction Carte Liberté SNCF appliquée.",
-      "sourceRule": "Relevé direct SNCF Connect du 2 septembre 2026"
+      "sourceRule": "Relevé direct SNCF Connect du 2 septembre 2026",
+      "validUntil": "2026-12-31"
     },
     {
       "id": "adult-famille-nombreuse-30",
