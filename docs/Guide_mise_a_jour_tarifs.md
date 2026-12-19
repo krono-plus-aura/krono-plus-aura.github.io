@@ -6,6 +6,10 @@
 Cette procédure se fait sur **ordinateur**. Vous modifiez un seul fichier Excel,
 puis GitHub contrôle et publie automatiquement.
 
+> Ce guide vaut pour le **classeur 2027**, avec les 8 lignes et sa colonne
+> **Ligne**. Hamza vous prévient quand ce classeur est en place sur GitHub : ne
+> déposez rien avant.
+
 ## Avant de commencer
 
 Préparez :
@@ -46,10 +50,10 @@ GitHub contient la structure attendue.
 ## Étape 3 - repérer la bonne ligne dans Excel
 
 1. En bas d'Excel, cliquez sur la feuille **Tarifs**.
-2. Repérez la ligne avec les colonnes **Départ**, **Arrivée**, **Voyageur** et
-   **Profil / carte**.
+2. Repérez la bonne case avec les colonnes **Ligne**, **Départ**, **Arrivée**,
+   **Voyageur** et **Profil / carte**.
 
-![Colonnes permettant de repérer la ligne](images/excel-reperer-ligne.png)
+![La feuille Tarifs du classeur 2027](images/excel-tarifs-2027.png)
 
 ## Étape 4 - modifier uniquement les deux prix
 
@@ -58,14 +62,19 @@ Modifiez seulement les cellules jaunes des colonnes :
 - **Prix 2de (€)** ;
 - **Prix 1re (€)**.
 
-![Les deux colonnes modifiables](images/excel-prix-modifiables.png)
-
 Recopiez exactement les deux montants lus sur la source officielle. Ne touchez
-pas aux gares, profils, identifiants, clés, sources ou autres colonnes. N'ajoutez
-et ne supprimez aucune ligne.
+pas aux lignes, gares, profils, identifiants, clés, sources ou autres colonnes.
+N'ajoutez et ne supprimez aucune ligne.
 
-**Lyon Perrache** n'est pas dans le classeur : l'appli lui applique
-automatiquement les prix de Lyon Part-Dieu.
+Trois choses à savoir :
+
+- **Même trajet, même prix.** Un trajet présent sur plusieurs lignes porte le
+  même prix partout. Exemple : Lyon Part-Dieu - Ambérieu-en-Bugey est sur les
+  lignes de Genève, d'Annecy et de Chambéry via Aix-les-Bains. Corrigez-le partout.
+- **Carte sans prix.** Laissez ses cases vides sur toute la ligne TER : l'appli
+  cache la carte sur cette ligne. Ne la remplissez jamais à moitié.
+- **Lyon Perrache** n'est pas dans le classeur : l'appli lui applique
+  automatiquement les prix de Lyon Part-Dieu.
 
 Enregistrez en conservant exactement ce nom :
 `Base_tarifaire_KRONO_plus.xlsx`.
@@ -109,7 +118,10 @@ invité comme collaborateur. Ne partagez jamais un mot de passe.
 
 | Message | Ce qu'il faut corriger dans le classeur |
 | --- | --- |
-| Tarif manquant dans la cellule … | Une case de prix est vide. Chaque ligne doit porter un prix 2de **et** un prix 1re. |
+| Même trajet, prix différents | Le même trajet n'a pas le même prix sur deux lignes TER. Mettez le même prix aux deux lignes Excel indiquées. |
+| Un seul des deux prix est rempli | Remplissez le prix 2de **et** le prix 1re, ou laissez les deux vides. |
+| La carte … n'est remplie que sur … trajets | Remplissez la carte sur tous les trajets de la ligne TER, ou sur aucun. |
+| Plein tarif sous le minimum de la grille | Le prix « 1 voyage » est trop bas. Revérifiez le relevé. |
 | Tarif inférieur au plancher de 1,20 € | Aucun billet ne descend sous 1,20 €. Revérifiez le relevé. |
 | Tarif supérieur au maximum de 150,00 € | Une virgule est mal placée ou un zéro est en trop. Corrigez le prix. |
 | Variation de plus de 60 % par rapport au prix en ligne | Le message liste les prix concernés. S'il s'agit d'une faute, corrigez-les. S'ils sont justes, écrivez **OUI** dans la cellule **B13** de la feuille **Résumé**, puis déposez de nouveau le classeur. |
@@ -131,10 +143,8 @@ crée aucun tarif.
 
 Quatre cellules seulement y ont un effet.
 
-- **Année tarifaire** (cellule B5). Pour une simple mise à jour de prix, n'y
-  touchez pas. Au passage d'une nouvelle campagne, remplacez 2026 par 2027 :
-  l'application affichera alors « Tarifs TER 2027 ». L'année ne peut jamais
-  reculer.
+- **Année tarifaire** (cellule B5). N'y touchez pas. Les tarifs de l'année
+  suivante se préparent à part, avec Hamza.
 - **Version des données** (cellule B6). Indiquez la date de votre relevé, au
   format `2027-01-15`. **Saisissez-la en texte**, jamais avec le format Date
   d'Excel : si Excel la transforme en date, l'outil sait la rattraper, mais le

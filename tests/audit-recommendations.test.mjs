@@ -74,6 +74,12 @@ test("le service hors ligne est généré depuis son modèle et complet", async 
   assert.match(workerTemplate, /FICHIER MODÈLE/);
   assert.doesNotMatch(serviceWorker, /FICHIER MODÈLE/);
   assert.ok(offlineFiles.includes(tariffDocument.slice(1)));
+  assert.ok(offlineFiles.includes("assets/lignes.js"), "La logique des lignes doit rester disponible hors connexion");
+  // Écran du choix de ligne : les 16 bandeaux (clair et sombre) sont gardés dès l'installation.
+  const lignes = JSON.parse(await read("gestion-tarifs/lignes-2027.json")).lines.map(({ id }) => id);
+  for (const id of lignes) for (const theme of ["clair", "sombre"]) {
+    assert.ok(offlineFiles.includes(`assets/lignes/${theme}/${id}.webp`), `Bandeau absent du hors ligne : ${theme}/${id}`);
+  }
   for (const path of [...offlineFiles, ...films]) await readFile(new URL(`../public/${path}`, import.meta.url));
   assert.match(app, /assets\/recalage16\/film-720\.mp4|film-scene17\.js/);
   const scene = await read("public/assets/film-scene17.js");

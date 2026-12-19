@@ -28,11 +28,24 @@ Si Chrome propose lui-même d'installer KRONO+, touchez simplement
 **Installer**. Ensuite, ouvrez toujours KRONO+ depuis son icône sur l'écran
 d'accueil.
 
-## 2. Faire un calcul
+## 2. Choisir sa ligne
+
+À partir du 1er janvier 2027, KRONO+ couvre 8 lignes.
+
+- À chaque ouverture, la liste des lignes s'affiche. Votre dernière ligne est
+  entourée en rouge. Touchez la ligne de votre train.
+- Si vous quittez KRONO+ un instant (appel, message), votre calcul reste à
+  l'écran. Après 30 minutes, la liste revient.
+- Pour changer de ligne, touchez **Départ** ou **Arrivée**, puis **Changer de
+  ligne**. Sur Crosscall, le bouton **retour** du téléphone ramène aussi à la
+  liste.
+
+## 3. Faire un calcul
 
 1. Touchez **Départ** ou **Arrivée** pour choisir la gare. Les flèches
    inversent le trajet.
-2. Touchez le voyageur pour choisir **Adulte** ou **Enfant** et sa carte.
+2. Touchez le voyageur pour choisir **Adulte** ou **Enfant** et sa carte. Sans
+   carte : **1 voyage**.
 3. **Ajouter un voyageur** pour un groupe, jusqu'à 9.
 4. Touchez **Calculer**.
 
@@ -45,13 +58,13 @@ En haut à droite, le bouton de partage affiche un QR code de KRONO+ : un
 collègue le scanne avec l'appareil photo de son téléphone. **Envoyer le lien**
 l'envoie par SMS ou par message.
 
-## 3. Sans réseau
+## 4. Sans réseau
 
 KRONO+ marche sans réseau, même en mode avion, dès qu'il a été ouvert une fois
 avec Internet. Les nouveaux tarifs arrivent tout seuls à la prochaine ouverture
 avec Internet.
 
-## 4. En cas de souci
+## 5. En cas de souci
 
 Fermez complètement l'appli, puis rouvrez-la.
 

@@ -2,7 +2,7 @@
   "id": "/app.html",
   "name": "KRONO+ · Surclassement TER",
   "short_name": "KRONO+",
-  "description": "Calcul du surclassement TER individuel ou en groupe entre Lyon Part-Dieu et Genève.",
+  "description": "Calcul du surclassement TER individuel ou en groupe sur les lignes TER Auvergne-Rhône-Alpes.",
   "lang": "fr-FR",
   "start_url": "/app.html",
   "scope": "/",

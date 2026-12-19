@@ -1,0 +1,420 @@
+{
+  "_lisezmoi": "Lignes TER proposées dans KRONO+ à partir du 1er janvier 2027. Source des gares et de leur ordre : relevé des kilomètres de Hamza (8 itinéraires, 18/12/2026). Modifier ce fichier puis relancer la préparation du classeur.",
+  "stations": [
+    {
+      "id": "lyon-part-dieu",
+      "name": "Lyon Part-Dieu",
+      "kmNames": [
+        "Lyon Part-Dieu"
+      ]
+    },
+    {
+      "id": "meximieux-perouges",
+      "name": "Meximieux – Pérouges",
+      "kmNames": [
+        "Meximieux – Pérouges"
+      ]
+    },
+    {
+      "id": "amberieu-en-bugey",
+      "name": "Ambérieu-en-Bugey",
+      "kmNames": [
+        "Ambérieu-en-Bugey"
+      ]
+    },
+    {
+      "id": "tenay-hauteville",
+      "name": "Tenay-Hauteville",
+      "kmNames": [
+        "Tenay-Hauteville"
+      ]
+    },
+    {
+      "id": "virieu-le-grand-belley",
+      "name": "Virieu-le-Grand – Belley",
+      "kmNames": [
+        "Virieu-le-Grand – Belley"
+      ]
+    },
+    {
+      "id": "culoz",
+      "name": "Culoz",
+      "kmNames": [
+        "Culoz"
+      ]
+    },
+    {
+      "id": "seyssel-corbonod",
+      "name": "Seyssel – Corbonod",
+      "kmNames": [
+        "Seyssel – Corbonod"
+      ]
+    },
+    {
+      "id": "bellegarde-sur-valserine",
+      "name": "Bellegarde-sur-Valserine",
+      "kmNames": [
+        "Bellegarde-sur-Valserine"
+      ]
+    },
+    {
+      "id": "geneve",
+      "name": "Genève Cornavin",
+      "kmNames": [
+        "Genève",
+        "Genève Cornavin"
+      ]
+    },
+    {
+      "id": "aix-les-bains-le-revard",
+      "name": "Aix-les-Bains – Le Revard",
+      "kmNames": [
+        "Aix-les-Bains – Le Revard"
+      ]
+    },
+    {
+      "id": "albens",
+      "name": "Albens",
+      "kmNames": [
+        "Albens"
+      ]
+    },
+    {
+      "id": "rumilly",
+      "name": "Rumilly",
+      "kmNames": [
+        "Rumilly"
+      ]
+    },
+    {
+      "id": "annecy",
+      "name": "Annecy",
+      "kmNames": [
+        "Annecy"
+      ]
+    },
+    {
+      "id": "chambery-challes-les-eaux",
+      "name": "Chambéry – Challes-les-Eaux",
+      "kmNames": [
+        "Chambéry – Challes-les-Eaux"
+      ]
+    },
+    {
+      "id": "bourgoin-jallieu",
+      "name": "Bourgoin-Jallieu",
+      "kmNames": [
+        "Bourgoin-Jallieu"
+      ]
+    },
+    {
+      "id": "la-tour-du-pin",
+      "name": "La Tour-du-Pin",
+      "kmNames": [
+        "La Tour-du-Pin"
+      ]
+    },
+    {
+      "id": "pont-de-beauvoisin",
+      "name": "Pont-de-Beauvoisin",
+      "kmNames": [
+        "Pont-de-Beauvoisin"
+      ]
+    },
+    {
+      "id": "lepin-le-lac-la-bauche",
+      "name": "Lépin-le-Lac – La Bauche",
+      "kmNames": [
+        "Lépin-le-Lac – La Bauche"
+      ]
+    },
+    {
+      "id": "tarare",
+      "name": "Tarare",
+      "kmNames": [
+        "Tarare"
+      ]
+    },
+    {
+      "id": "roanne",
+      "name": "Roanne",
+      "kmNames": [
+        "Roanne"
+      ]
+    },
+    {
+      "id": "vichy",
+      "name": "Vichy",
+      "kmNames": [
+        "Vichy"
+      ]
+    },
+    {
+      "id": "riom-chatel-guyon",
+      "name": "Riom – Châtel-Guyon",
+      "kmNames": [
+        "Riom – Châtel-Guyon"
+      ]
+    },
+    {
+      "id": "clermont-ferrand",
+      "name": "Clermont-Ferrand",
+      "kmNames": [
+        "Clermont-Ferrand"
+      ]
+    },
+    {
+      "id": "la-verpilliere",
+      "name": "La Verpillière",
+      "kmNames": [
+        "La Verpillière"
+      ]
+    },
+    {
+      "id": "voiron",
+      "name": "Voiron",
+      "kmNames": [
+        "Voiron"
+      ]
+    },
+    {
+      "id": "grenoble",
+      "name": "Grenoble",
+      "kmNames": [
+        "Grenoble"
+      ]
+    },
+    {
+      "id": "vienne",
+      "name": "Vienne",
+      "kmNames": [
+        "Vienne"
+      ]
+    },
+    {
+      "id": "saint-clair-les-roches",
+      "name": "Saint-Clair – Les Roches",
+      "kmNames": [
+        "Saint-Clair – Les Roches"
+      ]
+    },
+    {
+      "id": "le-peage-de-roussillon",
+      "name": "Le Péage-de-Roussillon",
+      "kmNames": [
+        "Le Péage-de-Roussillon"
+      ]
+    },
+    {
+      "id": "saint-rambert-dalbon",
+      "name": "Saint-Rambert-d’Albon",
+      "kmNames": [
+        "Saint-Rambert-d’Albon"
+      ]
+    },
+    {
+      "id": "saint-vallier-sur-rhone",
+      "name": "Saint-Vallier-sur-Rhône",
+      "kmNames": [
+        "Saint-Vallier-sur-Rhône"
+      ]
+    },
+    {
+      "id": "tain-lhermitage-tournon",
+      "name": "Tain-l’Hermitage – Tournon",
+      "kmNames": [
+        "Tain-l’Hermitage – Tournon"
+      ]
+    },
+    {
+      "id": "valence-ville",
+      "name": "Valence Ville",
+      "kmNames": [
+        "Valence Ville"
+      ]
+    },
+    {
+      "id": "grenoble-universites-gieres",
+      "name": "Grenoble Universités – Gières",
+      "kmNames": [
+        "Grenoble Universités – Gières"
+      ]
+    },
+    {
+      "id": "saint-marcellin",
+      "name": "Saint-Marcellin",
+      "kmNames": [
+        "Saint-Marcellin"
+      ]
+    },
+    {
+      "id": "romans-bourg-de-peage",
+      "name": "Romans – Bourg-de-Péage",
+      "kmNames": [
+        "Romans – Bourg-de-Péage"
+      ]
+    },
+    {
+      "id": "valence-tgv-rhone-alpes-sud",
+      "name": "Valence TGV Rhône-Alpes Sud",
+      "kmNames": [
+        "Valence TGV Rhône-Alpes Sud"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "lyon-geneve",
+      "origin": "Lyon",
+      "destination": "Genève",
+      "via": null,
+      "stations": [
+        "lyon-part-dieu",
+        "meximieux-perouges",
+        "amberieu-en-bugey",
+        "tenay-hauteville",
+        "virieu-le-grand-belley",
+        "culoz",
+        "seyssel-corbonod",
+        "bellegarde-sur-valserine",
+        "geneve"
+      ],
+      "aliases": [
+        {
+          "id": "lyon-perrache",
+          "name": "Lyon Perrache",
+          "sameFaresAs": "lyon-part-dieu",
+          "placement": "before"
+        }
+      ],
+      "kmItinerary": "Lyon – Genève"
+    },
+    {
+      "id": "lyon-annecy",
+      "origin": "Lyon",
+      "destination": "Annecy",
+      "via": null,
+      "stations": [
+        "lyon-part-dieu",
+        "amberieu-en-bugey",
+        "culoz",
+        "aix-les-bains-le-revard",
+        "albens",
+        "rumilly",
+        "annecy"
+      ],
+      "aliases": [],
+      "kmItinerary": "Lyon – Annecy"
+    },
+    {
+      "id": "lyon-chambery-culoz",
+      "origin": "Lyon",
+      "destination": "Chambéry",
+      "via": "Aix-les-Bains",
+      "stations": [
+        "lyon-part-dieu",
+        "amberieu-en-bugey",
+        "culoz",
+        "aix-les-bains-le-revard",
+        "chambery-challes-les-eaux"
+      ],
+      "aliases": [],
+      "kmItinerary": "Lyon – Chambéry via Culoz"
+    },
+    {
+      "id": "lyon-chambery-saint-andre-le-gaz",
+      "origin": "Lyon",
+      "destination": "Chambéry",
+      "via": "Saint-André-le-Gaz",
+      "stations": [
+        "lyon-part-dieu",
+        "bourgoin-jallieu",
+        "la-tour-du-pin",
+        "pont-de-beauvoisin",
+        "lepin-le-lac-la-bauche",
+        "chambery-challes-les-eaux"
+      ],
+      "aliases": [],
+      "kmItinerary": "Lyon – Chambéry via Saint-André-le-Gaz"
+    },
+    {
+      "id": "lyon-clermont-ferrand",
+      "origin": "Lyon",
+      "destination": "Clermont-Ferrand",
+      "via": null,
+      "stations": [
+        "lyon-part-dieu",
+        "tarare",
+        "roanne",
+        "vichy",
+        "riom-chatel-guyon",
+        "clermont-ferrand"
+      ],
+      "aliases": [
+        {
+          "id": "lyon-perrache",
+          "name": "Lyon Perrache",
+          "sameFaresAs": "lyon-part-dieu",
+          "placement": "before"
+        }
+      ],
+      "kmItinerary": "Lyon – Clermont-Ferrand"
+    },
+    {
+      "id": "lyon-grenoble",
+      "origin": "Lyon",
+      "destination": "Grenoble",
+      "via": null,
+      "stations": [
+        "lyon-part-dieu",
+        "la-verpilliere",
+        "bourgoin-jallieu",
+        "la-tour-du-pin",
+        "voiron",
+        "grenoble"
+      ],
+      "aliases": [],
+      "kmItinerary": "Lyon – Grenoble"
+    },
+    {
+      "id": "lyon-valence-ville",
+      "origin": "Lyon",
+      "destination": "Valence Ville",
+      "via": null,
+      "stations": [
+        "lyon-part-dieu",
+        "vienne",
+        "saint-clair-les-roches",
+        "le-peage-de-roussillon",
+        "saint-rambert-dalbon",
+        "saint-vallier-sur-rhone",
+        "tain-lhermitage-tournon",
+        "valence-ville"
+      ],
+      "aliases": [],
+      "kmItinerary": "Lyon – Valence Ville"
+    },
+    {
+      "id": "geneve-valence-ville",
+      "origin": "Genève",
+      "destination": "Valence Ville",
+      "via": null,
+      "stations": [
+        "geneve",
+        "bellegarde-sur-valserine",
+        "seyssel-corbonod",
+        "culoz",
+        "aix-les-bains-le-revard",
+        "chambery-challes-les-eaux",
+        "grenoble-universites-gieres",
+        "grenoble",
+        "saint-marcellin",
+        "romans-bourg-de-peage",
+        "valence-tgv-rhone-alpes-sud",
+        "valence-ville"
+      ],
+      "aliases": [],
+      "kmItinerary": "Genève – Valence Ville"
+    }
+  ]
+}

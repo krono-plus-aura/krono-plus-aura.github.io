@@ -374,6 +374,13 @@ def import_tariffs(excel_path: Path, base_path: Path) -> tuple[dict, list[dict],
             raise ImportErrorWithDetails(
                 f"Année tarifaire invraisemblable dans le classeur : {excel_year}."
             )
+        # Une campagne suivante déjà prévue (bloc next) prend le relais seule à sa date : le classeur en cours garde son année.
+        planned = base.get("next")
+        if planned and excel_year >= int(planned["meta"]["year"]):
+            raise ImportErrorWithDetails(
+                f"La campagne {planned['meta']['year']} est déjà prévue à partir du {french_date(planned['from'])} : "
+                f"elle prendra le relais toute seule. Ce classeur doit garder l'année {base_year}."
+            )
         if excel_year != base_year:
             updated["meta"]["year"] = excel_year
             year_changed = True
@@ -520,14 +527,8 @@ def french_date(iso: str) -> str:
     return f"{'1er' if day.day == 1 else day.day} {MOIS[day.month - 1]} {day.year}"
 
 
-def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: str) -> tuple[dict, str]:
-    """Recopie le classeur d'une nouvelle campagne dans « next » : l'appli la prendra
-    toute seule à partir de la date « start », sans toucher aux tarifs en cours.
-
-    Mêmes règles que pour la campagne en cours : aucun prix calculé, chaque
-    combinaison relation × profil présente une seule fois, plancher 1,20 €,
-    maximum 150 €, 1re ≥ 2de, grosse variation (> 60 %) confirmée par OUI.
-    """
+def next_campaign_frame(excel_path: Path, base_path: Path, start: str, source: str) -> dict:
+    """Contrôles communs à toute campagne suivante : base, date de début, provenance, année, version, OUI."""
     try:
         base = json.loads(base_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -576,6 +577,35 @@ def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: 
         date.fromisoformat(version)
     except ValueError as error:
         raise ImportErrorWithDetails(f"Date inexistante dans la cellule « Version des données » : {version}.") from error
+    confirmation_row = next(
+        (number for number, row in summary_rows.items()
+         if str(row.get(1, "") or "").strip().startswith(CONFIRMATION_LABEL)),
+        None,
+    )
+    confirmation = (summary_value(summary_rows, confirmation_row) if confirmation_row else "").upper()
+    if confirmation not in ("", "OUI"):
+        raise ImportErrorWithDetails(f"La cellule B{confirmation_row} de la feuille Résumé doit contenir OUI ou rester vide.")
+    # Profils de la campagne : ceux de la base encore valables à la date de début, dans le même ordre.
+    profiles = [p for p in base["profiles"] if not p.get("validUntil") or p["validUntil"] >= start]
+    return {"base": base, "tariff_rows": tariff_rows, "summary_rows": summary_rows, "year": year, "version": version,
+            "confirmation": confirmation, "confirmation_row": confirmation_row, "profiles": profiles}
+
+
+def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: str,
+                         lines_path: Path | None = None) -> tuple[dict, str]:
+    """Recopie le classeur d'une nouvelle campagne dans « next » : l'appli la prendra
+    toute seule à partir de la date « start », sans toucher aux tarifs en cours.
+
+    Mêmes règles que pour la campagne en cours : aucun prix calculé, chaque
+    combinaison relation × profil présente une seule fois, plancher 1,20 €,
+    maximum 150 €, 1re ≥ 2de, grosse variation (> 60 %) confirmée par OUI.
+    Avec lines_path (fichier des lignes), voir import_next_campaign_lines.
+    """
+    if lines_path:
+        return import_next_campaign_lines(excel_path, base_path, start, source, lines_path)
+    frame = next_campaign_frame(excel_path, base_path, start, source)
+    base, tariff_rows, year, version = frame["base"], frame["tariff_rows"], frame["year"], frame["version"]
+    confirmation, confirmation_row, profiles = frame["confirmation"], frame["confirmation_row"], frame["profiles"]
 
     headers = {str(value): column for column, value in tariff_rows.get(4, {}).items() if value}
     required = ["Départ", "Arrivée", "Profil / carte", "Prix 2de (€)", "Prix 1re (€)", "Identifiant profil", "Clé relation"]
@@ -583,8 +613,6 @@ def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: 
     if missing_headers:
         raise ImportErrorWithDetails("Colonnes absentes de la feuille Tarifs : " + ", ".join(missing_headers))
 
-    # Profils de la campagne : ceux de la base encore valables à la date de début, dans le même ordre.
-    profiles = [p for p in base["profiles"] if not p.get("validUntil") or p["validUntil"] >= start]
     profile_ids = [p["id"] for p in profiles]
     pair_keys = list(base["pairs"])
     expected = {(pair_key, profile_id) for pair_key in pair_keys for profile_id in profile_ids}
@@ -628,14 +656,6 @@ def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: 
         raise ImportErrorWithDetails("Structure Excel non conforme ; " + " ; ".join(details))
 
     # Grosses variations par rapport aux prix en cours (faute de frappe probable).
-    confirmation_row = next(
-        (number for number, row in summary_rows.items()
-         if str(row.get(1, "") or "").strip().startswith(CONFIRMATION_LABEL)),
-        None,
-    )
-    confirmation = (summary_value(summary_rows, confirmation_row) if confirmation_row else "").upper()
-    if confirmation not in ("", "OUI"):
-        raise ImportErrorWithDetails(f"La cellule B{confirmation_row} de la feuille Résumé doit contenir OUI ou rester vide.")
     big_variations = []
     for (pair_key, profile_id), entry in sorted(seen.items(), key=lambda item: item[1]["row"]):
         before = base["pairs"][pair_key]["fares"][profile_id]
@@ -710,6 +730,223 @@ def import_next_campaign(excel_path: Path, base_path: Path, start: str, source: 
     return updated, report
 
 
+FAMILLES_NOMBREUSES = "famille-nombreuse"
+MINIMUM_VOYAGE = (400, 610)  # « 1 voyage à partir de 4 € » : 4,00 € en 2de, 6,10 € en 1re (grille 2027)
+
+
+def import_next_campaign_lines(excel_path: Path, base_path: Path, start: str, source: str,
+                               lines_path: Path) -> tuple[dict, str]:
+    """Campagne suivante à plusieurs lignes : une ligne de classeur par ligne TER × trajet × profil.
+
+    Un trajet commun à plusieurs lignes doit avoir le même prix partout. Sur une ligne, un profil
+    est rempli pour tous les trajets ou pour aucun : une carte sans prix est cachée sur cette ligne.
+    Aucun prix n'est calculé, complété ou recopié d'une ligne à l'autre.
+    """
+    frame = next_campaign_frame(excel_path, base_path, start, source)
+    base, tariff_rows, year, version = frame["base"], frame["tariff_rows"], frame["year"], frame["version"]
+    confirmation, confirmation_row, profiles = frame["confirmation"], frame["confirmation_row"], frame["profiles"]
+    try:
+        lignes = json.loads(Path(lines_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ImportErrorWithDetails(f"Le fichier des lignes est illisible : {error}") from error
+    order = {station["id"]: index for index, station in enumerate(lignes["stations"])}
+    names = {station["id"]: station["name"] for station in lignes["stations"]}
+    profile_ids = [p["id"] for p in profiles]
+
+    def key_of(a: str, b: str) -> str:
+        return f"{a}|{b}" if order[a] < order[b] else f"{b}|{a}"
+
+    line_pairs = {line["id"]: [key_of(a, b) for i, a in enumerate(line["stations"]) for b in line["stations"][i + 1:]]
+                  for line in lignes["lines"]}
+    for line in lignes["lines"]:
+        unknown = [s for s in line["stations"] if s not in order]
+        if unknown:
+            raise ImportErrorWithDetails(f"Ligne {line['id']} : gares absentes du fichier des lignes : {', '.join(unknown)}")
+
+    # Noms et textes des cartes : feuille Profils (colonnes « Profil / carte » et « Texte affiché »).
+    profile_rows = read_sheet(excel_path, "Profils")
+    profile_headers = {str(v): c for c, v in profile_rows.get(3, {}).items() if v}
+    for header in ("Identifiant", "Profil / carte", "Texte affiché"):
+        if header not in profile_headers:
+            raise ImportErrorWithDetails(f"Colonne « {header} » absente de la feuille Profils")
+    labels, statuses = {}, {}
+    for number in sorted(n for n in profile_rows if n >= 4):
+        row = profile_rows[number]
+        identifier = str(row.get(profile_headers["Identifiant"], "") or "").strip()
+        if identifier not in profile_ids:
+            continue
+        labels[identifier] = str(row.get(profile_headers["Profil / carte"], "") or "").strip()
+        statuses[identifier] = str(row.get(profile_headers["Texte affiché"], "") or "").strip()
+        if not labels[identifier] or not statuses[identifier]:
+            raise ImportErrorWithDetails(f"Feuille Profils, ligne {number} : nom ou texte affiché vide pour {identifier}")
+    absent = [identifier for identifier in profile_ids if identifier not in labels]
+    if absent:
+        raise ImportErrorWithDetails("Profils absents de la feuille Profils : " + ", ".join(absent))
+
+    headers = {str(value): column for column, value in tariff_rows.get(4, {}).items() if value}
+    required = ["Ligne", "Départ", "Arrivée", "Prix 2de (€)", "Prix 1re (€)", "Identifiant profil", "Clé relation"]
+    missing_headers = [header for header in required if header not in headers]
+    if missing_headers:
+        raise ImportErrorWithDetails("Colonnes absentes de la feuille Tarifs : " + ", ".join(missing_headers))
+    letter = {name: column_letters(headers[name]) for name in ("Prix 2de (€)", "Prix 1re (€)")}
+
+    expected = {(line_id, key, profile_id) for line_id, keys in line_pairs.items() for key in keys
+                for profile_id in profile_ids}
+    seen: dict[tuple[str, str, str], dict] = {}
+    for row_number in sorted(number for number in tariff_rows if number >= 5):
+        row = tariff_rows[row_number]
+        line_id, key, profile_id = (str(row.get(headers[name], "") or "").strip()
+                                    for name in ("Ligne", "Clé relation", "Identifiant profil"))
+        if not (line_id or key or profile_id):
+            continue
+        if (line_id, key, profile_id) not in expected:
+            raise ImportErrorWithDetails(f"Ligne {row_number} inconnue : {line_id} / {key} / {profile_id}")
+        if (line_id, key, profile_id) in seen:
+            raise ImportErrorWithDetails(f"Doublon ligne {row_number} : {line_id} / {key} / {profile_id}")
+        raw = [row.get(headers["Prix 2de (€)"]), row.get(headers["Prix 1re (€)"])]
+        empty = [value in (None, "") or not str(value).strip() for value in raw]
+        if all(empty):
+            seen[(line_id, key, profile_id)] = {"fares": None, "row": row_number}
+            continue
+        if any(empty):
+            raise ImportErrorWithDetails(f"Ligne {row_number} : un seul des deux prix est rempli ({line_id}, {key}, {profile_id})")
+        second = to_cents(raw[0], f"{letter['Prix 2de (€)']}{row_number}")
+        first = to_cents(raw[1], f"{letter['Prix 1re (€)']}{row_number}")
+        if first < second:
+            raise ImportErrorWithDetails(f"Ligne {row_number} : le prix 1re est inférieur au prix 2de")
+        if profile_id == "adult-none" and (second < MINIMUM_VOYAGE[0] or first < MINIMUM_VOYAGE[1]):
+            raise ImportErrorWithDetails(
+                f"Ligne {row_number} : plein tarif sous le minimum de la grille {year} "
+                f"({euro(MINIMUM_VOYAGE[0])} en 2de, {euro(MINIMUM_VOYAGE[1])} en 1re) : {euro(second)} / {euro(first)}")
+        seen[(line_id, key, profile_id)] = {"fares": [second, first], "row": row_number}
+    missing = sorted(expected - set(seen))
+    if missing:
+        raise ImportErrorWithDetails("Structure Excel non conforme ; combinaisons absentes : "
+                                     + ", ".join("/".join(m) for m in missing[:10]))
+
+    # Sur une ligne, une carte est remplie partout ou nulle part.
+    line_profiles: dict[str, list[str]] = {}
+    for line_id, keys in line_pairs.items():
+        line_profiles[line_id] = []
+        for profile_id in profile_ids:
+            filled = [seen[(line_id, key, profile_id)] for key in keys if seen[(line_id, key, profile_id)]["fares"]]
+            if filled and len(filled) != len(keys):
+                hole = next(seen[(line_id, key, profile_id)]["row"] for key in keys
+                            if not seen[(line_id, key, profile_id)]["fares"])
+                raise ImportErrorWithDetails(
+                    f"Ligne TER {line_id} : la carte {profile_id} n'est remplie que sur {len(filled)} trajets sur "
+                    f"{len(keys)} (première case vide : ligne {hole}). Remplir tous ses trajets ou aucun.")
+            if filled:
+                line_profiles[line_id].append(profile_id)
+        for required_profile in ("adult-none", "child-none"):
+            if required_profile in profile_ids and required_profile not in line_profiles[line_id]:
+                raise ImportErrorWithDetails(f"Ligne TER {line_id} : les prix « {labels[required_profile]} » sont absents.")
+
+    # Même trajet, même prix, sur toutes les lignes.
+    fares: dict[str, dict[str, list[int]]] = {}
+    first_row: dict[tuple[str, str], int] = {}
+    for (line_id, key, profile_id), entry in sorted(seen.items(), key=lambda item: item[1]["row"]):
+        if not entry["fares"]:
+            continue
+        known = fares.setdefault(key, {}).get(profile_id)
+        if known is None:
+            fares[key][profile_id] = entry["fares"]
+            first_row[(key, profile_id)] = entry["row"]
+        elif known != entry["fares"]:
+            a, _, b = key.partition("|")
+            raise ImportErrorWithDetails(
+                f"Même trajet, prix différents : {names[a]} – {names[b]} ({profile_id}) vaut {euro(known[0])} / "
+                f"{euro(known[1])} ligne {first_row[(key, profile_id)]}, mais {euro(entry['fares'][0])} / "
+                f"{euro(entry['fares'][1])} ligne {entry['row']}.")
+    pairs = {key: {"fares": {p: fares[key][p] for p in profile_ids if p in fares.get(key, {})}}
+             for key in sorted({k for keys in line_pairs.values() for k in keys},
+                               key=lambda k: (order[k.split("|")[0]], order[k.split("|")[1]]))}
+
+    # Grosses variations sur les trajets qui existent déjà (faute de frappe probable).
+    big_variations = []
+    for key, route in pairs.items():
+        before_route = base["pairs"].get(key)
+        if not before_route:
+            continue
+        for profile_id, now in route["fares"].items():
+            before = before_route["fares"].get(profile_id)
+            if not before:
+                continue
+            for index, travel_class in ((0, "2de"), (1, "1re")):
+                variation = Decimal(now[index] - before[index]) / Decimal(before[index])
+                if abs(variation) > MAX_VARIATION:
+                    big_variations.append(f"ligne {first_row[(key, profile_id)]}, {key}, {labels[profile_id]}, prix "
+                                          f"{travel_class} : {euro(before[index])} → {euro(now[index])} ({variation * 100:+.0f} %)")
+    if big_variations and confirmation != "OUI":
+        shown = "\n".join(f"- {line}" for line in big_variations[:10])
+        more = f"\n- et {len(big_variations) - 10} autre(s)" if len(big_variations) > 10 else ""
+        raise ImportErrorWithDetails(
+            f"Variation de plus de 60 % par rapport aux prix en cours :\n\n{shown}{more}\n\n"
+            f"Si ces prix sont justes, écrivez OUI dans la cellule B{confirmation_row} de la feuille Résumé. "
+            "Sinon, corrigez ces prix.")
+
+    rule = f"Relevé direct {source.strip()} du {french_date(version)}"
+    amounts = sum(len(route["fares"]) for route in pairs.values())
+    next_campaign = {
+        "from": start,
+        "meta": {
+            "year": year,
+            "label": f"Tarifs TER {year} — {len(lignes['lines'])} lignes, {len(profiles)} profils",
+            "version": version,
+            "sources": [{"label": source.strip(), "checkedAt": version}],
+            "profileCount": len(profiles),
+            "audit": {"lines": len(lignes["lines"]), "relations": len(pairs), "profiles": len(profiles),
+                      "tariffLines": amounts, "amounts": amounts * 2},
+        },
+        "stations": [{"id": station["id"], "name": station["name"]} for station in lignes["stations"]],
+        "lines": [
+            {"id": line["id"], "origin": line["origin"], "destination": line["destination"], "via": line["via"],
+             "stations": line["stations"], "aliases": line["aliases"], "profiles": line_profiles[line["id"]],
+             "images": {"light": f"assets/lignes/clair/{line['id']}.webp", "dark": f"assets/lignes/sombre/{line['id']}.webp"}}
+            for line in lignes["lines"]
+        ],
+        "profiles": [
+            {"id": p["id"], "travelerType": p["travelerType"], "label": labels[p["id"]],
+             "status": statuses[p["id"]], "sourceRule": rule}
+            for p in profiles
+        ],
+        "pairs": pairs,
+    }
+    updated = copy.deepcopy(base)
+    changed = base.get("next") != next_campaign
+    updated["next"] = next_campaign
+    if changed:
+        updated["meta"]["revision"] = int(base["meta"].get("revision", 0)) + 1
+
+    hidden = []
+    for line in lignes["lines"]:
+        absent_ids = [p for p in profile_ids if p not in line_profiles[line["id"]]]
+        family = [p for p in absent_ids if FAMILLES_NOMBREUSES in p]
+        others = [labels[p] for p in absent_ids if FAMILLES_NOMBREUSES not in p]
+        parts = ([f"{len(family)} cartes Familles Nombreuses absentes (cachées dans l'appli)"] if family else []) + \
+                ([f"autres cartes absentes : {', '.join(others)}"] if others else [])
+        hidden.append(f"- {line['id']} : " + (" ; ".join(parts) if parts else "toutes les cartes ont leurs prix"))
+    report = "\n".join([
+        f"# Campagne {year} préparée — {len(lignes['lines'])} lignes",
+        "",
+        f"- En vigueur à partir du : {french_date(start)}",
+        f"- Prix reçus le : {french_date(version)} — {source.strip()}",
+        f"- Profils : {len(profiles)} (retirés : "
+        + (", ".join(p["label"] for p in base["profiles"] if p["id"] not in profile_ids) or "aucun") + ")",
+        f"- Trajets distincts : {len(pairs)} — lignes du classeur contrôlées : {len(seen)}",
+        f"- Montants publiés : {amounts * 2}",
+        f"- Grosses variations confirmées par OUI : {len(big_variations)}",
+        f"- Révision technique : {base['meta']['revision']} → {updated['meta']['revision']}",
+        "",
+        "## Cartes par ligne",
+        *hidden,
+        "",
+        "Les tarifs en cours ne sont pas modifiés. Aucun tarif n'a été calculé, arrondi, déduit ni complété.",
+        "",
+    ])
+    return updated, report
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Importer les tarifs validés depuis Excel")
     parser.add_argument("--excel", required=True, type=Path)
@@ -720,11 +957,13 @@ def main() -> int:
     parser.add_argument("--campagne-suivante", metavar="AAAA-MM-JJ",
                         help="Classeur d'une nouvelle campagne, en vigueur à partir de cette date (tarifs en cours inchangés)")
     parser.add_argument("--source", default="", help="Provenance des prix de la campagne suivante")
+    parser.add_argument("--lignes", type=Path, help="Fichier des lignes : campagne suivante à plusieurs lignes TER")
     args = parser.parse_args()
 
     if args.campagne_suivante:
         try:
-            updated, report = import_next_campaign(args.excel, args.base, args.campagne_suivante, args.source)
+            updated, report = import_next_campaign(args.excel, args.base, args.campagne_suivante, args.source,
+                                                   args.lignes)
         except ImportErrorWithDetails as error:
             print(f"CAMPAGNE SUIVANTE BLOQUÉE : {error}", file=sys.stderr)
             return 1

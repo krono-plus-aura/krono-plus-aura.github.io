@@ -10,3 +10,9 @@
 
 # Dossier de travail des mises a jour tarifaires (genere par GitHub Actions)
 /preparation/
+
+# Courbe tarifaire : document interne, jamais dans le dépôt
+/donnees-internes/
+*[Cc]ourbe_*
+*[Cc]ourbe*.pdf
+courbe-*.csv

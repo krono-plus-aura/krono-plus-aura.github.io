@@ -65,7 +65,9 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         'date Excel numérique': {'Résumé': {'B6': 46268}},
     }
     for name, cells in valid.items():
-        base_path.write_text(json.dumps(baseline))
+        # Changer l'année du classeur en cours n'a de sens que si aucune campagne suivante n'est prévue.
+        start_base = {k: v for k, v in baseline.items() if k != 'next'} if name == 'campagne suivante' else baseline
+        base_path.write_text(json.dumps(start_base))
         change_cells(excel, cells)
         updated, changes, report = module['import_tariffs'](excel, base_path)
         base_path.write_text(json.dumps(updated))
@@ -97,6 +99,8 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
         'au-dessus du maximum, même avec OUI': ({'Tarifs': {'H5': 150.1}, 'Résumé': {'B13': 'OUI'}}, '150,00'),
         'OUI oublié depuis la mise à jour précédente': ({'Tarifs': {'G5': 9.7}, 'Résumé': {'B13': 'OUI'}}, 'contient encore OUI'),
         'confirmation illisible': ({'Résumé': {'B13': 'peut-être'}}, 'OUI ou rester vide'),
+        **({'année de la campagne déjà prévue': ({'Résumé': {'B5': baseline['next']['meta']['year'], 'B6': '2027-01-15'}}, 'déjà prévue')}
+           if baseline.get('next') else {}),
         'ancien classeur (version plus ancienne)': ({'Tarifs': {'G5': 9.5}, 'Résumé': {'B6': '2026-08-15'}}, 'plus ancien que les tarifs en ligne'),
         'ancien classeur (date au format Excel)': ({'Résumé': {'B6': 46265}}, 'plus ancien que les tarifs en ligne'),
     }
@@ -196,3 +200,98 @@ with tempfile.TemporaryDirectory(prefix='krono-scenarios-') as temporary:
     else:
         raise AssertionError('Carte Liberté SNCF acceptée dans la campagne suivante')
     print('BLOQUÉ (campagne suivante) : Carte Liberté SNCF')
+
+    # --- Prix lus sur une courbe tarifaire (prix par km et par réduction) ---
+    # Courbe d'ESSAI fabriquée ici : la vraie courbe est un document interne, jamais dans ce dépôt.
+    courbe = runpy.run_path(str(ROOT / 'scripts/courbe-tarifaire.py'))
+    colonnes = courbe['COLONNES']
+    hors_courbe = courbe['HORS_COURBE']
+    profils_courbe = courbe['COLONNE_DU_PROFIL'][year]
+    assert set(profils_courbe) | hors_courbe == {p['id'] for p in baseline['profiles'] if p['id'] not in retired}
+
+    def ligne_essai(km):
+        valeurs = []
+        for plein, plancher in ((300 + 20 * km, 120), (((300 + 20 * km) * 15) // 100 * 10, 180)):
+            for colonne in colonnes:
+                reduction = 0 if colonne == 'plein' else float(colonne)
+                valeurs.append(max(plancher, int(round(plein * (100 - reduction) / 1000)) * 10))
+        return valeurs
+
+    essai = {km: ligne_essai(km) for km in range(1, 300)}
+    with tempfile.TemporaryDirectory(prefix='krono-courbe-') as interne:
+        interne = Path(interne)
+        csv_courbe = interne / 'courbe-essai.csv'
+        courbe['ecrire_courbe'](essai, csv_courbe)
+        assert courbe['lire_courbe'](csv_courbe) == essai, 'La courbe relue doit être identique'
+        # km tarifaires d'essai, donnés gare par gare depuis Lyon Part-Dieu
+        km_gare = {'Lyon Part-Dieu': 0}
+        for station in baseline['stations'][1:]:
+            km_gare[station['name']] = baseline['pairs'][f"lyon-part-dieu|{station['id']}"]['km']
+        km_fichier = interne / 'km.csv'
+        km_fichier.write_text('Gare;km\n' + ''.join(f'{nom};{km}\n' for nom, km in km_gare.items()), encoding='utf-8')
+        rempli_courbe = project / 'gestion-tarifs/rempli-courbe.xlsx'
+        commande = ['python3', 'scripts/courbe-tarifaire.py', 'remplir-classeur', '--classeur', str(empty),
+                    '--courbe', str(csv_courbe), '--km', str(km_fichier), '--sortie', str(rempli_courbe)]
+        run(*commande, cwd=project)
+        lignes = module['read_sheet'](rempli_courbe, 'Tarifs')
+        vides = 0
+        for number in sorted(n for n in lignes if n >= 5):
+            row = lignes[number]
+            pair, profile = row[header['Clé relation']], row[header['Identifiant profil']]
+            second, first = row.get(header['Prix 2de (€)']), row.get(header['Prix 1re (€)'])
+            if profile in hors_courbe:
+                assert second in (None, '') and first in (None, ''), 'Un profil hors courbe doit rester vide'
+                vides += 1
+                continue
+            index = colonnes.index(profils_courbe[profile])
+            attendu = essai[baseline['pairs'][pair]['km']]
+            assert module['to_cents'](second, 'G') == attendu[index], (pair, profile, second)
+            assert module['to_cents'](first, 'H') == attendu[len(colonnes) + index], (pair, profile, first)
+        assert vides == len(baseline['pairs']) * len(hors_courbe)
+        # Familles Nombreuses vides : la campagne ne peut pas passer (choix « tout attendre »).
+        base_path.write_text(json.dumps(baseline))
+        change_cells(filled, {'Résumé': {'B6': '2026-12-20'}}, workbook=rempli_courbe)
+        try:
+            module['import_next_campaign'](filled, base_path, start, 'Courbe tarifaire 2027')
+        except module['ImportErrorWithDetails'] as error:
+            assert 'manquant' in str(error), str(error)
+        else:
+            raise AssertionError('Campagne acceptée sans les prix Familles Nombreuses')
+        print('BLOQUÉ (courbe) : prix Familles Nombreuses absents')
+        # Avec les Familles Nombreuses (prix d'essai), la campagne passe.
+        fn = {}
+        for number in sorted(n for n in lignes if n >= 5):
+            pair, profile = lignes[number][header['Clé relation']], lignes[number][header['Identifiant profil']]
+            if profile in hors_courbe:
+                second, first = baseline['pairs'][pair]['fares'][profile]
+                fn[f"{letter(header['Prix 2de (€)'])}{number}"] = second / 100
+                fn[f"{letter(header['Prix 1re (€)'])}{number}"] = first / 100
+        change_cells(filled, {'Tarifs': fn, 'Résumé': {'B6': '2026-12-20'}}, workbook=rempli_courbe)
+        updated, _ = module['import_next_campaign'](filled, base_path, start, 'Courbe tarifaire 2027')
+        assert updated['next']['pairs']['lyon-part-dieu|geneve']['fares']['adult-none'] == [essai[173][0], essai[173][len(colonnes)]]
+        print('OK : prix lus sur la courbe, Familles Nombreuses laissées vides')
+
+        refus = {
+            'courbe rangée dans le dépôt': (['--courbe', str(project / 'courbe.csv')], 'document interne'),
+            'gare sans km': (['--km', str(interne / 'km-incomplet.csv')], 'Genève'),
+            'km non entier': (['--km', str(interne / 'km-decimal.csv')], 'entier'),
+        }
+        shutil.copy(csv_courbe, project / 'courbe.csv')
+        (interne / 'km-incomplet.csv').write_text(''.join(f'{n};{k}\n' for n, k in km_gare.items() if n != 'Genève'), encoding='utf-8')
+        (interne / 'km-decimal.csv').write_text(''.join(f'{n};{k},5\n' for n, k in km_gare.items()), encoding='utf-8')
+        for name, (options, message) in refus.items():
+            essai_commande = list(commande)
+            essai_commande[essai_commande.index(options[0]) + 1] = options[1]
+            result = subprocess.run(essai_commande, cwd=project, text=True, capture_output=True)
+            assert result.returncode != 0 and message in result.stdout + result.stderr, result.stdout + result.stderr
+            print('BLOQUÉ (courbe) :', name)
+        # Une courbe incohérente (colonnes inversées) est refusée.
+        abimee = dict(essai)
+        abimee[50] = essai[50][:1] + [essai[50][2], essai[50][1]] + essai[50][3:]
+        try:
+            courbe['ecrire_courbe'](abimee, interne / 'abimee.csv')
+        except SystemExit as error:
+            assert 'km 50' in str(error), str(error)
+        else:
+            raise AssertionError('Courbe incohérente acceptée')
+        print('BLOQUÉ (courbe) : colonnes de réduction dans le désordre')

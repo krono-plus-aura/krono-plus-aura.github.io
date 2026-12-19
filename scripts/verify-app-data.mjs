@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { checkNextLines } from "./verifier-lignes.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const [appHtml, tariffTableHtml, tariffBase, fallbackCss, serviceWorker, manifestText] = await Promise.all([
@@ -120,8 +121,7 @@ const isoDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value
 for (const profile of data.profiles) {
   if (profile.validUntil !== undefined) assert.ok(isoDay(profile.validUntil), `Date de fin invalide : ${profile.id}`);
 }
-// FAQ tarifaire 2027 : les cartes nationales (Liberté, Avantage) ne donnent plus de réduction sur les TER
-// Auvergne-Rhône-Alpes à partir du 1er janvier 2027, trajets vers Genève compris (choix de Hamza).
+// Choix de Hamza : la Carte Liberté SNCF n'est plus proposée à partir du 1er janvier 2027.
 const nationalCard = data.profiles.find(({ id }) => id === "adult-liberte-nationale");
 if (nationalCard) {
   assert.equal(nationalCard.validUntil, "2026-12-31", "La Carte Liberté SNCF ne doit plus être proposée à partir du 1er janvier 2027");
@@ -131,15 +131,21 @@ if (nationalCard) {
 if (data.next !== undefined) {
   const next = data.next;
   const campaign = `Tarifs ${next.meta?.year}`;
-  assert.deepEqual(Object.keys(next).sort(), ["from", "meta", "pairs", "profiles"],
-    "La campagne suivante contient uniquement from, meta, profiles et pairs");
+  // Campagne à plusieurs lignes TER (à partir de 2027) : contrôles propres, dans verifier-lignes.mjs.
+  if (next.lines) {
+    await checkNextLines(next, new URL("../public/", import.meta.url));
+  } else {
+    assert.deepEqual(Object.keys(next).sort(), ["from", "meta", "pairs", "profiles"],
+      "La campagne suivante contient uniquement from, meta, profiles et pairs");
+    assert.equal(next.meta.audit.tariffLines, Object.keys(next.pairs).length * next.profiles.length, `${campaign} : relations × profils`);
+    checkFares(next.pairs, next.profiles, campaign);
+  }
   assert.ok(isoDay(next.from), "La date de début de la campagne suivante doit être au format AAAA-MM-JJ");
   assert.ok(Number.isInteger(next.meta.year) && next.meta.year > data.meta.year,
     "La campagne suivante doit porter une année postérieure à la campagne en cours");
   assert.ok(next.from.startsWith(`${next.meta.year}-`), "La campagne suivante commence dans son année");
   assert.ok(isoDay(next.meta.version), `${campaign} : la version des données doit être une date AAAA-MM-JJ`);
   assert.equal(next.meta.profileCount, next.profiles.length, `${campaign} : profileCount doit refléter le nombre réel de profils`);
-  assert.equal(next.meta.audit.tariffLines, Object.keys(next.pairs).length * next.profiles.length, `${campaign} : relations × profils`);
   assert.equal(next.meta.audit.amounts, next.meta.audit.tariffLines * 2, `${campaign} : deux montants par ligne`);
   assert.ok(next.meta.sources.length > 0 && next.meta.sources.every(({ label }) => label), `${campaign} : la provenance des prix doit être indiquée`);
   assert.deepEqual(next.profiles.map(({ id }) => id), profileIds.filter((id) => id !== "adult-liberte-nationale"),
@@ -153,7 +159,6 @@ if (data.next !== undefined) {
     `${campaign} : la réduction illico LIBERTÉ en semaine passe à 30 %`);
   assert.equal(next.profiles.find(({ id }) => id === "adult-illico-liberte-weekend").label, "illico LIBERTÉ — Week-end / Jour férié (-50 %)",
     `${campaign} : le libellé illico LIBERTÉ principal est incorrect`);
-  checkFares(next.pairs, next.profiles, campaign);
 }
 
 assert.ok(!profileIds.includes("child-illico-jeunes"), "Un enfant de 4–11 ans ne doit jamais recevoir illico LIBERTÉ JEUNES");
@@ -180,6 +185,9 @@ const embeddedTariffs = appHtml.match(/<!-- TARIFF_DATA_START -->\s*<script id="
 assert.ok(embeddedTariffs, "La copie locale générée des tarifs est absente de l'application");
 assert.deepEqual(JSON.parse(embeddedTariffs[1]), data,
   "La copie locale doit reproduire exactement public/tarifs-base.json — lancer scripts/sync-app-from-tariff-base.mjs avant de vérifier");
+const lignesCopie = appHtml.match(/<!-- LIGNES_START -->\s*<script>([\s\S]*?)<\/script>\s*<!-- LIGNES_END -->/);
+assert.ok(lignesCopie && lignesCopie[1] === `\n${await read("public/assets/lignes.js")}`,
+  "La copie de la logique des lignes dans app.html doit reproduire public/assets/lignes.js — lancer scripts/sync-app-from-tariff-base.mjs avant de vérifier");
 assert.match(appHtml, /const BASE=JSON\.parse\(document\.getElementById\('tariff-data'\)\.textContent\)/,
   "L'application doit démarrer depuis la copie locale sans attendre le réseau");
 assert.match(appHtml, /const DATA=tariffsOn\(dayOf\(new Date\(\)\)\)/,
@@ -188,8 +196,11 @@ assert.match(tariffTableHtml, /data\.next&&day>=data\.next\.from/, "Le tableau d
 assert.doesNotMatch(appHtml, /fetch\([^)]*tarifs-base/, "L'application ne doit jamais attendre un fichier tarifaire");
 assert.match(appHtml, /"Tarifs TER "\+DATA\.meta\.year/, "L'année affichée doit être lue dans la base tarifaire");
 assert.match(appHtml, /state\.travelers\.length>=9/, "La limite SNCF de 9 voyageurs doit être respectée");
-assert.match(appHtml, /DATA\.stationAliases/, "L'application doit proposer les gares assimilées (Lyon Perrache)");
-assert.match(tariffTableHtml, /data\.stationAliases/, "Le tableau des tarifs doit signaler les gares assimilées");
+assert.match(appHtml, /KronoLignes\.lineStations\(DATA,/, "L'application doit proposer les gares assimilées (Lyon Perrache)");
+assert.match(await read("public/assets/lignes.js"), /data\.stationAliases/, "En 2026, les gares assimilées viennent de la base");
+// Gares assimilées : la page des tarifs les lit avec la logique des lignes de l'appli (data.stationAliases en 2026, aliases de la ligne en 2027).
+assert.match(tariffTableHtml, /<script src="\/assets\/lignes\.js"><\/script>/, "Le tableau des tarifs doit charger la logique des lignes");
+assert.match(tariffTableHtml, /KronoLignes\.lineStations\(data,[^\n]*sameFares/, "Le tableau des tarifs doit signaler les gares assimilées");
 assert.doesNotMatch(appHtml, /chatgpt\.site/, "Aucune balise ne doit plus désigner l'ancien hébergement ChatGPT Sites");
 assert.doesNotMatch(tariffTableHtml, /chatgpt\.site/, "Aucune balise ne doit plus désigner l'ancien hébergement ChatGPT Sites");
 assert.match(appHtml, /<link rel="manifest" href="\/manifest\.webmanifest"\/>/);

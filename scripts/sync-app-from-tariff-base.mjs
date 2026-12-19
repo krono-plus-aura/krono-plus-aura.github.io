@@ -17,6 +17,10 @@ const fallbackUrl = at("tarifs-secours.css");
 const swUrl = at("sw.js");
 const workerTemplateUrl = new URL("./sw-modele.js", import.meta.url);
 
+// Bandeaux de l'écran du choix de ligne : toutes les images présentes, en clair et en sombre.
+const LIGNES_IMAGES = (await Promise.all(["clair", "sombre"].map(async (theme) =>
+  (await readdir(at(`assets/lignes/${theme}/`))).filter((name) => name.endsWith(".webp")).sort()
+    .map((name) => `assets/lignes/${theme}/${name}`)))).flat();
 // Fichiers gardés hors ligne dès l'installation (adresses relatives à sw.js, à la racine du site).
 const OFFLINE_FILES = [
   "manifest.webmanifest",
@@ -30,6 +34,8 @@ const OFFLINE_FILES = [
   "assets/film-scene17.js",
   "assets/recalage16/quai.webp",
   "assets/recalage16/suivi-film.json",
+  "assets/lignes.js",
+  ...LIGNES_IMAGES,
 ];
 // Films : l'appareil n'en télécharge qu'un (720p ou Full HD selon son écran), gardé dès la première lecture.
 // Les adresses sont écrites exactement comme la page les transmet au service hors ligne.
@@ -89,6 +95,16 @@ appHtml = remplacer(
   (_match, opening, closing) => `${opening}${inlineTariffData}${closing}`,
   "public/app.html",
   "la copie locale générée de la base tarifaire",
+);
+
+// Logique des lignes (assets/lignes.js) recopiée dans la page : aucun chargement de plus à l'ouverture, même sur réseau faible.
+const lignesJs = await readFile(at("assets/lignes.js"), "utf8");
+appHtml = remplacer(
+  appHtml,
+  /(<!-- LIGNES_START -->\s*<script>)[\s\S]*?(<\/script>\s*<!-- LIGNES_END -->)/,
+  (_match, opening, closing) => `${opening}\n${lignesJs}${closing}`,
+  "public/app.html",
+  "la copie de la logique des lignes",
 );
 
 // Page « base tarifaire » : fichier versionné et valeurs affichées avant l'exécution du JavaScript.

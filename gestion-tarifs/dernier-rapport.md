@@ -1,24 +1,21 @@
-# Résumé de la mise à jour tarifaire
+# Campagne 2027 préparée — 8 lignes
 
-## Résultat
+- En vigueur à partir du : 1er janvier 2027
+- Prix reçus le : 18 décembre 2026 — Courbe tarifaire
+- Profils : 18 (retirés : Carte Liberté SNCF (-25 %))
+- Trajets distincts : 184 — lignes du classeur contrôlées : 3708
+- Montants publiés : 3680
+- Grosses variations confirmées par OUI : 0
+- Révision technique : 8 → 9
 
-- Structure Excel : conforme
-- Gares : 9
-- Relations : 36
-- Profils : 19
-- Lignes contrôlées : 684
-- Montants contrôlés : 1368
-- Vérification technique complète : réussie
-- Lignes tarifaires modifiées : 0
-- Année tarifaire : 2026 → 2026
-- Version des données : 2026-09-02 → 2026-09-02
-- Révision technique : 7 → 7
+## Cartes par ligne
+- lyon-geneve : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-annecy : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-chambery-culoz : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-chambery-saint-andre-le-gaz : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-clermont-ferrand : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-grenoble : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- lyon-valence-ville : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
+- geneve-valence-ville : 8 cartes Familles Nombreuses absentes (cachées dans l'appli)
 
-## Information
-
-Aucun tarif n'a changé.
-
-## Règle de sécurité
-
-Le convertisseur a uniquement recopié les deux prix présents dans Excel. Il n'a calculé, arrondi, déduit ni complété aucun tarif.
-Les informations de provenance sont conservées sans modification. Une provenance commerciale à confirmer ne devient pas confirmée par ce contrôle technique.
+Les tarifs en cours ne sont pas modifiés. Aucun tarif n'a été calculé, arrondi, déduit ni complété.

@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "displayName": "KRONO+",
-  "description": "Application interne de calcul du surclassement TER Lyon Part-Dieu <-> Geneve.",
+  "description": "Application interne de calcul du surclassement TER Auvergne-Rhone-Alpes.",
   "type": "module",
   "engines": {
     "node": ">=22"

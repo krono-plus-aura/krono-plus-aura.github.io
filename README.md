@@ -1,7 +1,8 @@
 # Surclassement KRONO +
 
 Application interne de calcul du surclassement TER de la 2de vers la 1re classe
-sur l’axe Lyon Part-Dieu ↔ Genève.
+en Auvergne-Rhône-Alpes : Lyon Part-Dieu ↔ Genève en 2026, huit lignes à partir
+du 1er janvier 2027.
 
 Site public : <https://krono-plus-aura.github.io>
 
@@ -20,7 +21,7 @@ Cette version reprend à l’identique l’application finale validée :
 - 1 368 montants de classe, enregistrés en centimes ;
 - calcul automatique du surclassement : prix 1re − prix 2de.
 
-La base active porte la version tarifaire `2026-09-02`, révision `7`.
+La base active porte la version tarifaire `2026-09-02`.
 
 Ces nombres décrivent l'état actuel : ils ne sont plus figés dans les contrôles.
 Une hausse de prix ou une nouvelle campagne tarifaire passent la chaîne de
@@ -32,6 +33,22 @@ Lyon Perrache n'est pas dans le classeur Excel : `stationAliases` dans
 lui applique tous les prix de Lyon Part-Dieu. L'import Excel conserve cette
 déclaration. Un trajet entre Perrache et Part-Dieu n'existe pas : chacune est
 grisée quand l'autre est déjà choisie.
+
+## Huit lignes à partir du 1er janvier 2027
+
+Le bloc `next` de `public/tarifs-base.json` contient les huit lignes, les prix
+et les noms de cartes 2027. L'appli le prend toute seule le 1er janvier 2027 à
+minuit ; avant, rien ne change à l'écran.
+
+- L'agent choisit sa ligne à chaque ouverture (la dernière utilisée est
+  entourée), puis retrouve l'écran habituel. `public/assets/lignes.js` porte ces règles.
+- `gestion-tarifs/lignes-2027.json` liste les lignes et leurs gares ;
+  `gestion-tarifs/Base_tarifaire_KRONO_plus_2027.xlsx` porte leurs prix.
+- Un même trajet a le même prix sur toutes les lignes. Une carte sans prix sur
+  une ligne y est cachée.
+- Tant que la campagne 2027 est prévue, le classeur en cours garde l'année 2026.
+  En janvier, le classeur 2027 prendra sa place, sous le même nom : les guides de
+  mise à jour décrivent ce classeur.
 
 ## Règles absolues
 
@@ -113,6 +130,9 @@ ne faut jamais partager un mot de passe.
 
 ## Mise à jour rapide des tarifs
 
+> Le guide PDF décrit le classeur 2027 à huit lignes. Hamza prévient quand ce classeur
+> est en place sur GitHub : ne déposez rien avant.
+
 1. Ouvrir `gestion-tarifs/Base_tarifaire_KRONO_plus.xlsx`.
 2. Modifier uniquement les colonnes **Prix 2de (€)** et **Prix 1re (€)**.
 3. Enregistrer le fichier sans changer son nom.
@@ -129,12 +149,38 @@ GitHub contrôle toutes les lignes et tous les montants du classeur, génère le
 JSON et le cache hors connexion, puis publie le site. Il n'y a aucun JSON à
 modifier, aucune IA à utiliser et aucune commande à saisir.
 
-Pour une nouvelle campagne tarifaire, modifier en plus la cellule **Année
-tarifaire** de la feuille **Résumé** du classeur. La cellule **Version des
-données** doit rester saisie en texte, au format `AAAA-MM-JJ`.
+La cellule **Version des données** de la feuille **Résumé** doit rester saisie
+en texte, au format `AAAA-MM-JJ`. Une nouvelle campagne tarifaire se prépare à
+part, avec `--campagne-suivante` : la cellule **Année tarifaire** ne se change
+pas à la main.
 
 Le guide détaillé `docs/Guide_mise_a_jour_tarifs.md`, également fourni en PDF
 illustré (`docs/Guide_mise_a_jour_tarifs_KRONO_plus.pdf`), décrit cette procédure.
+
+## Prix lus sur une courbe tarifaire
+
+Une courbe tarifaire donne, pour chaque distance, le prix 2de et
+1re au plein tarif et pour chaque taux de réduction. C'est un **document
+interne** : il reste sur le PC (par exemple `C:\kp\donnees-internes`) et
+n'entre jamais dans ce dépôt public. L'outil refuse d'ailleurs de lire ou
+d'écrire une courbe rangée dans le dépôt.
+
+```text
+python3 scripts/courbe-tarifaire.py lire-pdf --pdf <courbe.pdf> --sortie <hors dépôt>/courbe.csv
+python3 scripts/courbe-tarifaire.py remplir-classeur --classeur <classeur de la campagne> \
+    --courbe <hors dépôt>/courbe.csv --km <km tarifaires>.csv --sortie <classeur rempli>
+```
+
+- `lire-pdf` recopie la courbe et la contrôle : km sans trou, prix qui ne
+  baissent jamais quand la distance augmente, réductions dans l'ordre,
+  1re ≥ 2de.
+- `remplir-classeur` recopie chaque prix tel quel, depuis la ligne des **km
+  tarifaires** du trajet et la colonne de réduction du profil (correspondance
+  validée par le propriétaire, dans `COLONNE_DU_PROFIL`). Le fichier des km
+  contient soit `gare;km` (distance depuis le départ de la ligne), soit
+  `départ;arrivée;km`.
+- Les Familles Nombreuses ne suivent pas la courbe : leurs cases restent vides,
+  et la campagne ne peut pas être importée tant qu'elles ne sont pas remplies.
 
 ## Contrôles locaux facultatifs
 
