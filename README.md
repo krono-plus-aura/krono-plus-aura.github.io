@@ -179,8 +179,9 @@ python3 scripts/courbe-tarifaire.py remplir-classeur --classeur <classeur de la 
   validée par le propriétaire, dans `COLONNE_DU_PROFIL`). Le fichier des km
   contient soit `gare;km` (distance depuis le départ de la ligne), soit
   `départ;arrivée;km`.
-- Les Familles Nombreuses ne suivent pas la courbe : leurs cases restent vides,
-  et la campagne ne peut pas être importée tant qu'elles ne sont pas remplies.
+- Les Familles Nombreuses ne suivent pas la courbe : l'outil laisse leurs cases
+  vides. Elles sont remplies à part, depuis le barème national publié dans les
+  conditions de vente TER. Une ligne sans ces prix cache ces cartes dans l'appli.
 
 ## Contrôles locaux facultatifs
 

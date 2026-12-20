@@ -57,7 +57,7 @@
 const select=document.getElementById("discount"),lineSelect=document.getElementById("ligne"),rows=document.getElementById("fare-rows"),profile=document.getElementById("active-profile");
 const money=cents=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(cents/100);
 let data;
-try{const response=await fetch("/tarifs-base-2026-09-02-r9.json",{cache:"no-cache"});if(!response.ok)throw new Error("Base indisponible");data=await response.json()}catch(error){rows.innerHTML='<tr><td class="error" colspan="5">La base tarifaire n’a pas pu être chargée.</td></tr>';console.error(error);return}
+try{const response=await fetch("/tarifs-base-2026-09-02-r10.json",{cache:"no-cache"});if(!response.ok)throw new Error("Base indisponible");data=await response.json()}catch(error){rows.innerHTML='<tr><td class="error" colspan="5">La base tarifaire n’a pas pu être chargée.</td></tr>';console.error(error);return}
 // Mêmes tarifs que l'appli ce jour-là : campagne suivante à partir de sa date, profils plus valables retirés.
 {const d=new Date(),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),next=data.next&&day>=data.next.from?data.next:null;
  if(next)data={...data,meta:{...data.meta,...next.meta},stations:next.stations||data.stations,lines:next.lines,profiles:next.profiles,pairs:next.pairs};
