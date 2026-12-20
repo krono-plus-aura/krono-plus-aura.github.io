@@ -45,7 +45,7 @@
         "Résultats identiques dans les deux sens de circulation"
       ]
     },
-    "revision": 11
+    "revision": 12
   },
   "stations": [
     {
@@ -9261,76 +9261,76 @@
       "culoz|valence-tgv-rhone-alpes-sud": {
         "fares": {
           "adult-none": [
-            3890,
-            5910
+            4350,
+            6610
           ],
           "adult-illico-liberte-weekday": [
-            2730,
-            4140
+            3050,
+            4630
           ],
           "adult-illico-liberte-weekend": [
-            1950,
-            2960
+            2180,
+            3310
           ],
           "adult-illico-liberte-weekend-companion": [
-            1950,
-            2960
+            2180,
+            3310
           ],
           "adult-illico-jeunes": [
-            1950,
-            2960
+            2180,
+            3310
           ],
           "adult-famille-nombreuse-30": [
-            2130,
-            3650
+            2380,
+            4080
           ],
           "adult-famille-nombreuse-40": [
-            1820,
-            3340
+            2040,
+            3740
           ],
           "adult-famille-nombreuse-50": [
-            1520,
-            3040
+            1700,
+            3400
           ],
           "adult-famille-nombreuse-75": [
-            760,
-            2280
+            850,
+            2550
           ],
           "adult-military": [
-            980,
-            1480
+            1090,
+            1660
           ],
           "adult-family-military": [
-            2340,
-            3550
+            2610,
+            3970
           ],
           "child-none": [
-            1950,
-            2960
+            2180,
+            3310
           ],
           "child-illico-liberte-weekend-companion": [
-            980,
-            1480
+            1090,
+            1660
           ],
           "child-family-military": [
-            1170,
-            1780
+            1310,
+            1990
           ],
           "child-famille-nombreuse-30": [
-            1070,
-            1830
+            1190,
+            2040
           ],
           "child-famille-nombreuse-40": [
-            910,
-            1670
+            1020,
+            1870
           ],
           "child-famille-nombreuse-50": [
-            760,
-            1520
+            850,
+            1700
           ],
           "child-famille-nombreuse-75": [
-            380,
-            1140
+            430,
+            1280
           ]
         }
       },
@@ -10021,76 +10021,76 @@
       "seyssel-corbonod|valence-tgv-rhone-alpes-sud": {
         "fares": {
           "adult-none": [
-            4100,
-            6230
+            4580,
+            6960
           ],
           "adult-illico-liberte-weekday": [
-            2870,
-            4370
+            3210,
+            4880
           ],
           "adult-illico-liberte-weekend": [
-            2050,
-            3120
+            2290,
+            3480
           ],
           "adult-illico-liberte-weekend-companion": [
-            2050,
-            3120
+            2290,
+            3480
           ],
           "adult-illico-jeunes": [
-            2050,
-            3120
+            2290,
+            3480
           ],
           "adult-famille-nombreuse-30": [
-            2250,
-            3850
+            2510,
+            4310
           ],
           "adult-famille-nombreuse-40": [
-            1930,
-            3530
+            2150,
+            3950
           ],
           "adult-famille-nombreuse-50": [
-            1610,
-            3210
+            1790,
+            3590
           ],
           "adult-famille-nombreuse-75": [
-            810,
-            2410
+            900,
+            2700
           ],
           "adult-military": [
-            1030,
-            1560
+            1150,
+            1740
           ],
           "adult-family-military": [
-            2460,
-            3740
+            2750,
+            4180
           ],
           "child-none": [
-            2050,
-            3120
+            2290,
+            3480
           ],
           "child-illico-liberte-weekend-companion": [
-            1030,
-            1560
+            1150,
+            1740
           ],
           "child-family-military": [
-            1230,
-            1870
+            1380,
+            2090
           ],
           "child-famille-nombreuse-30": [
-            1130,
-            1930
+            1260,
+            2160
           ],
           "child-famille-nombreuse-40": [
-            970,
-            1770
+            1080,
+            1980
           ],
           "child-famille-nombreuse-50": [
-            810,
-            1610
+            900,
+            1800
           ],
           "child-famille-nombreuse-75": [
-            410,
-            1210
+            450,
+            1350
           ]
         }
       },
