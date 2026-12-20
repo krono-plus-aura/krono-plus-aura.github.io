@@ -45,7 +45,7 @@
         "Résultats identiques dans les deux sens de circulation"
       ]
     },
-    "revision": 10
+    "revision": 11
   },
   "stations": [
     {
@@ -10705,76 +10705,76 @@
       "bellegarde-sur-valserine|valence-tgv-rhone-alpes-sud": {
         "fares": {
           "adult-none": [
-            4380,
-            6650
+            4860,
+            7380
           ],
           "adult-illico-liberte-weekday": [
-            3070,
-            4660
+            3410,
+            5170
           ],
           "adult-illico-liberte-weekend": [
-            2190,
-            3330
+            2430,
+            3690
           ],
           "adult-illico-liberte-weekend-companion": [
-            2190,
-            3330
+            2430,
+            3690
           ],
           "adult-illico-jeunes": [
-            2190,
-            3330
+            2430,
+            3690
           ],
           "adult-famille-nombreuse-30": [
-            2410,
-            4120
+            2660,
+            4560
           ],
           "adult-famille-nombreuse-40": [
-            2060,
-            3770
+            2280,
+            4180
           ],
           "adult-famille-nombreuse-50": [
-            1720,
-            3430
+            1900,
+            3800
           ],
           "adult-famille-nombreuse-75": [
-            860,
-            2570
+            950,
+            2850
           ],
           "adult-military": [
-            1100,
-            1670
+            1220,
+            1850
           ],
           "adult-family-military": [
-            2630,
-            3990
+            2920,
+            4430
           ],
           "child-none": [
-            2190,
-            3330
+            2430,
+            3690
           ],
           "child-illico-liberte-weekend-companion": [
-            1100,
-            1670
+            1220,
+            1850
           ],
           "child-family-military": [
-            1320,
-            2000
+            1460,
+            2220
           ],
           "child-famille-nombreuse-30": [
-            1210,
-            2060
+            1330,
+            2280
           ],
           "child-famille-nombreuse-40": [
-            1030,
-            1890
+            1140,
+            2090
           ],
           "child-famille-nombreuse-50": [
-            860,
-            1720
+            950,
+            1900
           ],
           "child-famille-nombreuse-75": [
-            430,
-            1290
+            480,
+            1430
           ]
         }
       },

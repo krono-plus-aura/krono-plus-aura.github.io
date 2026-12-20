@@ -6,7 +6,7 @@
 - Trajets distincts : 184 — lignes du classeur contrôlées : 3708
 - Montants publiés : 6624
 - Grosses variations confirmées par OUI : 0
-- Révision technique : 9 → 10
+- Révision technique : 10 → 11
 
 ## Cartes par ligne
 - lyon-geneve : toutes les cartes ont leurs prix
