@@ -13,7 +13,7 @@ const SHELL = './app.html';
 // Autres pages du site gardées pour le hors ligne : l'accueil (qui ouvre l'appli) et le tableau des tarifs.
 const PAGES = ['./index.html', './tarifs.html'];
 // Réseau trop lent : la page gardée s'ouvre, la nouvelle version est enregistrée pour la fois suivante.
-const NETWORK_TIMEOUT_MS = 3500;
+const NETWORK_TIMEOUT_MS = 1500;
 const abs = p => new URL(p, self.location.href).href;
 // « / » et « /index.html » sont le même fichier : une seule place dans le cache.
 const pageKey = url => url === abs('./') ? abs('./index.html') : url;

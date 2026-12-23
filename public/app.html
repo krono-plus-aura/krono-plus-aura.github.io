@@ -195,6 +195,7 @@ html[data-bandeau="film"] .panel,html[data-bandeau="film"] .result{margin-top:-1
 /* Date des tarifs : discrète, au-dessus du bouton Calculer. */
 .tariff-date{margin:0 0 6px;text-align:center;font-size:12px;font-style:italic;font-weight:400;color:var(--muted)}
 .tariff-date:empty{display:none}
+.tariff-date.alerte{font-style:normal;font-weight:700;color:var(--accent-text)}
 /* « Calculer » : centré sur toute la largeur du bouton (la pastille flèche est compensée) et plus présent. */
 #go .label{text-align:center;padding-left:44px;font-size:20px;font-weight:800;letter-spacing:-.01em}
 .cta .nub{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .3s var(--ease)}
@@ -591,6 +592,30 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
 /* Aucune transition : une durée, même courte, retarderait chaque changement de taille et fausserait l'ajustement à l'écran. */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
 </style>
+<script id="anciens-telephones">
+// Téléphones anciens (iPhone sous iOS 15 ou avant, Chrome d'avant 2022) : ils ne connaissent pas les tailles « cqw / cqh »,
+// et ignoraient donc la hauteur du film et la taille du montant. La feuille de style est réécrite avec des tailles
+// équivalentes. Sur un téléphone récent, ce script ne change rien.
+(function(){
+  if(![].at)Object.defineProperty(Array.prototype,"at",{value:function(n){n=Math.trunc(n)||0;return this[n<0?this.length+n:n]},writable:true,configurable:true});
+  var ok=function(p,v){return!!(window.CSS&&CSS.supports&&CSS.supports(p,v))},style=document.querySelector("style"),css=style.textContent,before=css,root=document.documentElement;
+  var cq=ok("width","1cqw"),dvh=ok("height","1dvh");
+  if(!ok("translate","0 1px"))css=css.replace(/([;{])translate:0 -50%/g,"$1margin-top:-25px");
+  if(!ok("color","color-mix(in srgb,red 50%,transparent)")){
+    var rgb={accent:"228,29,37",danger:"200,60,90",ink:"128,138,175",muted:"128,138,175"};
+    css=css.replace(/color-mix\(in srgb,var\(--(\w+)\) (\d+)%,transparent\)/g,function(_,n,p){return"rgba("+rgb[n]+","+p/100+")"})
+      .replace(/color-mix\(in srgb,var\(--\w+\) \d+%,var\(--(\w+)\)\)/g,"var(--$1)");
+  }
+  if(!dvh)css=css.replace(/\b100dvh\b/g,"calc(var(--vh1)*100)").replace(/\b100lvh\b/g,"100vh");
+  if(!cq)css=css.replace(/([\d.]+)cq([wh])\b/g,"calc(var(--cq$2)*$1)").replace(/@container kl \(/g,"@media (")
+    +"\n:root{--cqw:calc(min(100vw,480px)/100);--cqh:"+(dvh?"1dvh":"var(--vh1)")+"}#k-lines .kl-wrap>*{--cqw:calc((min(100vw,480px) - 22px)/100)}"
+    +"\n@media (min-width:960px) and (min-height:540px) and (min-aspect-ratio:5/4){:root{--cqw:1vw}#k-lines .kl-wrap>*{--cqw:4.8px}}";
+  if(css===before)return;
+  var size=function(){root.style.setProperty("--vh1",innerHeight/100+"px")};
+  if(!dvh){size();addEventListener("resize",size)}
+  style.textContent=css;
+})();
+</script>
 </head>
 <body>
 <noscript><p style="margin:0;padding:24px;color:#fff;font:16px system-ui,sans-serif">KRONO+ a besoin de JavaScript. Activez-le dans les réglages du navigateur, puis rouvrez l’application.</p></noscript>
@@ -622,7 +647,7 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
           <ul class="travelers" id="travelers"></ul>
           <button class="add" id="add" type="button"><span class="dot"><svg class="i"><use href="assets/icons.svg#plus"/></svg></span><span id="add-label">Ajouter un voyageur</span></button>
           <div class="spacer"></div>
-          <div class="bar" id="form-bar"><p class="tariff-date" id="tariff-date"></p><button class="cta" id="go" type="button" aria-label="Calculer le surclassement"><span class="label">Calculer</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-right"/></svg></span></button></div>
+          <div class="bar" id="form-bar"><p class="tariff-date" id="tariff-date" role="status"></p><button class="cta" id="go" type="button" aria-label="Calculer le surclassement"><span class="label">Calculer</span><span class="nub"><svg class="i"><use href="assets/icons.svg#arrow-right"/></svg></span></button></div>
         </section>
 
         <section class="result" id="result" aria-labelledby="amount-title">
@@ -741,6 +766,21 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
     });
   }
 
+  // Carte retirée par la nouvelle campagne (Carte Liberté SNCF au 1er janvier) : le trajet et les autres voyageurs sont
+  // gardés, seul le voyageur concerné repasse au plein tarif. « lost » garde le nom de sa carte, pour le dire à l'agent.
+  // « retired » : les cartes de la base qui ne sont plus proposées aujourd'hui.
+  function withoutRetired(saved, data, lineId, retired) {
+    if (!saved || !Array.isArray(saved.travelers)) return saved;
+    var gone = new Map(retired.map(function (p) { return [p.id, p]; }));
+    var travelers = saved.travelers.map(function (t) {
+      var old = t && gone.get(t.profileId);
+      if (!old || old.travelerType !== t.type) return t;
+      var first = lineProfiles(data, lineId).find(function (p) { return p.travelerType === t.type; });
+      return first ? { type: t.type, profileId: first.id, lost: old.label.replace(/ \([^)]*\)$/, "") } : t;
+    });
+    return Object.assign({}, saved, { travelers: travelers });
+  }
+
   globalThis.KronoLignes = {
     LINE_KEY: LINE_KEY,
     reopened: reopened,
@@ -750,6 +790,7 @@ html[data-bandeau="film"] .fit4 .hero,html[data-bandeau="film"] .fit4 .hero-scen
     linePairs: linePairs,
     saveKeysFor: saveKeysFor,
     restorable: restorable,
+    withoutRetired: withoutRetired,
   };
 })();
 </script>
@@ -832,9 +873,11 @@ const choiceOf=()=>JSON.stringify({from:state.from,to:state.to,travelers:state.t
 function saveState(){const choice=choiceOf();if(choice===savedChoice)return;savedChoice=choice;try{localStorage.setItem(saveKey,JSON.stringify({t:Date.now(),...JSON.parse(choice)}))}catch(_){}}
 // Reprise du trajet gardé de la ligne : la première sauvegarde encore valable (moins de 30 minutes, gares de la ligne,
 // cartes encore proposées). Sinon, le trajet par défaut reste en place.
+const retiredCards=BASE.profiles.filter(p=>!DATA.profiles.some(q=>q.id===p.id));
 function restoreState(){if(new URLSearchParams(location.search).has("screen"))return;
   for(const key of KronoLignes.saveKeysFor(currentLine)){let v=null;try{v=JSON.parse(localStorage.getItem(key)||"null")}catch(_){}
-    if(KronoLignes.restorable(v,DATA,currentLine,Date.now())){state.from=v.from;state.to=v.to;state.travelers=v.travelers.map(t=>newTraveler(t.type,t.profileId));savedChoice=choiceOf();return}}}
+    v=KronoLignes.withoutRetired(v,DATA,currentLine,retiredCards);
+    if(KronoLignes.restorable(v,DATA,currentLine,Date.now())){state.from=v.from;state.to=v.to;state.travelers=v.travelers.map(t=>({...newTraveler(t.type,t.profileId),lost:t.lost}));savedChoice=choiceOf();return}}}
 restoreState();
 // Changer de ligne sans recharger : gares, cartes et sens de la ligne, puis son trajet gardé ou le trajet par défaut.
 function useLine(lineId){setLine(lineId);[state.from,state.to]=lineTrip();state.travelers=[newTraveler()];restoreState()}
@@ -876,9 +919,13 @@ $("swap").addEventListener("click",()=>{const d=$("to").getBoundingClientRect().
   play($("from-name"),[{transform:`translateY(${d}px)`,opacity:.5},{transform:"none",opacity:1}],{duration:420,easing:E.inout,fill:"none"});
   play($("to-name"),[{transform:`translateY(${-d}px)`,opacity:.5},{transform:"none",opacity:1}],{duration:420,easing:E.inout,fill:"none"})});
 
+// Ligne au-dessus de « Calculer » : l'année des tarifs (lue dans la base), ou la carte retirée tant que l'agent n'a pas
+// choisi la carte du voyageur concerné (il est compté au tarif normal en attendant). Une seule ligne : la place est comptée sur petit écran.
+function renderNote(){const t=state.travelers.find(t=>t.lost),el=$("tariff-date");el.classList.toggle("alerte",!!t);
+  el.textContent=t?t.lost+" retirée : vérifier voyageur "+(state.travelers.indexOf(t)+1):Number.isInteger(DATA.meta?.year)?"Tarifs TER "+DATA.meta.year:""}
 /* ---------- Voyageurs : ajout sans saut d'écran, glisser pour retirer ---------- */
 function rowHtml(t,i){return `<li class="trow" data-id="${t.id}"><button class="act" type="button" data-remove tabindex="-1"><svg class="i" style="width:18px;height:18px"><use href="assets/icons.svg#trash"/></svg>Retirer</button><div class="shell"><button class="core traveler" type="button"><span class="badge">${i+1}</span><span class="t-copy"><span class="t-name">Voyageur ${i+1}</span><span class="t-profile">${esc(describe(t))}</span></span><svg class="i"><use href="assets/icons.svg#caret-right"/></svg></button></div></li>`}
-function renderTravelers(){saveState();resetGo();$("travelers").innerHTML=state.travelers.map(rowHtml).join("");const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
+function renderTravelers(){saveState();resetGo();renderNote();$("travelers").innerHTML=state.travelers.map(rowHtml).join("");const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
 // Bouton du bas collé au bord : sur ordinateur, la marge du panneau le remonte un peu, d'où le haut réel de la barre.
 function keepVisible(el,barEl){const view=app.getBoundingClientRect(),limit=Math.min(view.bottom-barEl.offsetHeight,barEl.getBoundingClientRect().top)+4,r=el.getBoundingClientRect();if(r.bottom>limit)app.scrollBy({top:r.bottom-limit,behavior:still?"auto":"smooth"})}
 $("add").addEventListener("click",()=>{if(state.travelers.length>=9)return;const t=newTraveler();state.travelers.push(t);saveState();
@@ -892,7 +939,7 @@ function renumber(skip){const rows=[...$("travelers").children].filter(r=>r!==sk
   const full=state.travelers.length>=9;$("add").disabled=full;$("add-label").textContent=full?"9 voyageurs maximum":"Ajouter un voyageur"}
 function removeTraveler(id){if(dropTraveler(id))removeRow(id)}
 // Le voyageur sort de la saisie, donc du calcul. Faux s'il ne peut pas être retiré (dernier voyageur).
-function dropTraveler(id){if(state.travelers.length<2||!state.travelers.some(x=>x.id===id))return false;state.travelers=state.travelers.filter(x=>x.id!==id);saveState();return true}
+function dropTraveler(id){if(state.travelers.length<2||!state.travelers.some(x=>x.id===id))return false;state.travelers=state.travelers.filter(x=>x.id!==id);saveState();renderNote();return true}
 function removeRow(id){const list=$("travelers"),li=list.querySelector(`[data-id="${id}"]`);
   if(!li||still){renderTravelers();return}
   const movers=[document.querySelector(".hero"),...[...$("form").children].filter(el=>el!==list&&el.id!=="form-bar"),...[...list.children].filter(r=>r!==li&&!r.classList.contains("leaving"))];
@@ -989,7 +1036,7 @@ function renderOpts(){const t=state.travelers.find(x=>x.id===editing);$("tabs").
   $("opts").innerHTML=types[tab].map(p=>{const sel=t.type===tab&&t.profileId===p.id;return `<li><button class="opt${sel?" sel":""}" data-p="${p.id}" type="button" aria-pressed="${sel}"><span class="radio"></span><span class="lbl">${esc(label(p))}</span><svg class="i"><use href="assets/icons.svg#check"/></svg></button></li>`}).join("")}
 function openProfile(id){editing=id;const i=state.travelers.findIndex(x=>x.id===id);tab=state.travelers[i].type;$("sp-title").textContent="Profil du voyageur "+(i+1);$("remove").hidden=state.travelers.length<2;renderOpts();sheet($("sheet-profile"),$("opts").querySelector(".sel"))}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;renderOpts()});
-$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const t=state.travelers.find(x=>x.id===editing);t.type=tab;t.profileId=b.dataset.p;
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const t=state.travelers.find(x=>x.id===editing);t.type=tab;t.profileId=b.dataset.p;delete t.lost;renderNote();
   // Mise à jour ciblée : seule la carte choisie et la ligne du voyageur changent.
   $("opts").querySelectorAll(".opt").forEach(o=>{const on=o===b;o.classList.toggle("sel",on);o.setAttribute("aria-pressed",on)});
   const row=$("travelers").querySelector(`[data-id="${t.id}"] .t-profile`);if(row)row.textContent=describe(t);else renderTravelers();saveState();resetGo();
@@ -1298,8 +1345,6 @@ function go(where){closeSheet();
   if(where==="result"){showForm(false);state.travelers=[newTraveler()];renderTravelers();busy=false;showResult();return}
   if(where==="group"){showForm(false);state.travelers=[newTraveler(),newTraveler("child"),newTraveler("adult","adult-illico-jeunes")];renderTravelers();busy=false;showResult();if(still)setDetails(true);else setTimeout(()=>setDetails(true),1700);return}}
 renderRoute();renderTravelers();
-// Année lue dans la base tarifaire : elle suit automatiquement chaque mise à jour des prix.
-if(Number.isInteger(DATA.meta?.year))$("tariff-date").textContent="Tarifs TER "+DATA.meta.year;
 
 /* ---------- Ajustement à l'écran réel ---------- */
 // Le formulaire (1 voyageur) et le résultat d'un groupe doivent tenir au-dessus des boutons. On mesure l'écran

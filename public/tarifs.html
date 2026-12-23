@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta id="theme-color" name="theme-color" content="#7F2171"/>
 <script>(function(){try{var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(ios)document.getElementById("theme-color").setAttribute("content","#E41D25")}catch(_){}})();</script>
-<meta name="description" content="Base tarifaire utilisée par l’application Surclassement KRONO +."/>
+<meta name="description" content="Base tarifaire utilisée par l’application Surclassement KRONO+."/>
 <meta name="robots" content="noindex,nofollow"/>
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<title>Base tarifaire — Surclassement KRONO +</title>
+<title>Base tarifaire — Surclassement KRONO+</title>
 <style>
 :root{--plum:#9C187A;--plum-dark:#7F2171;--fuchsia:#B21571;--red:#E41D25;--sncf-crimson:#C21859;--sncf-red-mid:#D21A40;--blue:#0079B8;--ink:#1B2733;--muted:#657684;--line:#DCE5EB;--surface:#fff;--soft:#F3F7F9;--shadow:0 18px 42px rgba(20,36,52,.10);--page-gradient:linear-gradient(180deg,var(--plum-dark) 0%,var(--plum) 20%,var(--fuchsia) 40%,var(--sncf-crimson) 60%,var(--sncf-red-mid) 80%,var(--red) 100%)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#F3F7F9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{padding-bottom:max(26px,env(safe-area-inset-bottom))}button,select{font:inherit}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
@@ -30,7 +30,7 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="topbar"><a class="back-link" href="/app.html"><span aria-hidden="true">‹</span> Calculateur</a><span class="year-badge" id="year-badge">Référence 2026</span></div>
-    <div class="hero-copy"><div class="eyebrow">Surclassement KRONO +</div><h1>Base tarifaire</h1><p>Une relation unique couvre l’aller et le retour lorsque les montants sont identiques. Le symbole ↔ évite ainsi de doubler inutilement le nombre de lignes.</p></div>
+    <div class="hero-copy"><div class="eyebrow">Surclassement KRONO+</div><h1>Base tarifaire</h1><p>Une relation unique couvre l’aller et le retour lorsque les montants sont identiques. Le symbole ↔ évite ainsi de doubler inutilement le nombre de lignes.</p></div>
   </div>
 </header>
 <main class="content">
@@ -50,7 +50,7 @@
     </div>
   </section>
 </main>
-<footer class="page-footer"><a href="/app.html">Retour à Surclassement KRONO +</a></footer>
+<footer class="page-footer"><a href="/app.html">Retour à Surclassement KRONO+</a></footer>
 <script src="/assets/lignes.js"></script>
 <script>
 (async function(){"use strict";
@@ -62,7 +62,7 @@ try{const response=await fetch("/tarifs-base-2026-09-02-r12.json",{cache:"no-cac
 {const d=new Date(),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),next=data.next&&day>=data.next.from?data.next:null;
  if(next)data={...data,meta:{...data.meta,...next.meta},stations:next.stations||data.stations,lines:next.lines,profiles:next.profiles,pairs:next.pairs};
  data.profiles=data.profiles.filter(p=>!p.validUntil||day<=p.validUntil)}
-document.title="Base tarifaire "+data.meta.year+" — Surclassement KRONO +";
+document.title="Base tarifaire "+data.meta.year+" — Surclassement KRONO+";
 document.getElementById("year-badge").textContent="Référence "+data.meta.year;
 const stationName=new Map(data.stations.map(station=>[station.id,station.name]));
 // À partir de 2027 : une ligne à la fois, avec ses gares, ses cartes et ses relations (même logique que l'appli).

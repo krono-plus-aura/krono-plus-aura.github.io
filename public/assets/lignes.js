@@ -85,6 +85,21 @@
     });
   }
 
+  // Carte retirée par la nouvelle campagne (Carte Liberté SNCF au 1er janvier) : le trajet et les autres voyageurs sont
+  // gardés, seul le voyageur concerné repasse au plein tarif. « lost » garde le nom de sa carte, pour le dire à l'agent.
+  // « retired » : les cartes de la base qui ne sont plus proposées aujourd'hui.
+  function withoutRetired(saved, data, lineId, retired) {
+    if (!saved || !Array.isArray(saved.travelers)) return saved;
+    var gone = new Map(retired.map(function (p) { return [p.id, p]; }));
+    var travelers = saved.travelers.map(function (t) {
+      var old = t && gone.get(t.profileId);
+      if (!old || old.travelerType !== t.type) return t;
+      var first = lineProfiles(data, lineId).find(function (p) { return p.travelerType === t.type; });
+      return first ? { type: t.type, profileId: first.id, lost: old.label.replace(/ \([^)]*\)$/, "") } : t;
+    });
+    return Object.assign({}, saved, { travelers: travelers });
+  }
+
   globalThis.KronoLignes = {
     LINE_KEY: LINE_KEY,
     reopened: reopened,
@@ -94,5 +109,6 @@
     linePairs: linePairs,
     saveKeysFor: saveKeysFor,
     restorable: restorable,
+    withoutRetired: withoutRetired,
   };
 })();

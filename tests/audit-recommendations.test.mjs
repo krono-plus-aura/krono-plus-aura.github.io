@@ -166,7 +166,7 @@ function workerBench() {
   runInNewContext(serviceWorker, {
     self: { location: { href: `${origin}/sw.js`, origin }, clients: { claim: async () => {}, matchAll: async () => [{ postMessage: (data) => posted.push(data) }] }, skipWaiting: async () => {}, addEventListener(type, handler) { handlers[type] = handler; } },
     caches, fetch, navigator, Request: WorkerRequest, Response, Headers, Blob, URL, Set, Promise, Error, TypeError, console,
-    // Délai réseau raccourci pour le test (3,5 s dans l'appli).
+    // Délai réseau raccourci pour le test (1,5 s dans l'appli).
     setTimeout: (fn, ms, ...args) => setTimeout(fn, Math.min(ms, 30), ...args),
   });
   const background = [];

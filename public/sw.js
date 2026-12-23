@@ -1,7 +1,7 @@
 // Service hors ligne de KRONO+.
 // FICHIER GÉNÉRÉ par scripts/sync-app-from-tariff-base.mjs depuis scripts/sw-modele.js. Ne pas modifier à la main.
 // Safari : ne jamais rejouer depuis le cache un document obtenu par redirection.
-const CACHE = "krono-v4-2026-09-02-r12-55b46e04d55c";
+const CACHE = "krono-v4-2026-09-02-r12-f0f98282d672";
 const FILES = ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","assets/icons.svg","assets/fonts/geist.woff2","assets/sncf-ter-aura.svg","assets/film-scene17.js","assets/recalage16/quai.webp","assets/recalage16/suivi-film.json","assets/lignes.js","assets/lignes/clair/geneve-valence-ville.webp","assets/lignes/clair/lyon-annecy.webp","assets/lignes/clair/lyon-chambery-culoz.webp","assets/lignes/clair/lyon-chambery-saint-andre-le-gaz.webp","assets/lignes/clair/lyon-clermont-ferrand.webp","assets/lignes/clair/lyon-geneve.webp","assets/lignes/clair/lyon-grenoble.webp","assets/lignes/clair/lyon-valence-ville.webp","assets/lignes/sombre/geneve-valence-ville.webp","assets/lignes/sombre/lyon-annecy.webp","assets/lignes/sombre/lyon-chambery-culoz.webp","assets/lignes/sombre/lyon-chambery-saint-andre-le-gaz.webp","assets/lignes/sombre/lyon-clermont-ferrand.webp","assets/lignes/sombre/lyon-geneve.webp","assets/lignes/sombre/lyon-grenoble.webp","assets/lignes/sombre/lyon-valence-ville.webp","tarifs-base-2026-09-02-r12.json"];
 // Films : un seul gardé, dans la version choisie par l'appareil. La page le confie dès la première lecture.
 const VIDEOS = ["assets/recalage16/film-valide.mp4","assets/recalage16/film-720.mp4"];
@@ -12,7 +12,7 @@ const SHELL = './app.html';
 // Autres pages du site gardées pour le hors ligne : l'accueil (qui ouvre l'appli) et le tableau des tarifs.
 const PAGES = ['./index.html', './tarifs.html'];
 // Réseau trop lent : la page gardée s'ouvre, la nouvelle version est enregistrée pour la fois suivante.
-const NETWORK_TIMEOUT_MS = 3500;
+const NETWORK_TIMEOUT_MS = 1500;
 const abs = p => new URL(p, self.location.href).href;
 // « / » et « /index.html » sont le même fichier : une seule place dans le cache.
 const pageKey = url => url === abs('./') ? abs('./index.html') : url;

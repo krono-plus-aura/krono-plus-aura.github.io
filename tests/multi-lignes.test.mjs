@@ -164,6 +164,17 @@ test("le trajet gardé n'est repris que sur sa ligne, avec des cartes qui existe
   assert.equal(L.restorable(fn, data, "lyon-grenoble", now), false, "Carte cachée sur la ligne");
   assert.equal(L.restorable({ ...fn, to: "lyon-perrache" }, data, "lyon-clermont-ferrand", now), false, "Même gare pour les prix");
   assert.equal(L.restorable(null, data, "lyon-geneve", now), false);
+  // Carte retirée au 1er janvier : trajet et autres voyageurs gardés, ce voyageur au plein tarif, sa carte signalée.
+  const retirees = [{ id: "adult-liberte-nationale", travelerType: "adult", label: "Carte Liberté SNCF (-25 %)" }];
+  const deux = { ...sauvegarde("adult-liberte-nationale"), from: "culoz" };
+  deux.travelers.push({ type: "adult", profileId: "adult-illico-jeunes" });
+  const repris = L.withoutRetired(deux, data, "lyon-geneve", retirees);
+  assert.equal(L.restorable(repris, data, "lyon-geneve", now), true);
+  assert.equal(repris.from, "culoz");
+  assert.equal(JSON.stringify(repris.travelers), JSON.stringify([
+    { type: "adult", profileId: "adult-none", lost: "Carte Liberté SNCF" }, { type: "adult", profileId: "adult-illico-jeunes" }]));
+  assert.equal(L.withoutRetired(null, data, "lyon-geneve", retirees), null);
+  assert.equal(L.restorable(L.withoutRetired(fn, data, "lyon-grenoble", retirees), data, "lyon-grenoble", now), false, "Carte cachée sur la ligne : inchangé");
   assert.deepEqual([...L.saveKeysFor(null)], ["krono-choix"]);
   assert.deepEqual([...L.saveKeysFor("lyon-geneve")], ["krono-choix:lyon-geneve", "krono-choix"]);
   assert.deepEqual([...L.saveKeysFor("lyon-annecy")], ["krono-choix:lyon-annecy"]);
